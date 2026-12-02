@@ -127,6 +127,13 @@ local function Solve(officer, characterID, case)
 		ix.law.AddWanted(characterID, case.name, reason, officerName)
 	end
 
+	-- If the suspect is in a family, the evidence gets a warrant on the family too.
+	local suspect = ix.char.loaded[characterID]
+
+	if (suspect and ix.law.GrantWarrant) then
+		ix.law.GrantWarrant(suspect:GetFaction(), "evidence in case " .. case.number)
+	end
+
 	for _, client in ipairs(ix.law.PoliceOnline()) do
 		client:Notify("The lab matched case " .. case.number .. " to " .. case.name .. ".")
 	end

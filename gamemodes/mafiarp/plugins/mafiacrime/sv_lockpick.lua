@@ -42,6 +42,41 @@ function ix.crime.TryLockpick(client, itemID)
 	local entity = trace.Entity
 	local seconds = ix.config.Get("mafiaLockpickTime", 10)
 
+	-- Another family's stash (plugins/mafiastash).
+	if (IsValid(entity) and entity:GetClass() == "ix_mafia_stash" and ix.stash) then
+		local check = ix.stash.CanBreakIn(client, entity)
+
+		if (check) then
+			client:Notify(check)
+			return
+		end
+
+		local seconds = ix.config.Get("mafiaStashPickTime", 20)
+
+		ix.stash.WarnOwners(entity)
+		client.ixMafiaBusy = true
+		client:SetAction("Working the padlock...", seconds)
+
+		client:DoStaredAction(entity, function()
+			client.ixMafiaBusy = nil
+
+			if (!client:Alive() or client:IsRestricted()) then
+				return
+			end
+
+			Finish(client, itemID, function()
+				ix.stash.BrokenInto(client, entity)
+			end)
+		end, seconds, function()
+			if (IsValid(client)) then
+				client.ixMafiaBusy = nil
+				client:SetAction()
+			end
+		end, REACH)
+
+		return
+	end
+
 	-- A prisoner in a cell: a jailbreak. Long, loud, and the police hear about it at once.
 	if (IsValid(entity) and entity:IsPlayer() and ix.law and ix.law.IsJailed(entity)) then
 		local character = client:GetCharacter()
