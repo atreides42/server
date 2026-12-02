@@ -352,3 +352,6 @@ function PLY:Armor() return 0 end
 function PLY:SetArmor() end
 function PLY:DropToFloor() end
 NewEntityPublic = NewEntity
+-- map-created entities (doors)
+function ENTMETA:MapCreationID() return self.__mapid or -1 end
+function ents.GetMapCreatedEntity(id) for _, e in ipairs(ENTS) do if e.__valid and e.__mapid == id then return e end end end
