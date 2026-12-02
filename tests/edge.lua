@@ -169,9 +169,10 @@ T("edge: lockpick a locked door", function()
 	goonC:GetInventory():Add("lockpick", 1)
 	Look(door)
 	local pick = goonC:GetInventory():HasItem("lockpick")
-	local fnName = next(pick.functions)
-	UseItem(pick, fnName, goon)
-	ok(door.__fired == "unlock" or Has(goon, "police"), "door: " .. tostring(door.__fired) .. " " .. Notes(goon))
+	CONFIG.mafiaLockpickChance = 100
+	UseItem(pick, "Pick", goon)
+	CONFIG.mafiaLockpickChance = nil
+	ok(door.__fired == "unlock", "door: " .. tostring(door.__fired) .. " " .. Notes(goon))
 end)
 
 T("edge: hud hooks don't error", function() hook.Run("GetMafiaHUDLines", {}, civC) end)

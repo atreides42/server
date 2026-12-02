@@ -63,7 +63,10 @@ function ix.respect.Add(factionIndex, amount, reason)
 	local oldTier = ix.respect.TierFor(before)
 	local newTier, tier = ix.respect.TierFor(after)
 
-	ix.log.Add(nil, "mafiaRespect", string.format("%s respect %+d (%s), now %d.", faction.name, after - before, reason or "?", after))
+	-- Small steady gains (turf payouts) would flood the logs, so only bigger changes are logged.
+	if (math.abs(after - before) >= 5) then
+		ix.log.Add(nil, "mafiaRespect", string.format("%s respect %+d (%s), now %d.", faction.name, after - before, reason or "?", after))
+	end
 
 	if (newTier != oldTier) then
 		ix.org.NotifyOrg(faction.index, newTier > oldTier and ("Word on the street: we're " .. tier.name .. " now.")
