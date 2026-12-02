@@ -10,6 +10,7 @@ ITEM.category = "Contraband"
 ITEM.width = 1
 ITEM.height = 1
 ITEM.contraband = true
+ITEM.loot = true -- robbers take it (plugins/mafiastreet)
 
 function ITEM:GetDescription()
 	return self.description .. "\n" .. ix.currency.Get(self:GetData("amount", 0)) .. " in marked bills."

@@ -17,6 +17,7 @@ gamemodes/mafiarp/
   plugins/mafiaorgs/          ranks, invites, family treasury, payroll, the Family menu tab
   plugins/mafiaevidence/      shell casings, fingerprints, detective case files
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
+  plugins/mafiastreet/        robbing the helpless, bribing police, Internal Affairs
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
   plugins/mafiabootleg/       moonshine stills, liquor runs to speakeasies, police raids
   plugins/mafiacontracts/     contracts on people's heads, with escrow and refunds
@@ -96,6 +97,13 @@ gamemodes/mafiarp/
   whoever left it, without a name, until `mafiaEvidenceNeeded` pieces point at the same person: then
   the lab names them, they go on the wanted list and the officer gets `mafiaEvidenceReward`. Anyone
   else can pick a casing up to get rid of it, so clean up after a job. `/Evidence` lists open cases.
+- **Robbery.** `/Rob` someone tied up, cuffed or downed: after `mafiaRobTime` seconds you take
+  `mafiaRobPercent`% of their cash (up to `mafiaRobMax`) and their loot: marked bills, liquor crates
+  and moonshine. So a courier on a liquor run is worth jumping. Nobody gets robbed twice inside
+  `mafiaRobCooldown`, and some robberies get reported.
+- **Bribes.** `/Bribe <amount>` while looking at an officer; they have `mafiaBribeWindow` seconds to
+  `/TakeBribe`. Paying off an officer takes your name off the wanted list. `mafiaBribeRisk`% of taken
+  bribes reach Internal Affairs a few minutes later: the officer is fined, loses a rank and makes the paper.
 - **Payphones.** Admins place them (`/PayphoneCreate`). For `mafiaPhoneCost` you can call the police
   (they get what you said and a marker on the phone, but not who you are; staff logs do show it) or
   ring everyone online in your family or department.
@@ -141,6 +149,8 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/Frisk`, `/Confiscate`, `/Cuff`, `/Uncuff`, `/Jail <minutes> [reason]`, `/Unjail <name>` | police |
 | `/Wanted <name> <reason>`, `/Unwanted <name>`, `/Record [name]`, `/Dust`, `/Evidence` | police |
 | `/Revive`, `/GiveUp` | anyone (GiveUp while downed) |
+| `/Rob`, `/Bribe <amount>` | anyone but police |
+| `/TakeBribe` | police |
 | `/PayphoneCreate`, `/PayphoneRemove` | admins |
 | `/Escort` (police for cuffs, anyone for rope), `/Untie`, `/Bail <name>`, `/JailTime` | anyone |
 | `/JailAddSpot`, `/JailClearSpots`, `/JailSetRelease` | admins |
@@ -321,6 +331,19 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaNumbersOdds` | 500 | A straight hit (all three digits) pays this many times the bet. |
 | `mafiaNumbersTwoOdds` | 40 | Matching the last two digits pays this many times the bet. |
 | `mafiaNumbersHouseCut` | 10 | Percent of every bet that goes to the family protecting the shop it was placed at. |
+
+**MafiaRP Street**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaRobTime` | 6 | Seconds it takes to go through someone's pockets. |
+| `mafiaRobPercent` | 50 | Percent of the cash someone carries that a robbery takes. |
+| `mafiaRobMax` | 2000 | Most cash one robbery can take. |
+| `mafiaRobCooldown` | 900 | Seconds after being robbed before someone can be robbed again. |
+| `mafiaRobTipChance` | 25 | Percent chance a robbery gets reported to the police. |
+| `mafiaBribeWindow` | 30 | Seconds an officer has to take a bribe. |
+| `mafiaBribeRisk` | 15 | Percent chance Internal Affairs finds out about a bribe. |
+| `mafiaBribeFine` | 200 | Percent of a discovered bribe the officer is fined (from cash on hand). |
 
 **MafiaRP Turf**
 

@@ -10,6 +10,7 @@ ITEM.category = "Contraband"
 ITEM.width = 2
 ITEM.height = 2
 ITEM.contraband = true
+ITEM.loot = true -- robbers take it (plugins/mafiastreet)
 
 function ITEM:GetDescription()
 	return self.description .. "\nGoes to " .. self:GetData("dropName", "a speakeasy") .. "."
