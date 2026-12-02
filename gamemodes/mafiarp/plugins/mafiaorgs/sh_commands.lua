@@ -23,38 +23,3 @@ ix.command.Add("SetRank", {
 		return target:GetName() .. " is now " .. faction.ranks[rank].name .. " of the " .. faction.name .. "."
 	end
 })
-
-ix.command.Add("TreasurySet", {
-	description = "Set a family's treasury balance.",
-	superAdminOnly = true,
-	arguments = {ix.type.string, ix.type.number},
-	OnRun = function(self, client, name, amount)
-		local faction = ix.faction.teams[name:lower()]
-
-		if (!faction) then
-			for _, v in ipairs(ix.faction.indices) do
-				if (ix.util.StringMatches(v.name, name)) then
-					faction = v
-					break
-				end
-			end
-		end
-
-		if (!faction or !faction.isFamily) then
-			return "No family called \"" .. name .. "\"."
-		end
-
-		amount = math.max(math.floor(amount), 0)
-
-		local balance = ix.org.GetBalance(faction.uniqueID)
-
-		if (amount > balance) then
-			ix.org.AddFunds(faction.uniqueID, amount - balance, "Adjusted by staff", client)
-		elseif (amount < balance) then
-			ix.org.TakeFunds(faction.uniqueID, balance - amount, "Adjusted by staff", client)
-		end
-
-		ix.org.RefreshMenus(faction.index)
-		return "The " .. faction.name .. " treasury now holds " .. ix.currency.Get(ix.org.GetBalance(faction.uniqueID)) .. "."
-	end
-})

@@ -1,13 +1,13 @@
 --[[
-	MafiaRP Organisations: ranks, invitations, family treasuries and payroll.
+	MafiaRP Organisations: ranks, invitations, family earnings and payroll.
 
 	File layout (server-heavy by design):
-	  sv_treasury.lua  SERVER  family money: balances, ledger, saving
+	  sv_familypay.lua SERVER  splits family income between online members
 	  sv_members.lua   SERVER  invites, promotions, removals (online and offline characters)
 	  sv_payroll.lua   SERVER  one shared payroll timer for everyone
 	  sv_net.lua       SERVER  answers the family menu and checks every request it sends
-	  sv_actions.lua   SERVER  the C menu lines: invite, promote, demote, remove, leave, the family fund
-	  sh_commands.lua  SHARED  admin commands (/SetRank, /TreasurySet)
+	  sv_actions.lua   SERVER  the C menu lines: invite, promote, demote, remove, leave
+	  sh_commands.lua  SHARED  admin commands (/SetRank)
 	  cl_menu.lua      CLIENT  the "Family" / "Department" tab, draws what the server sends
 
 	Rank tables live on each faction file (schema/factions). Read-only helpers are in schema/sh_orgs.lua.
@@ -17,7 +17,7 @@ local PLUGIN = PLUGIN
 
 PLUGIN.name = "MafiaRP Organisations"
 PLUGIN.author = "atreides42"
-PLUGIN.description = "Crime families and the police: ranks, invites, treasuries and pay."
+PLUGIN.description = "Crime families and the police: ranks, invites and pay."
 
 local category = "MafiaRP Organisations"
 
@@ -40,31 +40,24 @@ ix.config.Add("mafiaLeaveCooldown", 900, "Seconds before a character who left or
 	category = category
 })
 
-ix.config.Add("mafiaTreasuryMax", 1000000, "Most a family treasury can hold.", nil, {
-	data = {min = 1000, max = 100000000},
-	category = category
-})
-
 ix.lang.AddTable("english", {
 	family = "Family",
 	department = "Department",
 	mafiaNoOrg = "You aren't in a family or the department.",
 	mafiaNoPerm = "Your rank can't do that.",
 	mafiaWhitelistOnly = "Families are whitelisted. An admin adds or removes members.",
-	mafiaNotFamily = "Only crime families have a treasury.",
 	mafiaInvalidAmount = "Enter a whole amount above zero.",
 	mafiaTooFar = "You need to be closer.",
 	mafiaSlowDown = "Slow down a little."
 })
 
 if (SERVER) then
-	util.AddNetworkString("ixMafiaTreasury")   -- server -> members: new balance
 	util.AddNetworkString("ixMafiaOrgRequest") -- client -> server: "send me the menu data"
-	util.AddNetworkString("ixMafiaOrgData")    -- server -> client: roster, ledger, balance
+	util.AddNetworkString("ixMafiaOrgData")    -- server -> client: roster, holdings
 	util.AddNetworkString("ixMafiaOrgAction")  -- client -> server: a button press, checked like a command
 end
 
-ix.util.Include("sv_treasury.lua")
+ix.util.Include("sv_familypay.lua")
 ix.util.Include("sv_members.lua")
 ix.util.Include("sv_payroll.lua")
 ix.util.Include("sv_net.lua")

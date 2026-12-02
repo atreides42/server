@@ -11,7 +11,7 @@ gamemodes/mafiarp/
   schema/items/               weapons, ammo, consumables (base_consumables), tools
   plugins/mafiacharcreate/    character creation (see its README)
   plugins/mafiaoutfit/        heads and clothing: pick a face, buy clothes, mix and match (see its README)
-  plugins/mafiaorgs/          police ranks and invites, the family fund, payroll, the Family menu tab
+  plugins/mafiaorgs/          police ranks and invites, family income split, payroll, the Family menu tab
   plugins/mafiagambling/      dice tables run by whoever holds the turf
   plugins/mafiaevidence/      shell casings, fingerprints, detective case files
   plugins/mafiafood/          properties, ingredient suppliers, stoves, recipes, the cooking skill (see its README)
@@ -51,7 +51,7 @@ gamemodes/mafiarp/
    `/PropertySetOwner <name|none>` and `/PropertyList` for staff.
    Name an area (`/AreaEdit`) around each so alarms say where they are.
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, rope, lockpicks, gloves, safecracking tools and liquor.
-6. **Members:** `/PlyWhitelist <player> <family>` lets someone make a family character; `/PlyTransfer` moves one in or out. `/TreasurySet <family> <amount>` (superadmin).
+6. **Members:** `/PlyWhitelist <player> <family>` lets someone make a family character; `/PlyTransfer` moves one in or out.
 7. All numbers are in the Helix config menu under the *MafiaRP* categories.
 
 Heads and clothing: build the rigs and parts with `tools/outfit` (see `tools/outfit/README.md`).
@@ -63,7 +63,7 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 ## Menus
 Players don't type commands. **C** opens a small menu for whatever you're looking at; the server
 decides what's on it and checks everything again when you pick a line. Offers that need an answer
-(invites, envelopes, deals) show the other person a card to accept (**F3**) or decline (**F4**).
+(invites, envelopes, deals) show the other person a card to accept (**F3**) or decline (**F2**).
 With the physgun or toolgun out, C is sandbox's context menu as usual.
 
 | Look at | Lines (only the ones you're allowed show up) |
@@ -73,7 +73,7 @@ With the physgun or toolgun out, C is sandbox's context menu as usual.
 | a dice table | roll against the house |
 | a shopkeeper | play the numbers |
 | anything else (police) | dust for prints |
-| nothing | your own: give up (while downed), let go, jail time, post bail (at the front desk), the family fund, leaving the department, the contract board and putting out a contract, the paper and classified ads, police lookups by name (record, wanted list, release, case files), your cooking and properties, turf, "What can I do here?" |
+| nothing | your own: give up (while downed), let go, jail time, post bail (at the front desk), leaving the department, the contract board and putting out a contract, the paper and classified ads, police lookups by name (record, wanted list, release, case files), your cooking and properties, turf, "What can I do here?" |
 
 E still opens deeds, suppliers, stoves, shopkeepers' windows, stashes, safes and phones.
 Plugins add lines with `ix.interact.Add` (see `schema/sh_interact.lua`).
@@ -86,17 +86,19 @@ Plugins add lines with `ix.interact.Add` (see `schema/sh_interact.lua`).
 | `/ShopkeeperCreate <name>`, `/ShopkeeperRemove`, `/DiceTableCreate`, `/DiceTableRemove`, `/StashCreate <family>`, `/StashRemove` | admins |
 | `/SafeCreate <safe\|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family\|none>`, `/CrimeRemove` | admins |
 | `/DealerCreate`, `/DrugBuyerCreate <drug>`, `/DrugNPCRemove`, `/DrugDropAdd <name>`, `/DrugDropClear` | admins |
-| `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins (TreasurySet: superadmins) |
+| `/SetRank`, `/TurfSetOwner` | admins |
 | `/PropertyCreate <price> <name>`, `/PropertySetOwner <name\|none>`, `/PropertyList`, `/StoveCreate`, `/SupplierCreate <name>`, `/FoodRemove`, `/CookSetXP <character> <xp>` | admins |
 | `/r` | police (radio chat) |
 
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),
-promote/demote/remove buttons for the police, the family fund with its ledger, and the family's holdings (turf,
-fronts, shops paying protection, dice tables, the stash). An informant gives all of it up.
+promote/demote/remove buttons for the police, and the family's holdings (turf, fronts, shops paying protection,
+dice tables, the stash). An informant gives all of it up. Families have no shared fund: turf, front income, the
+numbers cut and dice takings are split between the members online when they come in, a racket collector keeps
+the till, and fronts are bought out of the buyer's own pocket.
 
 ## Guesses to check in play
 Nothing here has been run on a live server yet. These were picked without play-testing:
-- **Keys:** C for the menu, F3 / F4 to answer a card. Check they don't clash with binds players already use.
+- **Keys:** C for the interaction menu, F1 for the main menu (inventory, character), F4 for third person, F3 / F2 to accept / decline a card. Check they don't clash with binds players already use.
 - **Every number below.** They're starting points for balance, all editable in the Helix config menu.
 - **Names:** the placeholder family, the police rank titles, the City Herald, and shop/front names you give them.
 - **Models:** stock HL2 placeholders for the ATM, safes, vaults, dealers, buyers, drug packages and drugs, rope, lockpicks, marked
@@ -148,7 +150,7 @@ Nothing here has been run on a live server yet. These were picked without play-t
 | `mafiaVaultPayoutMax` | 6000 | Most a vault pays out, in marked bills. |
 | `mafiaVaultRestock` | 3600 | Seconds before a cracked vault has money in it again. |
 | `mafiaAlarmDuration` | 180 | Seconds the police keep an alarm marker on their screen. |
-| `mafiaFrontIncome` | 100 | Legitimate income a front pays its family's treasury every cycle. |
+| `mafiaFrontIncome` | 100 | Legitimate income a front pays every cycle, split between its family's online members. |
 | `mafiaFrontIncomeInterval` | 600 | Seconds between front income payments (applies after a map change). |
 | `mafiaLaunderOwnRate` | 85 | Percent of marked bills a family gets back washing them at its own front. |
 | `mafiaLaunderRate` | 65 | Percent of marked bills anyone else gets back. The rest goes to the owning family. |
@@ -230,7 +232,7 @@ Drug prices live on each item in `plugins/mafiadrugs/items/drugs/` (add a drug b
 | `mafiaDiceMinBet` | 10 | Smallest bet at a dice table. |
 | `mafiaDiceMaxBet` | 500 | Largest bet at a dice table. |
 | `mafiaDiceCooldown` | 4 | Seconds between one player's rolls. |
-| `mafiaDiceSettleInterval` | 600 | Seconds between paying each table's float into its family's treasury. |
+| `mafiaDiceSettleInterval` | 600 | Seconds between splitting each table's float between its family's online members. |
 
 **MafiaRP Law**
 
@@ -265,7 +267,6 @@ Drug prices live on each item in `plugins/mafiadrugs/items/drugs/` (add a drug b
 | `mafiaPayInterval` | 600 | Seconds between paychecks. |
 | `mafiaInviteTime` | 60 | Seconds a player has to accept an invitation. |
 | `mafiaLeaveCooldown` | 900 | Seconds before a character who left or was removed can be invited again. |
-| `mafiaTreasuryMax` | 1000000 | Most a family treasury can hold. |
 
 **MafiaRP Outfits**
 
@@ -289,7 +290,6 @@ Drug prices live on each item in `plugins/mafiadrugs/items/drugs/` (add a drug b
 | `mafiaRacketPay` | 75 | What a protected shop puts in its till for its family every cycle. |
 | `mafiaRacketInterval` | 600 | Seconds between protection payments (applies after a map change). |
 | `mafiaRacketTillCap` | 4 | Payments a till holds before the shop stops paying until someone collects. |
-| `mafiaRacketCollectorShare` | 25 | Percent of a collection the collector keeps. The rest goes to the treasury. |
 | `mafiaRacketLeanTime` | 10 | Seconds of leaning on a shopkeeper to take the shop. |
 | `mafiaRacketGuardRadius` | 800 | A shop can't be taken while someone from its family is this close. |
 | `mafiaRacketTakeoverCooldown` | 600 | Seconds after a takeover before anyone can lean on the shop again. |
@@ -331,7 +331,7 @@ Drug prices live on each item in `plugins/mafiadrugs/items/drugs/` (add a drug b
 |---|---|---|
 | `mafiaTurfCaptureTime` | 90 | Seconds of uncontested presence to capture a turf. |
 | `mafiaTurfMinMembers` | 2 | Family members needed in a turf to start capturing it. |
-| `mafiaTurfIncomeInterval` | 600 | Seconds between turf payouts to the owning family's treasury. |
+| `mafiaTurfIncomeInterval` | 600 | Seconds between turf payouts to the owning family's online members. |
 | `mafiaTurfPoliceBlocks` | true | Police in a turf pause any capture there. |
 
 **MafiaRP Wounds**

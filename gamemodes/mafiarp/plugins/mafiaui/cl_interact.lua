@@ -4,7 +4,8 @@
 
 	  C (the context menu key)  ask the server what you can do with whatever you're looking at
 	                            (with the physgun or toolgun out, C is sandbox's menu as usual)
-	  F3 / F4 (gm_showspare1/2)  accept / decline the card at the bottom of the screen
+	  F2 / F3 (gm_showteam / gm_showspare1)  decline / accept the card at the bottom of the screen
+	                            (F4 is third person, F1 the main menu: cl_keys.lua)
 	The card's buttons can also be clicked while the menu (and so the cursor) is up.
 ]]
 
@@ -398,7 +399,7 @@ local function ShowPrompt(data)
 	buttons:Dock(TOP)
 
 	PromptButton(buttons, data.accept, KeyName("gm_showspare1", "F3"), "normal", function() Answer(true) end)
-	PromptButton(buttons, data.decline, KeyName("gm_showspare2", "F4"), "danger", function() Answer(false) end)
+	PromptButton(buttons, data.decline, KeyName("gm_showteam", "F2"), "danger", function() Answer(false) end)
 
 	card.Paint = function(this, w, h)
 		local colors = UI.colors
@@ -471,7 +472,7 @@ hook.Add("PlayerBindPress", "ixMafiaInteract", function(client, bind, pressed)
 	if (prompt and bind:find("gm_showspare1", 1, true)) then
 		Answer(true)
 		return true
-	elseif (prompt and bind:find("gm_showspare2", 1, true)) then
+	elseif (prompt and bind:find("gm_showteam", 1, true)) then
 		Answer(false)
 		return true
 	end

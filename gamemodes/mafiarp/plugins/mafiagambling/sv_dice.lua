@@ -85,22 +85,13 @@ local function Settle(entity, house)
 	entity.float = 0
 
 	if (house) then
-		ix.org.AddFunds(house.uniqueID, float, "Dice takings")
+		ix.org.PayFamily(house.uniqueID, float, "dice takings")
 	end
 end
 
--- Can the house pay this much right now?
-local function CanCover(entity, house, amount)
-	return !house or (entity.float or 0) + ix.org.GetBalance(house.uniqueID) >= amount
-end
-
-local function PayOut(entity, house, amount)
-	local fromFloat = math.min(entity.float or 0, amount)
-	entity.float = (entity.float or 0) - fromFloat
-
-	if (house and amount > fromFloat) then
-		ix.org.TakeFunds(house.uniqueID, amount - fromFloat, "Dice payout")
-	end
+-- Wins come out of the float first; the city covers anything past it.
+local function PayOut(entity, amount)
+	entity.float = math.max((entity.float or 0) - amount, 0)
 end
 
 --[[ Rolling ]]
@@ -186,16 +177,12 @@ function ix.gambling.Roll(client, bet)
 		return "You don't play against your own family's table."
 	end
 
-	if (!CanCover(entity, house, bet)) then
-		return "The house can't cover that. Try a smaller bet."
-	end
-
 	client.ixMafiaNextRoll = CurTime() + ix.config.Get("mafiaDiceCooldown", 4)
 
 	local won, throws = Play()
 
 	if (won) then
-		PayOut(entity, house, bet)
+		PayOut(entity, bet)
 		character:GiveMoney(bet)
 	else
 		character:TakeMoney(bet)
@@ -230,7 +217,7 @@ function PLUGIN:GetMafiaHoldings(factionIndex, holdings)
 	end
 end
 
--- Pay each table's float to whoever holds its turf now, and save what's left.
+-- Pay each table's float to the online members of whoever holds its turf now, and save.
 timer.Create("ixMafiaDice", math.max(ix.config.Get("mafiaDiceSettleInterval", 600), 60), 0, function()
 	local any = false
 

@@ -88,7 +88,7 @@ function ix.racket.PlaceBet(client, number, bet)
 	local cut = math.floor(bet * ix.config.Get("mafiaNumbersHouseCut", 10) / 100)
 
 	if (protector and protector.isFamily and cut > 0 and ix.org) then
-		ix.org.AddFunds(protector.uniqueID, cut, "Numbers at " .. shop:GetShopName())
+		ix.org.PayFamily(protector.uniqueID, cut, "numbers at " .. shop:GetShopName())
 	end
 
 	numbers.tickets[#numbers.tickets + 1] = {

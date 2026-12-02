@@ -4,16 +4,16 @@
 
 	A faction becomes an organisation by giving it FACTION.ranks (lowest rank first):
 	  {name = "Soldier", pay = 60, perms = {invite = true}}
-	Permissions: invite, kick, promote, treasury (withdraw), frisk, raid, arrest (cuff, jail, wanted).
+	Permissions: invite, kick, promote, frisk, raid, arrest (cuff, jail, wanted).
 	The top rank always has every permission.
 
 	Families (FACTION.isFamily) have no ranks: they're whitelisted factions an admin adds people
-	to. Every member can use the family fund, and nobody can invite, promote or kick.
+	to. Nobody in one can invite, promote or kick; every member can buy and sell fronts.
 ]]
 
 ix.org = ix.org or {}
 
-ix.org.permissions = {"invite", "kick", "promote", "treasury", "frisk", "raid", "arrest"}
+ix.org.permissions = {"invite", "kick", "promote", "frisk", "raid", "arrest"}
 
 function ix.org.GetFaction(index)
 	return ix.faction.indices[index]
@@ -69,8 +69,8 @@ function ix.org.HasPerm(character, perm)
 	local info, rank, faction = ix.org.GetRankInfo(character)
 
 	if (!info) then
-		-- Flat families: every member shares the fund, nothing else.
-		return perm == "treasury" and character != nil and ix.org.IsFamily(character:GetFaction())
+		-- Flat families have no rank permissions.
+		return false
 	end
 
 	if (rank == #faction.ranks) then

@@ -5,7 +5,7 @@ FACTION.color = Color(80, 105, 140)
 FACTION.isDefault = false
 FACTION.isPolice = true
 FACTION.isGloballyRecognized = true -- everyone knows a cop: name and face on the scoreboard, name in chat
-FACTION.paidByCity = true -- pay comes from the city, not a treasury
+FACTION.paidByCity = true -- pay comes from the city
 
 FACTION.ranks = {
 	{name = "Patrolman", pay = 60, perms = {frisk = true, raid = true, arrest = true}},
