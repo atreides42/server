@@ -26,7 +26,8 @@ ix.outfit.RegisterClothing("dress", {name = "Blue Dress", slot = "shirt", rig = 
 ix.outfit.RegisterClothing("gloves", {name = "Driving Gloves", slot = "gloves", rig = "male", price = 25,
 	model = "models/mafiarp/parts/tony/gloves.mdl", hides = {"hands"}})
 
-if OUTFIT_GENERATED then RunFile(OUTFIT_GENERATED) end
+local generated = os.getenv("OUTFIT_GENERATED")
+if generated then RunFile(generated) end
 
 local function Parts(entity)
 	local list = {}
@@ -243,4 +244,23 @@ T("outfit: complete-model characters are left alone; admins can convert them", f
 	eq(Count(Parts(p)), 0, "stripped on switch")
 	hook.Run("PlayerDisconnected", tom)
 	eq(Count(Parts(tom)), 0, "stripped on leave")
+end)
+
+T("outfit: what tools/outfit generates registers and works", function()
+	if not os.getenv("OUTFIT_GENERATED") then return end
+	local head = ix.outfit.heads.fixture_man
+	ok(head and head.name == "Fixture Man" and head.hands, "generated head")
+	ok(ix.item.list.outfit_fixture_man_glasses and ix.item.list.outfit_fixture_man_glasses.outfitSlot == "eyewear", "generated glasses item")
+	eq(ix.outfit.rigs.male.defaults.shoes.model, "models/mafiarp/parts/fixture_man/shoes.mdl", "generated default shoes")
+
+	local p, c = MakePlayer("Gen", F.citizen, {pos = Vector(30000, 90, 0)})
+	c:SetHead("fixture_man")
+	p:Spawn()
+	ok(Parts(p)["models/mafiarp/parts/fixture_man/head.mdl"], "generated head on")
+	c:GetInventory():Add("outfit_fixture_man_glasses")
+	c:GetInventory():Add("outfit_saul_jacket")
+	Act(p, "outfitWear", Item(c, "outfit_fixture_man_glasses"):GetID())
+	Act(p, "outfitWear", Item(c, "outfit_saul_jacket"):GetID())
+	local parts = Parts(p)
+	ok(parts["models/mafiarp/parts/fixture_man/glasses.mdl"] and parts["models/mafiarp/parts/saul/jacket.mdl"], "mixes with other models' clothes")
 end)
