@@ -12,6 +12,7 @@ gamemodes/mafiarp/
   plugins/mafiaorgs/          police ranks and invites, the family fund, payroll, the Family menu tab
   plugins/mafiagambling/      dice tables run by whoever holds the turf
   plugins/mafiaevidence/      shell casings, fingerprints, detective case files
+  plugins/mafiafood/          properties, ingredient suppliers, stoves, recipes, the cooking skill (see its README)
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
   plugins/mafiastash/         family stashes, break-ins, police raids with a warrant
   plugins/mafiastreet/        robbing the helpless, bribing police, Internal Affairs
@@ -39,6 +40,11 @@ gamemodes/mafiarp/
    `/ShopkeeperCreate <name>` places a shopkeeper for rackets (`/ShopkeeperRemove` to remove).
    `/DiceTableCreate` places a dice table; put it inside a turf so a family can run it.
    `/StashCreate <family>` places a family's stash somewhere out of the way.
+   Properties: stand by the front door and `/PropertyCreate <price> <name>` for its deed sign, then
+   look at each kitchen spot and `/StoveCreate`. Stoves link to the nearest deed sign within
+   `mafiaPropertyLinkRange`. `/SupplierCreate <name>` places an ingredient supplier.
+   `/FoodRemove` removes the deed (with its whole property), stove or supplier you look at;
+   `/PropertySetOwner <name|none>` and `/PropertyList` for staff.
    Name an area (`/AreaEdit`) around each so alarms say where they are.
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, rope, lockpicks, gloves, safecracking tools and liquor.
 6. **Members:** `/PlyWhitelist <player> <family>` lets someone make a family character; `/PlyTransfer` moves one in or out. `/TreasurySet <family> <amount>` (superadmin).
@@ -73,6 +79,8 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/Paper <text>`, `/News`, `/Numbers <digits> [bet]` | anyone |
 | `/DealerCreate`, `/DrugBuyerCreate <drug>`, `/DrugNPCRemove`, `/DrugDropAdd <name>`, `/DrugDropClear` | admins |
 | `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins |
+| `/PropertyCreate <price> <name>`, `/PropertySetOwner <name\|none>`, `/PropertyList`, `/StoveCreate`, `/SupplierCreate <name>`, `/FoodRemove`, `/CookSetXP <character> <xp>` | admins |
+| `/Cooking`, `/Properties` | anyone |
 
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),
 promote/demote/remove buttons for the police, the family fund with its ledger, and the family's holdings (turf,
@@ -84,6 +92,9 @@ Nothing here has been run on a live server yet. These were picked without play-t
 - **Names:** the placeholder family, the police rank titles, the City Herald, and shop/front names you give them.
 - **Models:** stock HL2 placeholders for the ATM, safes, vaults, dealers, buyers, drug packages and drugs, rope, lockpicks, marked
   bills, safecracking tools and the cigar. Swap them for proper props when you have a content pack.
+- **Food:** the 1990s Jersey menu, ingredient prices (`ITEM.price` in `plugins/mafiafood/items/ingredients`),
+  recipe yields, times and experience, skill thresholds and quality grades (`sh_recipes.lua`), and how
+  much each meal heals (`items/meals`). Models for the deed sign, stove, supplier and food are HL2 stand-ins.
 - **Weapons:** HL2 weapons stand in for the real guns (the MAC-10 is the HL2 SMG) (see `schema/items/weapons`).
 - **Economy flow:** heists pay marked bills that must be washed at a front, so heists feed fronts.
   Payouts that print money (pay, turf, fronts, rackets, drug sales, bounties) versus sinks (bail, ads,
@@ -185,6 +196,23 @@ Drug prices live on each item in `plugins/mafiadrugs/items/drugs/` (add a drug b
 | `mafiaEvidenceReward` | 100 | Paid by the city to the officer whose evidence names a suspect. |
 | `mafiaEvidenceBagTime` | 2 | Seconds to bag or pick up a casing. |
 | `mafiaEvidenceDustTime` | 4 | Seconds to dust something for prints. |
+
+**MafiaRP Food**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaPropertyLimit` | 1 | Properties one character can own at once. |
+| `mafiaPropertySellPercent` | 60 | Percent of the price an owner gets back selling a property. |
+| `mafiaPropertyInactiveDays` | 14 | Days an owner can go without playing that character before the city takes the property back. 0 never. |
+| `mafiaPropertyLinkRange` | 1500 | How far a stove can be from a deed sign to be linked to it. |
+| `mafiaSupplierOwnersOnly` | true | Only property owners can buy from suppliers. |
+| `mafiaSupplierPricePercent` | 100 | Percent of each ingredient's listed price suppliers charge. |
+| `mafiaCookBurnChance` | 25 | Percent chance a Novice burns a dish. Each skill level takes mafiaCookBurnPerLevel off. |
+| `mafiaCookBurnPerLevel` | 5 | Percent less chance of burning a dish per skill level. |
+| `mafiaCookExtraPerLevel` | 8 | Percent chance per skill level of an extra portion. |
+| `mafiaCookXPPercent` | 100 | Percent of each recipe's listed experience that cooking it gives. |
+| `mafiaFedMinutes` | 10 | Minutes a meal keeps you well fed. |
+| `mafiaFedRegen` | 1 | Health a well fed character gets back every 10 seconds. |
 
 **MafiaRP Gambling**
 
