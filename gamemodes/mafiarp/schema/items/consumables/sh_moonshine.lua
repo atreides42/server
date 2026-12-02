@@ -6,4 +6,5 @@ ITEM.health = 3
 ITEM.drunk = 60
 ITEM.uses = 3
 ITEM.contraband = true
+ITEM.loot = true -- robbers take it (plugins/mafiastreet)
 ITEM.price = 90
