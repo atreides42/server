@@ -90,7 +90,8 @@ end
 function PLUGIN:SetupMove(client, mv, cmd)
 	local character = client:GetCharacter()
 
-	if (!character or client:GetMoveType() == MOVETYPE_NOCLIP) then
+	-- Restrained players move at the law plugin's pace, not their Speed stat.
+	if (!character or client:GetMoveType() == MOVETYPE_NOCLIP or client:GetNetVar("mafiaRestraint")) then
 		return
 	end
 

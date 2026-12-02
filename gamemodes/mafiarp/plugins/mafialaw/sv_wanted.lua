@@ -1,0 +1,114 @@
+--[[
+	SERVER ONLY. The wanted list. Kept in memory by character ID and sent only to police.
+	Entries expire after mafiaWantedMinutes. Jailing a wanted person clears them and pays the
+	arresting officer (see sv_jail.lua).
+]]
+
+ix.law.wanted = ix.law.wanted or {} -- [character id] = {name, reason, by, expires (os.time)}
+
+function ix.law.IsWanted(character)
+	local entry = ix.law.wanted[character:GetID()]
+	return entry != nil and entry.expires > os.time()
+end
+
+local function PoliceOnline()
+	local receivers = {}
+
+	for _, client in player.Iterator() do
+		if (ix.law.IsOfficer(client)) then
+			receivers[#receivers + 1] = client
+		end
+	end
+
+	return receivers
+end
+
+ix.law.PoliceOnline = PoliceOnline
+
+function ix.law.SendWanted(receivers)
+	receivers = receivers or PoliceOnline()
+
+	if (istable(receivers) and #receivers == 0) then
+		return
+	end
+
+	local now = os.time()
+	local entries = {}
+
+	for _, entry in pairs(ix.law.wanted) do
+		if (entry.expires > now) then
+			entries[#entries + 1] = entry
+		end
+	end
+
+	table.SortByMember(entries, "expires")
+
+	net.Start("ixMafiaWanted")
+		net.WriteUInt(math.min(#entries, 255), 8)
+
+		for i = 1, math.min(#entries, 255) do
+			net.WriteString(entries[i].name)
+			net.WriteString(entries[i].reason)
+			net.WriteUInt(math.Clamp(entries[i].expires - now, 0, 65535), 16)
+		end
+	net.Send(receivers)
+end
+
+function ix.law.SetWanted(client, target, reason)
+	local err = ix.law.CheckOfficer(client, "arrest")
+
+	if (err) then
+		return err
+	end
+
+	reason = string.sub(string.Trim(reason or ""), 1, 80)
+
+	if (reason == "") then
+		return "Give a reason."
+	end
+
+	local character = target:GetCharacter()
+
+	if (!character) then
+		return "That player has no character loaded."
+	end
+
+	ix.law.wanted[character:GetID()] = {
+		name = character:GetName(),
+		reason = reason,
+		by = client:GetCharacter():GetName(),
+		expires = os.time() + ix.config.Get("mafiaWantedMinutes", 30) * 60
+	}
+
+	ix.log.Add(client, "mafiaLaw", "put " .. character:GetName() .. " on the wanted list (" .. reason .. ").")
+	ix.law.SendWanted()
+
+	for _, officer in ipairs(PoliceOnline()) do
+		officer:Notify("Wanted: " .. character:GetName() .. ", " .. reason .. ".")
+	end
+
+	return nil
+end
+
+function ix.law.ClearWanted(id)
+	if (ix.law.wanted[id]) then
+		ix.law.wanted[id] = nil
+		ix.law.SendWanted()
+		return true
+	end
+end
+
+timer.Create("ixMafiaWanted", 30, 0, function()
+	local now, changed = os.time(), false
+
+	for id, entry in pairs(ix.law.wanted) do
+		if (entry.expires <= now) then
+			ix.law.wanted[id] = nil
+			changed = true
+		end
+	end
+
+	if (changed) then
+		ix.law.SendWanted()
+	end
+end)

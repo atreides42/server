@@ -1,139 +1,142 @@
 --[[
-	MafiaRP Law: police frisk and confiscate.
-	Items with ITEM.contraband = true (liquor, stills, the Thompson) are illegal to carry.
-	Commands work on the player you're looking at, up close. All checks are on the server.
+	MafiaRP Law: frisking, handcuffs and rope, escorting, jail with bail, and the wanted list.
+
+	  sv_law.lua      SERVER  shared server helpers: who you're looking at, timed actions, restraint state
+	  sv_frisk.lua    SERVER  frisk and confiscate contraband
+	  sv_restrain.lua SERVER  cuffs (police), rope (anyone), untying, escorting
+	  sv_jail.lua     SERVER  jail cells, sentences, bail, keeping prisoners inside
+	  sv_wanted.lua   SERVER  the wanted list, sent to police only
+	  sv_hooks.lua    SERVER  every Helix hook this plugin uses
+	  sh_commands.lua SHARED  chat commands (run on the server)
+	  cl_law.lua      CLIENT  HUD lines: restrained, time left in jail, wanted list for police
+
+	Restrained players use Helix's own "restricted" state, so Helix already stops them using
+	weapons, items and entities. Movement limits are shared below so the client can predict them.
 ]]
 
 local PLUGIN = PLUGIN
 
 PLUGIN.name = "MafiaRP Law"
 PLUGIN.author = "atreides42"
-PLUGIN.description = "Police frisking and contraband seizure."
+PLUGIN.description = "Frisking, handcuffs, rope, jail with bail, and the wanted list."
+
+ix.law = ix.law or {}
+
+local category = "MafiaRP Law"
 
 ix.config.Add("mafiaSeizureReward", 25, "Percent of seized contraband's value the city pays the officer.", nil, {
 	data = {min = 0, max = 100},
-	category = "MafiaRP Organisations"
+	category = category
 })
 
-local REACH = 96 * 96
+ix.config.Add("mafiaCuffTime", 3, "Seconds an officer must hold someone to cuff them.", nil, {
+	data = {min = 0, max = 15},
+	category = category
+})
 
--- The player the officer is looking at, if close enough. Server only.
-local function GetSuspect(client)
-	local target = client:GetEyeTraceNoCursor().Entity
+ix.config.Add("mafiaTieTime", 5, "Seconds it takes to tie someone up with rope.", nil, {
+	data = {min = 0, max = 30},
+	category = category
+})
 
-	if (!IsValid(target) or !target:IsPlayer() or !target:GetCharacter()) then
-		return nil, "Look at the person, up close."
-	end
+ix.config.Add("mafiaRestrainMaxTime", 600, "Seconds before cuffs or rope come off on their own (stops people being left tied up forever).", nil, {
+	data = {min = 60, max = 3600},
+	category = category
+})
 
-	if (client:GetPos():DistToSqr(target:GetPos()) > REACH) then
-		return nil, "@mafiaTooFar"
-	end
+ix.config.Add("mafiaJailMaxMinutes", 15, "Longest sentence an officer can give, in minutes.", nil, {
+	data = {min = 1, max = 120},
+	category = category
+})
 
-	return target
-end
+ix.config.Add("mafiaJailRadius", 600, "How far a prisoner can get from the nearest cell before they're put back.", nil, {
+	data = {min = 100, max = 4000},
+	category = category
+})
 
-local function CheckOfficer(client)
-	local character = client:GetCharacter()
+ix.config.Add("mafiaBailPerMinute", 100, "Bail cost per minute of sentence left.", nil, {
+	data = {min = 0, max = 10000},
+	category = category
+})
 
-	if (!character or !ix.org.IsPolice(character:GetFaction())) then
-		return "Only the police can do that."
-	end
+ix.config.Add("mafiaArrestReward", 75, "Paid by the city to an officer who jails someone on the wanted list.", nil, {
+	data = {min = 0, max = 10000},
+	category = category
+})
 
-	if (!ix.org.HasPerm(character, "frisk")) then
-		return "@mafiaNoPerm"
-	end
-end
+ix.config.Add("mafiaEvadeJailMinutes", 5, "Minutes in jail for disconnecting while in police cuffs.", nil, {
+	data = {min = 0, max = 60},
+	category = category
+})
 
-local function GetContraband(character)
-	local found = {}
+ix.config.Add("mafiaWantedMinutes", 30, "Minutes someone stays on the wanted list.", nil, {
+	data = {min = 1, max = 240},
+	category = category
+})
 
-	for _, item in pairs(character:GetInventory():GetItems()) do
-		if (item.contraband) then
-			found[#found + 1] = item
-		end
-	end
+ix.lang.AddTable("english", {
+	mafiaNotPolice = "Only the police can do that.",
+	mafiaLookAtPerson = "Look at the person, up close.",
+	mafiaRestrained = "You can't do that while restrained."
+})
 
-	return found
-end
-
--- ix.log only exists on the server.
 if (SERVER) then
+	util.AddNetworkString("ixMafiaWanted") -- server -> police: the wanted list
+
 	ix.log.AddType("mafiaLaw", function(client, text)
-		return string.format("%s %s", client:Name(), text)
+		return string.format("%s %s", IsValid(client) and client:Name() or "The server", text)
 	end)
 end
 
-ix.command.Add("Frisk", {
-	description = "Pat down the person you're looking at for contraband.",
-	OnRun = function(self, client)
-		local err = CheckOfficer(client)
+-- Shared: "cuffs" or "rope" while restrained, nil otherwise.
+function ix.law.GetRestraint(client)
+	return client:GetNetVar("mafiaRestraint")
+end
 
-		if (err) then
-			return err
-		end
+ix.util.Include("sv_law.lua")
+ix.util.Include("sv_frisk.lua")
+ix.util.Include("sv_restrain.lua")
+ix.util.Include("sv_jail.lua")
+ix.util.Include("sv_wanted.lua")
+ix.util.Include("sv_hooks.lua")
+ix.util.Include("sh_commands.lua")
+ix.util.Include("cl_law.lua")
 
-		local target, reason = GetSuspect(client)
+--[[
+	Movement, shared for prediction. Restrained players can't sprint or jump and shuffle at
+	most at walking pace. While escorted they're pulled toward the officer.
+]]
+local ESCORT_GAP = 56
+local ESCORT_SPEED = 300
 
-		if (!target) then
-			return reason
-		end
-
-		local found = GetContraband(target:GetCharacter())
-		target:Notify("You're being frisked.")
-		ix.log.Add(client, "mafiaLaw", "frisked " .. target:Name() .. " and found " .. #found .. " illegal items.")
-
-		if (#found == 0) then
-			return target:Name() .. " is clean."
-		end
-
-		local names = {}
-
-		for _, item in ipairs(found) do
-			names[#names + 1] = item:GetName()
-		end
-
-		return target:Name() .. " is carrying: " .. table.concat(names, ", ") .. ". Use /Confiscate to seize it."
+function PLUGIN:SetupMove(client, mv, cmd)
+	if (!client:GetNetVar("mafiaRestraint")) then
+		return
 	end
-})
 
-ix.command.Add("Confiscate", {
-	description = "Seize every piece of contraband the person you're looking at is carrying.",
-	OnRun = function(self, client)
-		local err = CheckOfficer(client)
+	mv:SetButtons(bit.band(mv:GetButtons(), bit.bnot(bit.bor(IN_JUMP, IN_SPEED))))
 
-		if (err) then
-			return err
+	local speed = client:GetWalkSpeed() * 0.8
+	mv:SetMaxClientSpeed(math.min(mv:GetMaxClientSpeed(), speed))
+	mv:SetMaxSpeed(math.min(mv:GetMaxSpeed(), speed))
+
+	local escort = client:GetNetVar("mafiaEscort")
+
+	if (IsValid(escort)) then
+		local offset = escort:GetPos() - mv:GetOrigin()
+		offset.z = 0
+
+		local distance = offset:Length()
+
+		if (distance > ESCORT_GAP) then
+			offset:Normalize()
+
+			local velocity = offset * math.min((distance - ESCORT_GAP) * 6, ESCORT_SPEED)
+			velocity.z = mv:GetVelocity().z
+
+			mv:SetVelocity(velocity)
+			mv:SetMaxClientSpeed(ESCORT_SPEED)
+			mv:SetMaxSpeed(ESCORT_SPEED)
 		end
-
-		local target, reason = GetSuspect(client)
-
-		if (!target) then
-			return reason
-		end
-
-		local found = GetContraband(target:GetCharacter())
-
-		if (#found == 0) then
-			return target:Name() .. " has nothing illegal on them."
-		end
-
-		local value = 0
-
-		for _, item in ipairs(found) do
-			value = value + (item.price or 0)
-			item:Remove()
-		end
-
-		local reward = math.floor(value * ix.config.Get("mafiaSeizureReward", 25) / 100)
-
-		if (reward > 0) then
-			client:GetCharacter():GiveMoney(reward)
-		end
-
-		target:Notify("The police seized " .. #found .. (#found == 1 and " item" or " items") .. " from you.")
-		ix.log.Add(client, "mafiaLaw", "seized " .. #found .. " items from " .. target:Name() .. ".")
-
-		return "Seized " .. #found .. (#found == 1 and " item" or " items") ..
-			(reward > 0 and (". The city pays you " .. ix.currency.Get(reward) .. ".") or ".")
 	end
-})
+end
