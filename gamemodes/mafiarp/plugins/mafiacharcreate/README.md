@@ -35,7 +35,7 @@ To add a new dropdown, add its key and label to `ix.mafiaChar.choiceFields` in `
 | `sv_validation.lua` | server | every check (name, age, dropdowns, stat points) and saving |
 | `sh_vars.lua` | both | registers the character vars; Helix needs them on both sides |
 | `sh_plugin.lua` | both | config, plus slot/point limits and the Speed/Stamina effects |
-| `cl_menu.lua` | client | draws the fields and sliders only |
+| `cl_menu.lua` | client | draws the fields and sliders, and flags blank fields on the page so players aren't sent back to the start (the server still does the real checks) |
 
 The Speed and Stamina effects stay shared on purpose: GMod predicts movement and Helix predicts the
 stamina bar on the client, so server-only versions would make fast characters rubber-band and the bar jump.
@@ -51,5 +51,5 @@ char:GetAttribute("spd", 0)  -- also "stm", "end", "str"
 Background fields are visible to every client (good for an /examine command). Stats are only sent to the owner.
 
 ## Not tested in-game yet
-The Lua parses cleanly and follows the current Helix source, but it hasn't been run on a live server.
+The Lua parses cleanly and was checked line by line against the current Helix source, but it hasn't been run on a live server.
 Things to check first: dropdown text colors against Helix's skin, and whether the description page fits at low resolutions.

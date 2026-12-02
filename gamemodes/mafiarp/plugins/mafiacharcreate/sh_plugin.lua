@@ -59,10 +59,9 @@ ix.config.Add("mafiaAgeMax", 75, "Oldest age a new character can be.", nil, {
 	category = category
 })
 
--- Only the server reads this one, so it isn't networked.
 ix.config.Add("mafiaRequireFullName", true, "Require a first and last name (two words) when creating a character.", nil, {
 	category = category
-}, true)
+})
 
 ix.util.Include("sh_vars.lua")
 ix.util.Include("sv_options.lua")
