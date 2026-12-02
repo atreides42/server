@@ -19,6 +19,7 @@ gamemodes/mafiarp/
   plugins/mafiastash/         family stashes, break-ins, police raids with a warrant
   plugins/mafiastreet/        robbing the helpless, bribing police, Internal Affairs
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
+  plugins/mafiadoors/         faction doors: members see their own, everyone sees police doors
   plugins/mafiacontracts/     contracts on people's heads, with escrow and refunds
   plugins/mafiadrugs/         drug dealers, delayed crate drops, street buyers per drug
   plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
@@ -50,8 +51,9 @@ gamemodes/mafiarp/
    `/PropertySetOwner <name|none>` and `/PropertyList` for staff.
    Name an area (`/AreaEdit`) around each so alarms say where they are.
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, rope, lockpicks, gloves, safecracking tools and liquor.
-6. **Members:** `/PlyWhitelist <player> <family>` lets someone make a family character; `/PlyTransfer` moves one in or out. `/TreasurySet <family> <amount>` (superadmin).
-7. All numbers are in the Helix config menu under the *MafiaRP* categories.
+6. **Faction doors:** look at a door and `/DoorSetFaction <faction>` (no name clears it). Members see their faction's doors when they look at them; police doors show to everyone.
+7. **Members:** `/PlyWhitelist <player> <family>` lets someone make a family character; `/PlyTransfer` moves one in or out. `/TreasurySet <family> <amount>` (superadmin).
+8. All numbers are in the Helix config menu under the *MafiaRP* categories.
 
 Heads and clothing: build the rigs and parts with `tools/outfit` (see `tools/outfit/README.md`).
 

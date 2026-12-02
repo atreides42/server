@@ -379,3 +379,7 @@ function PLY:CreateServerRagdoll()
 	return e
 end
 NewEntityPublic = NewEntity
+-- Map-created entities (doors): tests set __mapID on the ones that are part of the map.
+function ENTMETA:MapCreationID() return rawget(self, "__mapID") or -1 end
+function ents.GetMapCreatedEntity(id) for _, e in ipairs(ENTS) do if e.__valid and rawget(e, "__mapID") == id then return e end end return NULL end
+function ents.Iterator() local i = 0 return function() repeat i = i + 1 until not ENTS[i] or ENTS[i].__valid if ENTS[i] then return i, ENTS[i] end end end

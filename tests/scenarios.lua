@@ -331,6 +331,7 @@ dofile("edge.lua")
 dofile("food.lua")
 dofile("menus.lua")
 dofile("outfit.lua")
+dofile("doors.lua")
 print(("%d passed, %d failed"):format(pass, fail))
 for _, l in ipairs(LOG) do print("LOG", l) end
 if fail > 0 then os.exit(1) end
