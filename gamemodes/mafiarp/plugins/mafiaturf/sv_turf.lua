@@ -98,7 +98,8 @@ local function Tick()
 	for _, client in player.Iterator() do
 		local character = client:GetCharacter()
 
-		if (!character or !client:Alive() or !client:IsInArea()) then
+		-- Cuffed, tied up or jailed people don't hold or take turf.
+		if (!character or !client:Alive() or client:IsRestricted() or !client:IsInArea()) then
 			continue
 		end
 
