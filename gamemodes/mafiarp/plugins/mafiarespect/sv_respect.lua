@@ -98,7 +98,8 @@ function ix.respect.ShowStandings(client)
 
 	for i, row in ipairs(rows) do
 		local _, tier = ix.respect.TierFor(row.points)
-		lines[#lines + 1] = i .. ". The " .. row.faction.name .. ": " .. tier.name .. " (" .. row.points .. ")"
+		lines[#lines + 1] = i .. ". The " .. row.faction.name .. ": " .. tier.name .. " (" .. row.points .. ")" ..
+			ix.respect.TruceText(row.faction.index)
 	end
 
 	Schema.PrintLines(client, table.concat(lines, "\n"))
@@ -129,6 +130,10 @@ function PLUGIN:PlayerDeath(victim, inflictor, attacker)
 	local deadFaction = ix.faction.indices[dead:GetFaction()]
 
 	if (!killerFaction or !killerFaction.isFamily or !deadFaction or !deadFaction.isFamily) then
+		return
+	end
+
+	if (ix.respect.CheckTruceBreak(killerFaction, deadFaction)) then
 		return
 	end
 
