@@ -68,11 +68,16 @@ function PLUGIN:SaveData()
 		}
 	end
 
-	self:SetData(stills)
+	self:SetData({stills = stills, runs = ix.bootleg.runPoints})
 end
 
 function PLUGIN:LoadData()
-	for _, info in ipairs(self:GetData() or {}) do
+	local data = self:GetData() or {}
+	local stills = data.stills or (data[1] and data) or {} -- older saves were just the list of stills
+
+	ix.bootleg.LoadRunPoints(data.runs)
+
+	for _, info in ipairs(stills) do
 		local still = ents.Create("ix_mafia_still")
 		still:SetPos(info.pos)
 		still:SetAngles(info.ang)
