@@ -74,6 +74,15 @@ ix.config.Add("mafiaWantedMinutes", 30, "Minutes someone stays on the wanted lis
 	category = category
 })
 
+ix.config.Add("mafiaShotsReported", true, "Police get an alarm when someone is shot dead by anyone but the police.", nil, {
+	category = category
+})
+
+ix.config.Add("mafiaShotsReportDelay", 15, "Seconds before a shooting is reported to the police.", nil, {
+	data = {min = 0, max = 300},
+	category = category
+})
+
 ix.lang.AddTable("english", {
 	mafiaNotPolice = "Only the police can do that.",
 	mafiaLookAtPerson = "Look at the person, up close.",
