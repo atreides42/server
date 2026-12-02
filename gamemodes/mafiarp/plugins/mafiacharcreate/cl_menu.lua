@@ -177,3 +177,38 @@ ix.char.vars.attributes.OnDisplay = function(self, container, payload)
 
 	return panel
 end
+
+--[[
+	Quick "did you fill it in?" checks, so players are told on the page they're on instead of
+	being sent back to the start after the server rejects the character. These only catch blanks;
+	the real checks (allowed options, limits) are still done by the server in sv_validation.lua.
+]]
+
+for _, info in ipairs(ix.mafiaChar.choiceFields) do
+	ix.char.vars[info.key].OnValidate = function(self, value, payload, client)
+		if (!isstring(value) or value == "") then
+			return false, "invalid", info.label
+		end
+	end
+end
+
+do
+	local nameVar = ix.char.vars.name
+	local baseValidate = nameVar.OnValidate
+
+	nameVar.OnValidate = function(self, value, payload, client)
+		local results = {baseValidate(self, value, payload, client)}
+
+		if (results[1] == false) then
+			return unpack(results)
+		end
+
+		local name = isstring(results[1]) and results[1] or tostring(value or "")
+
+		if (ix.config.Get("mafiaRequireFullName", true) and !name:find("%S+%s+%S+")) then
+			return false, "mafiaNeedFullName"
+		end
+
+		return unpack(results)
+	end
+end
