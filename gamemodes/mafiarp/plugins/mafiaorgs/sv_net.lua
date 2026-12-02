@@ -101,6 +101,7 @@ function ix.org.GetHoldings(factionIndex)
 		end
 	end
 
+	hook.Run("GetMafiaHoldings", factionIndex, holdings) -- other plugins add their own lines
 	return holdings
 end
 

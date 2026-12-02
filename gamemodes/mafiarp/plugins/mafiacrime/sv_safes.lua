@@ -127,6 +127,10 @@ function ix.crime.UseSafe(client, safe)
 		safe:SetRestockAt(CurTime() + restock)
 
 		ix.crime.GiveDirtyMoney(client, payout)
+
+		if (ix.respect) then
+			ix.respect.Add(character:GetFaction(), safe:GetVault() and 15 or 5, "cracked " .. safe:GetLabel())
+		end
 		safe:EmitSound("doors/door_metal_medium_open1.wav", 70)
 		client:Notify("It's open. " .. ix.currency.Get(payout) .. " in marked bills. Wash it before you spend it.")
 		ix.log.Add(client, "mafiaCrime", "cracked " .. safe:GetLabel() .. " for " .. payout .. " in marked bills.")
