@@ -111,6 +111,10 @@ function ix.crime.UseSafe(client, safe)
 	ix.crime.RaiseAlarm(safe:GetLabel(), safe:GetPos())
 	ix.log.Add(client, "mafiaCrime", "started cracking " .. safe:GetLabel() .. ".")
 
+	if (ix.evidence) then
+		ix.evidence.LeavePrint(client, safe, safe:GetLabel())
+	end
+
 	client:DoStaredAction(safe, function()
 		client.ixMafiaBusy = nil
 		safe:SetCracking(false)

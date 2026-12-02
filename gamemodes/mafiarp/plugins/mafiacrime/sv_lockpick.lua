@@ -81,6 +81,10 @@ function ix.crime.TryLockpick(client, itemID)
 			entity:EmitSound("doors/door_latch3.wav", 60)
 			client:Notify("Click. It's open.")
 			ix.log.Add(client, "mafiaCrime", "picked a door lock.")
+
+			if (ix.evidence) then
+				ix.evidence.LeavePrint(client, entity, "a picked lock")
+			end
 		end)
 	end, seconds, function()
 		if (IsValid(client)) then
