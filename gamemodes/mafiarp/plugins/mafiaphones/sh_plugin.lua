@@ -1,0 +1,46 @@
+--[[
+	MafiaRP Phones: payphones. Drop a coin and call the police (anonymously: they hear what you
+	said and where the phone is, not who you are) or ring your family or department.
+	Admins place them with /PayphoneCreate. The server sends every message; the client only has
+	the little dialling window.
+]]
+
+local PLUGIN = PLUGIN
+
+PLUGIN.name = "MafiaRP Phones"
+PLUGIN.author = "Nick"
+PLUGIN.description = "Payphones: anonymous tips to the police and calls to your family."
+
+ix.config.Add("mafiaPhoneCost", 1, "What a payphone call costs.", nil, {
+	data = {min = 0, max = 1000},
+	category = "MafiaRP Phones"
+})
+
+ix.config.Add("mafiaPhoneCooldown", 30, "Seconds between calls from the same player.", nil, {
+	data = {min = 0, max = 600},
+	category = "MafiaRP Phones"
+})
+
+if (SERVER) then
+	util.AddNetworkString("ixMafiaPhoneOpen") -- server -> client: open the dialling window
+	util.AddNetworkString("ixMafiaPhoneCall") -- client -> server: who to call and what to say
+end
+
+ix.util.Include("sv_phones.lua")
+ix.util.Include("cl_phones.lua")
+
+ix.command.Add("PayphoneCreate", {
+	description = "Put a payphone where you're looking (on a wall or the floor).",
+	adminOnly = true,
+	OnRun = function(self, client)
+		return ix.phones.Create(client)
+	end
+})
+
+ix.command.Add("PayphoneRemove", {
+	description = "Remove the payphone you're looking at.",
+	adminOnly = true,
+	OnRun = function(self, client)
+		return ix.phones.Remove(client)
+	end
+})

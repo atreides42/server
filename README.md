@@ -20,9 +20,11 @@ gamemodes/mafiarp/
   plugins/mafiabootleg/       moonshine stills, liquor runs to speakeasies, police raids
   plugins/mafiacontracts/     contracts on people's heads, with escrow and refunds
   plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
+  plugins/mafiaphones/        payphones: anonymous tips to police, calls to your family
   plugins/mafiaracket/        protection money from shopkeepers, the numbers game
   plugins/mafianews/          the City Herald: automatic headlines and /Paper ads
   plugins/mafialaw/           frisking, cuffs and rope, escorting, jail and bail, wanted list
+  plugins/mafiawounds/        downed state: bleed out, revive, finish off
   plugins/mafiaui/            shared minimal theme, base panels, HUD, drunk effect
 ```
 
@@ -83,6 +85,13 @@ gamemodes/mafiarp/
   safes cracked, turf changing hands, fronts shut down, wanted people jailed, contract killings.
   `/Paper <text>` buys a classified ad (`mafiaNewsAdCost`), `/News` lists recent headlines. Players can
   turn the cards off in their options.
+- **Downed, not dead.** A lethal hit puts you on the ground bleeding out for `mafiaBleedTime` seconds:
+  no weapons or items, crawling only, colour draining from the screen. Anyone can `/Revive` you,
+  police can cuff you (and jailing patches you up), and any more damage finishes you. If you bleed out
+  or `/GiveUp`, the kill counts for whoever put you down, so contracts still pay. Off with `mafiaDowned`.
+- **Payphones.** Admins place them (`/PayphoneCreate`). For `mafiaPhoneCost` you can call the police
+  (they get what you said and a marker on the phone, but not who you are; staff logs do show it) or
+  ring everyone online in your family or department.
 - **Law.** Police `/Frisk` and `/Confiscate` contraband from the person they look at, for a share of its value.
   `/Cuff` takes a few seconds of holding them (either side can break it by moving away). Cuffed and
   tied people can't sprint, jump, use weapons or items, and can be led with `/Escort`. Anyone can tie
@@ -94,7 +103,8 @@ gamemodes/mafiarp/
   cell, and pay stops. Anyone else can `/Bail <name>` at the front desk for `mafiaBailPerMinute` per
   minute left. Shootings by anyone but the police are reported to them with an alarm after
   `mafiaShotsReportDelay` seconds. `/Wanted <name> <reason>` puts someone on a list only police see (in their HUD); jailing
-  a wanted person pays the officer `mafiaArrestReward`, jailing anyone else pays nothing.
+  a wanted person pays the officer `mafiaArrestReward`, jailing anyone else pays nothing. Every
+  jailing goes on the character's record; police see it with `/Record [name]`.
 
 ## Admin setup
 1. **Turf:** `/AreaEdit`, draw a box, set the type to **Turf** and its income. `/TurfList`, `/TurfSetOwner <turf> <family|none>`.
@@ -104,6 +114,7 @@ gamemodes/mafiarp/
    `/FrontCreate <price> <name>` for a business front. `/CrimeRemove` removes what you look at,
    `/FrontSetOwner <family|none>` hands a front over. These save themselves; don't make them persistent.
    Liquor runs: stand at each warehouse, `/RunAddPickup <name>`; at each speakeasy, `/RunAddDrop <name>`.
+   `/PayphoneCreate` on a wall or floor for payphones.
    `/ShopkeeperCreate <name>` places a shopkeeper for rackets (`/ShopkeeperRemove` to remove).
    Name an area (`/AreaEdit`) around each so alarms say where they are.
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks and safecracking tools, and to buy moonshine.
@@ -119,7 +130,9 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/AcceptInvite`, `/DeclineInvite`, `/LeaveOrg` | anyone |
 | `/FamilyDeposit <amount>`, `/FamilyWithdraw <amount>` | family members (withdraw needs `treasury`) |
 | `/Frisk`, `/Confiscate`, `/Cuff`, `/Uncuff`, `/Jail <minutes> [reason]`, `/Unjail <name>` | police |
-| `/Wanted <name> <reason>`, `/Unwanted <name>` | police |
+| `/Wanted <name> <reason>`, `/Unwanted <name>`, `/Record [name]` | police |
+| `/Revive`, `/GiveUp` | anyone (GiveUp while downed) |
+| `/PayphoneCreate`, `/PayphoneRemove` | admins |
 | `/Escort` (police for cuffs, anyone for rope), `/Untie`, `/Bail <name>`, `/JailTime` | anyone |
 | `/JailAddSpot`, `/JailClearSpots`, `/JailSetRelease` | admins |
 | `/ShopkeeperCreate <name>`, `/ShopkeeperRemove` | admins |
@@ -259,6 +272,13 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaLeaveCooldown` | 900 | Seconds before a character who left or was removed can be invited again. |
 | `mafiaTreasuryMax` | 1000000 | Most a family treasury can hold. |
 
+**MafiaRP Phones**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaPhoneCost` | 1 | What a payphone call costs. |
+| `mafiaPhoneCooldown` | 30 | Seconds between calls from the same player. |
+
 **MafiaRP Rackets**
 
 | Setting | Default | What it does |
@@ -288,3 +308,12 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaTurfMinMembers` | 2 | Family members needed in a turf to start capturing it. |
 | `mafiaTurfIncomeInterval` | 600 | Seconds between turf payouts to the owning family's treasury. |
 | `mafiaTurfPoliceBlocks` | true | Police in a turf pause any capture there. |
+
+**MafiaRP Wounds**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaDowned` | true | A lethal hit downs players instead of killing them. |
+| `mafiaBleedTime` | 60 | Seconds a downed player has before they bleed out. |
+| `mafiaReviveTime` | 6 | Seconds it takes to get someone back on their feet. |
+| `mafiaReviveHealth` | 25 | Health someone has after being revived. |

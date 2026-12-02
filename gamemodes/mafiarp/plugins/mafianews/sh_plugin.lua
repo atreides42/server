@@ -51,6 +51,6 @@ ix.command.Add("Paper", {
 ix.command.Add("News", {
 	description = "Read the last few headlines.",
 	OnRun = function(self, client)
-		return ix.news.Recent()
+		return Schema.PrintLines(client, ix.news.Recent())
 	end
 })
