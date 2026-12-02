@@ -18,6 +18,7 @@ gamemodes/mafiarp/
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
   plugins/mafiabootleg/       moonshine stills and police raids
+  plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
   plugins/mafialaw/           frisking, cuffs and rope, escorting, jail and bail, wanted list
   plugins/mafiaui/            shared minimal theme, base panels, HUD, drunk effect
 ```
@@ -40,6 +41,20 @@ gamemodes/mafiarp/
   Anyone can take the jars, the owner packs it up with Alt+E, and police smash it for a bounty.
   Stills survive server restarts. The bounty isn't paid for a still the officer set up themselves
   (any of their characters) or one younger than `mafiaRaidMinAge` seconds.
+- **Heists.** Admins place shop safes and bank vaults (`/SafeCreate`). With **Safecracking Tools** you
+  work at one for `mafiaSafeCrackTime` / `mafiaVaultCrackTime` seconds, looking at it the whole time.
+  The moment you start, every officer gets an alarm with a marker on their screen. It only works with
+  enough police online (`mafiaSafeMinPolice`, `mafiaVaultMinPolice`). It pays **Marked Bills**, then
+  sits empty until it restocks.
+- **Marked bills and fronts.** Marked bills are contraband and can't be spent. Wash them at a
+  **business front** (a till admins place with `/FrontCreate`). A family buys a front from its
+  treasury and gets `mafiaFrontIncome` every cycle. Washing at your own family's front returns
+  `mafiaLaunderOwnRate`%; anyone else gets `mafiaLaunderRate`% and the rest goes to the owning family.
+  Each front washes at most `mafiaLaunderCapacity` an hour. Washing raises the front's heat (owners
+  see it); police with `raid` can go through the books, and if the heat is at `mafiaFrontSeizeHeat`
+  the family loses the front.
+- **Lockpicks.** A **Lockpick Set** opens locked doors or someone else's police cuffs, with a chance
+  to fail and a chance to snap.
 - **Law.** Police `/Frisk` and `/Confiscate` contraband from the person they look at, for a share of its value.
   `/Cuff` takes a few seconds of holding them (either side can break it by moving away). Cuffed and
   tied people can't sprint, jump, use weapons or items, and can be led with `/Escort`. Anyone can tie
@@ -56,9 +71,13 @@ gamemodes/mafiarp/
 1. **Turf:** `/AreaEdit`, draw a box, set the type to **Turf** and its income. `/TurfList`, `/TurfSetOwner <turf> <family|none>`.
 2. **Jail:** stand in each cell and type `/JailAddSpot`, then stand at the front desk and type `/JailSetRelease`.
 3. **Bank:** spawn a *Banker* (NPC who opens accounts) and some *ATM*s from the MafiaRP entities tab, then right-click > Make Persistent (C menu) on each.
-4. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo and stills and to buy moonshine.
-5. **Leaders:** `/PlyTransfer` someone into a family, then `/SetRank <name> 6` to make them Don. `/TreasurySet <family> <amount>` (superadmin).
-6. All numbers are in the Helix config menu under the *MafiaRP* categories.
+4. **Heists and fronts:** look at a spot and `/SafeCreate safe [name]` or `/SafeCreate vault [name]`;
+   `/FrontCreate <price> <name>` for a business front. `/CrimeRemove` removes what you look at,
+   `/FrontSetOwner <family|none>` hands a front over. These save themselves; don't make them persistent.
+   Name an area (`/AreaEdit`) around each so alarms say where they are.
+5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks and safecracking tools, and to buy moonshine.
+6. **Leaders:** `/PlyTransfer` someone into a family, then `/SetRank <name> 6` to make them Don. `/TreasurySet <family> <amount>` (superadmin).
+7. All numbers are in the Helix config menu under the *MafiaRP* categories.
 
 Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **persistence** plugins enabled (they are by default).
 
@@ -72,6 +91,7 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/Wanted <name> <reason>`, `/Unwanted <name>` | police |
 | `/Escort` (police for cuffs, anyone for rope), `/Untie`, `/Bail <name>`, `/JailTime` | anyone |
 | `/JailAddSpot`, `/JailClearSpots`, `/JailSetRelease` | admins |
+| `/SafeCreate <safe|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family|none>`, `/CrimeRemove` | admins |
 | `/TurfList` | anyone |
 | `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins |
 
