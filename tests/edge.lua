@@ -257,3 +257,47 @@ T("street: rob a tied-up courier, cooldown, bribe a cop off the wanted list", fu
 	r = Cmd(cop, "TakeBribe")
 	ok(r:find("Nobody"), r)
 end)
+
+T("gambling: dice against a family house, float, payouts, settle", function()
+	reset()
+	ix.area.stored["Little Italy"] = {type = "turf", startPosition = Vector(10000, -500, -100), endPosition = Vector(11000, 500, 500)}
+	ix.turf.SetOwner("Little Italy", F.moretti)
+	admin.__pos = Vector(10500, 0, 0) TRACE.pos = Vector(10550, 0, 0)
+	Cmd(admin, "DiceTableCreate")
+	local tbl = ents.FindByClass("ix_mafia_dicetable")[1]
+	ok(tbl, Notes(admin))
+	eq(ix.gambling.House(tbl).uniqueID, "moretti")
+	don.__pos = Vector(10540, 0, 0)
+	local r = Cmd(don, "Roll", 50)
+	ok(r and r:find("own family"), tostring(r))
+	goon.__pos = Vector(10540, 0, 0)
+	goonC:SetMoney(10000)
+	local bal = ix.org.GetBalance("moretti")
+	local seq, i = {}, 0
+	local rnd = math.random
+	-- first: lose on 2 (1,1); second: win on 7 (3,4); third: point 4 then 4 (2,2,1,3)
+	seq = {1, 1, 3, 4, 2, 2, 1, 3}
+	math.random = function(a, b) if a == 1 and b == 6 then i = i + 1 return seq[i] end return rnd(a, b) end
+	Cmd(goon, "Roll", 100)
+	eq(goonC:GetMoney(), 9900, "lost")
+	eq(tbl.float, 100, "float")
+	Advance(5) Cmd(goon, "Roll", 100)
+	eq(goonC:GetMoney(), 10000, "won")
+	eq(tbl.float, 0, "paid from float")
+	Advance(5) Cmd(goon, "Roll", 100)
+	math.random = rnd
+	eq(goonC:GetMoney(), 10100, "made the point")
+	eq(ix.org.GetBalance("moretti"), bal - 100, "treasury paid")
+	ok(Has(goon, "(point)"), Notes(goon))
+	r = Cmd(goon, "Roll", 100)
+	ok(r:find("cool off"), r)
+	tbl.float = 70
+	RunTimer("ixMafiaDice")
+	eq(ix.org.GetBalance("moretti"), bal - 30, "settled")
+	ix.org.TakeFunds("moretti", ix.org.GetBalance("moretti"), "drain")
+	Advance(5)
+	r = Cmd(goon, "Roll", 100)
+	ok(r:find("can't cover"), r)
+	hook.Run("SaveData")
+	eq(#ix.plugin.Get("mafiagambling"):GetData(), 1)
+end)
