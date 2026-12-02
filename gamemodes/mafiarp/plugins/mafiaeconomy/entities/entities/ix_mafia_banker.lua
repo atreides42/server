@@ -1,4 +1,4 @@
--- Banker NPC. Talking to them (E) opens a bank account. They stand still and idle.
+-- Banker NPC. Talking to them (E) shows your accounts and opens new ones. They stand still and idle.
 AddCSLuaFile()
 
 ENT.Type = "anim"
