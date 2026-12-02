@@ -6,7 +6,8 @@
 	  sv_options.lua    SERVER  dropdown choices (never sent to players' game files)
 	  sv_validation.lua SERVER  all checks on names, ages, dropdowns and stat points, plus saving
 	  sh_vars.lua       SHARED  registers the character vars (Helix needs these on both sides)
-	  cl_menu.lua       CLIENT  draws the fields and sliders, nothing else
+	  derma/cl_charmenu.lua CLIENT  the custom character menu (replaces Helix's)
+	  cl_menu.lua       CLIENT  quick blank-field checks the menu runs before sending
 	  sh_plugin.lua     SHARED  config + the few hooks that must run on both sides (see below)
 
 	Requires Helix's bundled "stamina" and "strength" plugins for the Endurance and Strength effects.
@@ -70,8 +71,8 @@ ix.util.Include("cl_menu.lua")
 
 --[[
 	Shared hooks. These are kept on both sides on purpose:
-	  * Slots and point pool: the server enforces them; the client only uses them to grey out
-	    the "create" button and size the sliders.
+	  * Slots and point pool: the server enforces them; the client only uses them to show the
+	    right number of slots and size the sliders.
 	  * Speed and Stamina: GMod predicts movement and Helix predicts the stamina bar on the client.
 	    If only the server applied them, faster characters would rubber-band and the stamina bar
 	    would jump around. The server's result is still the one that counts.
