@@ -18,6 +18,7 @@ gamemodes/mafiarp/
   plugins/mafiagambling/      dice tables run by whoever holds the turf
   plugins/mafiaevidence/      shell casings, fingerprints, detective case files
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
+  plugins/mafiarespect/       family standing: tiers, perks, /Families
   plugins/mafiastreet/        robbing the helpless, bribing police, Internal Affairs
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
   plugins/mafiabootleg/       moonshine stills, liquor runs to speakeasies, police raids
@@ -112,6 +113,14 @@ gamemodes/mafiarp/
   `mafiaDiceSettleInterval` seconds, wins come out of the float and then the treasury. If the house
   can't cover a bet it's refused, and members can't play their own family's table. Tables off
   anyone's turf are run by the city. Take the turf, take the table.
+- **Respect.** Every family has a standing on the street. Taking turf (+25) and holding it (+2 a
+  payout), shaking down shops (+10), cracking safes (+5) and vaults (+15), finished contracts (+5),
+  liquor runs (+3), buying fronts (+5) and killing rival family members (`mafiaRespectKill`, once per
+  victim per 10 minutes) earn it. Losing turf (-15), padlocked fronts (-15), shopkeepers talking (-10)
+  and members jailed (-3) cost it, and `mafiaRespectDecay`% cools off every hour. Tiers: Nobodies,
+  Known (50), Respected (150), Feared (400), Untouchable (1000). Each tier above the first makes
+  protected shops pay `mafiaRespectRacketBonus`% more and shopkeepers `mafiaRespectSilence` points less
+  likely to talk. `/Families` shows the standings; the Family tab shows your own.
 - **Payphones.** Admins place them (`/PayphoneCreate`). For `mafiaPhoneCost` you can call the police
   (they get what you said and a marker on the phone, but not who you are; staff logs do show it) or
   ring everyone online in your family or department.
@@ -166,7 +175,7 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/ShopkeeperCreate <name>`, `/ShopkeeperRemove`, `/DiceTableCreate`, `/DiceTableRemove` | admins |
 | `/Roll <bet>` | anyone, at a dice table |
 | `/SafeCreate <safe\|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family\|none>`, `/CrimeRemove` | admins |
-| `/TurfList` | anyone |
+| `/TurfList`, `/Families` | anyone |
 | `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
 | `/Paper <text>`, `/News`, `/Numbers <digits> [bet]` | anyone |
 | `/PickupCrate` | family members, at a warehouse |
@@ -350,6 +359,15 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaNumbersOdds` | 500 | A straight hit (all three digits) pays this many times the bet. |
 | `mafiaNumbersTwoOdds` | 40 | Matching the last two digits pays this many times the bet. |
 | `mafiaNumbersHouseCut` | 10 | Percent of every bet that goes to the family protecting the shop it was placed at. |
+
+**MafiaRP Respect**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaRespectDecay` | 3 | Percent of each family's respect that cools off every hour. |
+| `mafiaRespectRacketBonus` | 10 | Extra percent protected shops pay for each tier above the first. |
+| `mafiaRespectSilence` | 5 | Points off a shopkeeper's chance to talk to police for each tier above the first. |
+| `mafiaRespectKill` | 3 | Respect for killing a member of a rival family (once per victim per 10 minutes). |
 
 **MafiaRP Street**
 

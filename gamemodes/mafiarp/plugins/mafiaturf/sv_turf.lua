@@ -80,6 +80,14 @@ local function Capture(name, state)
 
 	ix.turf.SetOwner(name, winner.index)
 
+	if (ix.respect) then
+		ix.respect.Add(winner.index, 25, "took " .. name)
+
+		if (loser) then
+			ix.respect.Add(loser.index, -15, "lost " .. name)
+		end
+	end
+
 	if (ix.news) then
 		ix.news.Publish("NEW FACES RUNNING " .. name:utf8upper(),
 			loser and ("Word is the " .. loser.name .. " have been pushed out by the " .. winner.name .. ".")
@@ -198,6 +206,10 @@ local function PayIncome()
 
 		if (faction and faction.isFamily and income > 0) then
 			ix.org.AddFunds(faction.uniqueID, income, "Turf: " .. name)
+
+			if (ix.respect) then
+				ix.respect.Add(faction.index, 2, "held " .. name)
+			end
 		end
 	end
 end

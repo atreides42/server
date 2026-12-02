@@ -135,6 +135,10 @@ function ix.law.TryJail(client, minutes, reason)
 
 	ix.law.Jail(target, minutes * 60, reason)
 	ix.law.ClearWanted(character:GetID())
+
+	if (ix.respect) then
+		ix.respect.Add(character:GetFaction(), -3, character:GetName() .. " got jailed")
+	end
 	ix.law.AddRecord(character, reason, minutes, client:GetCharacter():GetName())
 
 	local bail = ix.law.GetBail(target)

@@ -201,6 +201,15 @@ function actions.lean(client, character, shop)
 
 		shop:SetProtector(faction.index)
 		shop.till = 0
+
+		if (ix.respect) then
+			ix.respect.Add(faction.index, 10, "shook down " .. shop:GetShopName())
+
+			if (current) then
+				ix.respect.Add(current.index, -5, "lost " .. shop:GetShopName())
+			end
+		end
+
 		shop.nextTakeover = CurTime() + ix.config.Get("mafiaRacketTakeoverCooldown", 600)
 		PLUGIN:SaveData()
 
@@ -265,13 +274,20 @@ function actions.statement(client, character, shop)
 
 	client.ixMafiaStatements[shop] = CurTime() + 600
 
-	if (math.random(100) > ix.config.Get("mafiaRacketStatementChance", 40)) then
+	-- The more the street fears the family, the less likely anyone talks.
+	local silence = ix.respect and ix.respect.Level(protector.index) * ix.config.Get("mafiaRespectSilence", 5) or 0
+
+	if (math.random(100) > ix.config.Get("mafiaRacketStatementChance", 40) - silence) then
 		return "The shopkeeper won't look you in the eye. \"I don't know anything.\""
 	end
 
 	shop:SetProtector(0)
 	shop.till = 0
 	PLUGIN:SaveData()
+
+	if (ix.respect) then
+		ix.respect.Add(protector.index, -10, shop:GetShopName() .. " talked to the police")
+	end
 
 	local reward = ix.config.Get("mafiaRacketStatementReward", 150)
 
@@ -320,8 +336,12 @@ timer.Create("ixMafiaRacket", math.max(ix.config.Get("mafiaRacketInterval", 600)
 	local changed = false
 
 	for _, shop in ipairs(ents.FindByClass("ix_mafia_shopkeeper")) do
-		if (ix.faction.indices[shop:GetProtector()] and (shop.till or 0) < cap) then
-			shop.till = math.min((shop.till or 0) + pay, cap)
+		local protector = shop:GetProtector()
+
+		if (ix.faction.indices[protector] and (shop.till or 0) < cap) then
+			-- Feared families get paid a little more.
+			local bonus = ix.respect and ix.respect.Level(protector) * ix.config.Get("mafiaRespectRacketBonus", 10) or 0
+			shop.till = math.min((shop.till or 0) + math.floor(pay * (100 + bonus) / 100), cap)
 			changed = true
 		end
 	end
