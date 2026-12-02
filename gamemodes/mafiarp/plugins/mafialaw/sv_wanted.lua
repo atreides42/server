@@ -54,6 +54,22 @@ function ix.law.SendWanted(receivers)
 	net.Send(receivers)
 end
 
+-- Puts a character on the list (or renews them) and tells every officer. No checks: callers do those.
+function ix.law.AddWanted(id, name, reason, by)
+	ix.law.wanted[id] = {
+		name = name,
+		reason = reason,
+		by = by,
+		expires = os.time() + ix.config.Get("mafiaWantedMinutes", 30) * 60
+	}
+
+	ix.law.SendWanted()
+
+	for _, officer in ipairs(PoliceOnline()) do
+		officer:Notify("Wanted: " .. name .. ", " .. reason .. ".")
+	end
+end
+
 function ix.law.SetWanted(client, target, reason)
 	local err = ix.law.CheckOfficer(client, "arrest")
 
@@ -73,19 +89,8 @@ function ix.law.SetWanted(client, target, reason)
 		return "That player has no character loaded."
 	end
 
-	ix.law.wanted[character:GetID()] = {
-		name = character:GetName(),
-		reason = reason,
-		by = client:GetCharacter():GetName(),
-		expires = os.time() + ix.config.Get("mafiaWantedMinutes", 30) * 60
-	}
-
+	ix.law.AddWanted(character:GetID(), character:GetName(), reason, client:GetCharacter():GetName())
 	ix.log.Add(client, "mafiaLaw", "put " .. character:GetName() .. " on the wanted list (" .. reason .. ").")
-	ix.law.SendWanted()
-
-	for _, officer in ipairs(PoliceOnline()) do
-		officer:Notify("Wanted: " .. character:GetName() .. ", " .. reason .. ".")
-	end
 
 	return nil
 end

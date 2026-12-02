@@ -176,3 +176,40 @@ end)
 
 T("edge: hud hooks don't error", function() hook.Run("GetMafiaHUDLines", {}, civC) end)
 if os.getenv("VERBOSE") then for _, n in ipairs(ALLNOTES) do print("NOTE", n) end for _, l in ipairs(LOGS) do print("LOGS", l) end end
+
+T("evidence: casings name the shooter, pocketing destroys, prints and gloves", function()
+	reset()
+	goon.__pos = Vector(500, 500, 0)
+	goon:Give("ix_snubnose") goon.__weapon = goon.__weps[#goon.__weps]
+	for i = 1, 3 do hook.Run("EntityFireBullets", goon, {}) Advance(1) end
+	eq(#ents.FindByClass("ix_mafia_evidence"), 1, "throttled")
+	for i = 1, 3 do Advance(5) hook.Run("EntityFireBullets", goon, {}) end
+	local found = ents.FindByClass("ix_mafia_evidence")
+	eq(#found, 4)
+	-- a family member cleans one up
+	don.__pos = found[1]:GetPos()
+	found[1]:Use(don)
+	ok(Has(don, "pocket"), Notes(don))
+	-- the cop bags the rest
+	cop.__pos = found[2]:GetPos()
+	local before = copC:GetMoney()
+	found[2]:Use(cop) found[3]:Use(cop)
+	ok(Has(cop, "2 of 3"), Notes(cop))
+	Cmd(cop, "Evidence")
+	ok(Has(cop, "Case"), Notes(cop))
+	found[4]:Use(cop)
+	ok(ix.law.IsWanted(goonC), "named and wanted " .. Notes(cop))
+	ok(copC:GetMoney() > before, "reward")
+	ok(not Has(cop, "Goon") or Has(cop, "matched"), "no name before the match")
+	-- prints on a safe; gloves stop them
+	local safe = ents.FindByClass("ix_mafia_safe")[1]
+	ix.evidence.LeavePrint(civ, safe, "the safe")
+	goonC:GetInventory():Add("gloves", 1)
+	ix.evidence.LeavePrint(goon, safe, "the safe")
+	Look(safe) cop.__pos = safe:GetPos()
+	Cmd(cop, "Dust")
+	ok(Has(cop, "1 of 3"), Notes(cop))
+	Cmd(cop, "Dust")
+	ok(Has(cop, "smudges"), "prints used up")
+	RunTimer("ixMafiaEvidence")
+end)
