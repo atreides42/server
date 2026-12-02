@@ -62,6 +62,108 @@ function ix.phones.Remove(client)
 	return "Removed."
 end
 
+--[[ Wiretaps ]]
+
+local function LookedAtPhone(client)
+	local entity = client:GetEyeTraceNoCursor().Entity
+
+	if (IsValid(entity) and entity:GetClass() == "ix_mafia_payphone" and
+		entity:GetPos():DistToSqr(client:GetPos()) <= USE_DISTANCE) then
+		return entity
+	end
+end
+
+local function IsTapped(phone)
+	return (phone.ixMafiaTapUntil or 0) > CurTime()
+end
+
+local function PhoneWhere(phone)
+	local place = ix.crime and ix.crime.PlaceName(phone:GetPos())
+	return place and ("the payphone at " .. place) or "a payphone"
+end
+
+function ix.phones.Wiretap(client)
+	local err = ix.law and ix.law.CheckOfficer(client, "raid")
+
+	if (err or !ix.law) then
+		return err or "@mafiaNotPolice"
+	end
+
+	local phone = LookedAtPhone(client)
+
+	if (!phone) then
+		return "Look at a payphone close by."
+	end
+
+	local warrant = false
+
+	for index in pairs(ix.law.warrants or {}) do
+		if (ix.law.HasWarrant(index)) then
+			warrant = true
+			break
+		end
+	end
+
+	if (!warrant) then
+		return "The judge won't sign a tap without a case. Get a warrant on a family first."
+	end
+
+	local minutes = math.floor(ix.config.Get("mafiaWiretapTime", 1800) / 60)
+	phone.ixMafiaTapUntil = CurTime() + minutes * 60
+	ix.log.Add(client, "mafiaLaw", "tapped " .. PhoneWhere(phone) .. ".")
+
+	return "The line's tapped for " .. Schema.Count(minutes, "minute") .. ". Family calls from it come to you."
+end
+
+function ix.phones.Sweep(client)
+	local character = client:GetCharacter()
+	local faction = character and ix.faction.indices[character:GetFaction()]
+
+	if (!faction or !faction.isFamily) then
+		return "You've got nothing to hide. Hopefully."
+	end
+
+	if (client:IsRestricted() or client.ixMafiaBusy) then
+		return
+	end
+
+	local phone = LookedAtPhone(client)
+
+	if (!phone) then
+		return "Look at a payphone close by."
+	end
+
+	client.ixMafiaBusy = true
+	client:SetAction("Unscrewing the receiver...", 6)
+
+	client:DoStaredAction(phone, function()
+		client.ixMafiaBusy = nil
+
+		if (!IsValid(phone) or client:GetCharacter() != character) then
+			return
+		end
+
+		if (!IsTapped(phone)) then
+			client:Notify("It's clean.")
+			return
+		end
+
+		phone.ixMafiaTapUntil = nil
+		client:Notify("There's a little wire in the receiver that isn't the phone company's. You pull it out.")
+
+		for _, officer in ipairs(ix.law.PoliceOnline()) do
+			officer:Notify("The tap on " .. PhoneWhere(phone) .. " went dead.")
+		end
+
+		ix.log.Add(client, "mafiaLaw", "pulled the tap out of " .. PhoneWhere(phone) .. ".")
+	end, 6, function()
+		if (IsValid(client)) then
+			client.ixMafiaBusy = nil
+			client:SetAction()
+		end
+	end, 128)
+end
+
 function ix.phones.Open(client, phone)
 	local character = client:GetCharacter()
 
@@ -138,6 +240,14 @@ net.Receive("ixMafiaPhoneCall", function(_, client)
 
 		if (!faction or !ix.org.IsOrg(faction.index)) then
 			return
+		end
+
+		-- A tapped line is heard whether or not anyone picks up.
+		if (faction.isFamily and IsTapped(phone) and ix.law) then
+			for _, officer in ipairs(ix.law.PoliceOnline()) do
+				officer:ChatPrint("[Wiretap, " .. where .. "] " .. character:GetName() .. " to the " .. faction.name ..
+					": \"" .. message .. "\"")
+			end
 		end
 
 		local reached = 0

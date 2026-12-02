@@ -128,6 +128,12 @@ gamemodes/mafiarp/
   `mafiaStashLootTime` seconds to take what they can. Police need a **warrant** on the family to raid it,
   and get one for an hour when an informant talks or an evidence case names a family member. A raid
   seizes every piece of contraband inside, pays the usual seizure share and makes the paper.
+- **Wiretaps.** With a warrant on any family, police can `/Wiretap` the payphone they're looking at
+  for `mafiaWiretapTime` seconds: every family call made from it comes to the police with the
+  caller's name. Families can `/Sweep` a phone to find and pull a tap (the police hear it go dead).
+- **Police radio.** `/r <message>` (or `/radio`) reaches every officer anywhere. People standing
+  right next to an officer hear their side of it. No radio while cuffed or downed.
+- **New here?** `/Guide` prints what someone in your position can do.
 - **Payphones.** Admins place them (`/PayphoneCreate`). For `mafiaPhoneCost` you can call the police
   (they get what you said and a marker on the phone, but not who you are; staff logs do show it) or
   ring everyone online in your family or department.
@@ -192,7 +198,9 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/ShopkeeperCreate <name>`, `/ShopkeeperRemove`, `/DiceTableCreate`, `/DiceTableRemove`, `/StashCreate <family>`, `/StashRemove` | admins |
 | `/Roll <bet>` | anyone, at a dice table |
 | `/SafeCreate <safe\|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family\|none>`, `/CrimeRemove` | admins |
-| `/TurfList`, `/Families` | anyone |
+| `/TurfList`, `/Families`, `/Guide` | anyone |
+| `/r`, `/Wiretap` | police |
+| `/Sweep` | family members |
 | `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
 | `/Paper <text>`, `/News`, `/Numbers <digits> [bet]` | anyone |
 | `/PickupCrate` | family members, at a warehouse |
@@ -200,8 +208,8 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins |
 
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),
-promote/demote/remove buttons, the treasury with its ledger, and the family's holdings (turf, fronts,
-shops paying protection).
+promote/demote/remove buttons, the treasury with its ledger, and the family's holdings (respect, turf,
+fronts, shops paying protection, dice tables, the stash). An informant gives all of it up.
 
 ## Guesses to check in play
 Nothing here has been run on a live server yet. These were picked without play-testing:
@@ -358,6 +366,7 @@ All in the Helix config menu (F1 > Config), grouped by category.
 |---|---|---|
 | `mafiaPhoneCost` | 1 | What a payphone call costs. |
 | `mafiaPhoneCooldown` | 30 | Seconds between calls from the same player. |
+| `mafiaWiretapTime` | 1800 | Seconds a wiretap stays on a payphone. |
 
 **MafiaRP Rackets**
 

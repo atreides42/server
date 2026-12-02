@@ -415,3 +415,43 @@ T("stash: members open, rivals break in, police need a warrant to raid", functio
 	hook.Run("SaveData")
 	eq(ix.plugin.Get("mafiastash"):GetData()[1].family, "moretti")
 end)
+
+T("tie-ins: wiretap and sweep, holdings list stash and dice, radio, guide", function()
+	reset()
+	local phone = ents.FindByClass("ix_mafia_payphone")[1]
+	cop.__pos = phone:GetPos() + Vector(20, 0, 0)
+	Look(phone)
+	ix.law.warrants = {}
+	local r = Cmd(cop, "Wiretap")
+	ok(r:find("warrant"), r)
+	ix.law.GrantWarrant(F.vitale, "test")
+	r = Cmd(cop, "Wiretap")
+	ok(r:find("tapped"), r)
+	goon.__pos = phone:GetPos() + Vector(10, 0, 0)
+	goonC:SetMoney(100)
+	ix.phones.Open(goon, phone)
+	Advance(60)
+	SimNet("ixMafiaPhoneCall", goon, {false, "the shipment is at pier nine"})
+	ok(Has(cop, "Wiretap"), Notes(cop))
+	Cmd(goon, "Sweep")
+	ok(Has(goon, "pull it out"), Notes(goon))
+	ok(Has(cop, "went dead"))
+	Cmd(goon, "Sweep")
+	ok(Has(goon, "clean"))
+	r = Cmd(civ, "Sweep")
+	ok(r:find("nothing to hide"), r)
+	-- holdings
+	local h = ix.org.GetHoldings(F.moretti)
+	local kinds = {} for _, e in ipairs(h) do kinds[e[1]] = true end
+	ok(kinds.Stash and kinds.Dice and kinds.Respect, "holdings: " .. table.concat(table.GetKeys(kinds), ","))
+	-- radio
+	local radio = CHATS.radio
+	ok(radio.CanHear(radio, cop, (P("Cop2"))), "officers hear")
+	civ.__pos = Vector(99999, 0, 0)
+	ok(not radio.CanHear(radio, cop, civ), "far civilian doesn't")
+	eq(radio.CanSay(radio, civ, "hi"), false)
+	-- guide
+	Cmd(cop, "Guide") Cmd(don, "Guide") Cmd(civ, "Guide")
+	ok(Has(cop, "chat:Police") and Has(don, "chat:Family") and Has(civ, "chat:Civilian"))
+	ok(not Has(cop, "Off the books"), "police don't get the crook lines")
+end)

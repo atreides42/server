@@ -50,6 +50,8 @@ function ix.config.Set(key, v) CONFIG[key] = v end
 function ix.config.SetDefault(key, v) if ix.config.stored[key] then ix.config.stored[key].default = v else ix.config.stored[key] = {default = v} end end
 ix.option = {Add = function() end, Get = function(k, d) return d end}
 ix.lang = {AddTable = function() end}
+CHATS = {}
+ix.chat = {Register = function(k, d) CHATS[k] = d end}
 function L(k) return k end
 
 LOGS = {}
