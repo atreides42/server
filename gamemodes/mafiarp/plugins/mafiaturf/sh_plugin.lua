@@ -1,7 +1,7 @@
 --[[
 	MafiaRP Turf. Built on Helix's bundled "area" plugin, so turf is drawn with its editor:
 	type /AreaEdit, draw the box, and pick the type "Turf". The "income" property is what
-	the turf pays its owner's treasury every income cycle.
+	the turf pays its owning family's online members every income cycle.
 
 	Capturing: enough members of one family stand in a turf nobody else is holding for long
 	enough. Any defender, any rival family, or (if enabled) any police officer in the turf
@@ -33,7 +33,7 @@ ix.config.Add("mafiaTurfMinMembers", 2, "Family members needed in a turf to star
 	category = category
 })
 
-ix.config.Add("mafiaTurfIncomeInterval", 600, "Seconds between turf payouts to the owning family's treasury.", function(_, newValue)
+ix.config.Add("mafiaTurfIncomeInterval", 600, "Seconds between turf payouts to the owning family's online members.", function(_, newValue)
 	if (SERVER and timer.Exists("ixMafiaTurfIncome")) then
 		timer.Adjust("ixMafiaTurfIncome", math.max(newValue, 60), 0)
 	end

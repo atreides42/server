@@ -6,13 +6,10 @@
 
 local UI -- ix.mafiaUI, resolved at runtime (this plugin loads before mafiaui)
 
-ix.org.clientBalance = ix.org.clientBalance or 0
-
-local function SendAction(action, id, amount)
+local function SendAction(action, id)
 	net.Start("ixMafiaOrgAction")
 		net.WriteString(action)
 		net.WriteUInt(id or 0, 32)
-		net.WriteUInt(math.Clamp(math.floor(amount or 0), 0, 2 ^ 32 - 1), 32)
 	net.SendToServer()
 end
 
@@ -138,7 +135,7 @@ function PANEL:SetData(data)
 	local pad = UI.Scale(24)
 	self:DockPadding(pad, pad, pad, pad)
 
-	-- Header: faction name and your rank. Balance on the right for families.
+	-- Header: faction name and your rank.
 	local header = self:Add("Panel")
 	header:Dock(TOP)
 	header:SetTall(UI.Scale(64))
@@ -148,11 +145,6 @@ function PANEL:SetData(data)
 
 		draw.SimpleText((rankName and (rankName .. "  ·  ") or "") .. Schema.Count(#data.members, "member", "members"),
 			"mafiaUI.Body", 0, UI.Scale(36), colors.muted)
-
-		if (faction.isFamily) then
-			draw.SimpleText(UI.Money(ix.org.clientBalance), "mafiaUI.Title", w, 0, colors.accent, TEXT_ALIGN_RIGHT)
-			draw.SimpleText("TREASURY", "mafiaUI.Label", w, UI.Scale(40), colors.muted, TEXT_ALIGN_RIGHT)
-		end
 
 		UI.DrawRule(0, h - 1, w, colors.line)
 		UI.DrawRule(0, h - 1, UI.Scale(40), colors.accent)
@@ -202,50 +194,16 @@ function PANEL:SetData(data)
 		end
 	end
 
-	-- Right column (families only): treasury controls and ledger.
+	-- Right column (families only): what the family holds.
 	if (faction.isFamily) then
 		local side = self:Add("Panel")
 		side:Dock(RIGHT)
 		side:SetWide(UI.Scale(340))
 		side:DockMargin(UI.Scale(24), UI.Scale(16), 0, 0)
 
-		UI.SectionLabel(side, "Treasury"):Dock(TOP)
-
-		local entry = side:Add("ixMafiaEntry")
-		entry:Dock(TOP)
-		entry:DockMargin(0, UI.Scale(6), 0, UI.Scale(8))
-		entry:SetNumeric(true)
-		entry:SetPlaceholder("Amount")
-
-		local row = side:Add("Panel")
-		row:Dock(TOP)
-		row:SetTall(UI.Scale(34))
-
-		local deposit = row:Add("ixMafiaButton")
-		deposit:SetLabel("Deposit")
-		deposit:Dock(LEFT)
-		deposit.DoClick = function()
-			SendAction("deposit", 0, tonumber(entry:GetValue()))
-			entry:SetValue("")
-		end
-
-		local withdraw = row:Add("ixMafiaButton")
-		withdraw:SetLabel("Withdraw")
-		withdraw:Dock(FILL)
-		withdraw:DockMargin(UI.Scale(8), 0, 0, 0)
-		withdraw:SetEnabled(ix.org.HasPerm(character, "treasury"))
-		withdraw.DoClick = function()
-			SendAction("withdraw", 0, tonumber(entry:GetValue()))
-			entry:SetValue("")
-		end
-
-		row.PerformLayout = function(this, w)
-			deposit:SetWide((w - UI.Scale(8)) * 0.5)
-		end
-
 		local holdingsLabel = UI.SectionLabel(side, "Holdings")
 		holdingsLabel:Dock(TOP)
-		holdingsLabel:DockMargin(0, UI.Scale(20), 0, UI.Scale(4))
+		holdingsLabel:DockMargin(0, 0, 0, UI.Scale(4))
 
 		local holdings = data.holdings or {}
 		local shownHoldings = math.min(#holdings, 6)
@@ -267,37 +225,6 @@ function PANEL:SetData(data)
 
 			if (#holdings > shownHoldings) then
 				draw.SimpleText("and " .. (#holdings - shownHoldings) .. " more", "mafiaUI.Small", 0, shownHoldings * UI.Scale(20), colors.muted)
-			end
-		end
-
-		local ledgerLabel = UI.SectionLabel(side, "Ledger")
-		ledgerLabel:Dock(TOP)
-		ledgerLabel:DockMargin(0, UI.Scale(20), 0, UI.Scale(6))
-
-		local ledger = side:Add("ixMafiaScroll")
-		ledger:Dock(FILL)
-
-		if (#(data.ledger or {}) == 0) then
-			local empty = ledger:Add("DLabel")
-			empty:Dock(TOP)
-			empty:SetFont("mafiaUI.Small")
-			empty:SetTextColor(colors.muted)
-			empty:SetText("Nothing yet.")
-			empty:SizeToContents()
-		end
-
-		for _, item in ipairs(data.ledger or {}) do
-			local line = ledger:Add("Panel")
-			line:Dock(TOP)
-			line:SetTall(UI.Scale(40))
-			line.Paint = function(this, w, h)
-				local amountColor = item.a >= 0 and colors.good or colors.danger
-				local sign = item.a >= 0 and "+" or "-"
-
-				draw.SimpleText(item.n, "mafiaUI.Small", 0, UI.Scale(4), colors.text)
-				draw.SimpleText(UI.TimeAgo(item.t), "mafiaUI.Small", 0, UI.Scale(20), colors.muted)
-				draw.SimpleText(sign .. UI.Money(math.abs(item.a)), "mafiaUI.Small", w - UI.Scale(10), UI.Scale(4), amountColor, TEXT_ALIGN_RIGHT)
-				UI.DrawRule(0, h - 1, w, colors.panel)
 			end
 		end
 	end
@@ -376,8 +303,4 @@ net.Receive("ixMafiaOrgData", function()
 	if (data and IsValid(ix.gui.mafiaOrg)) then
 		ix.gui.mafiaOrg:SetData(data)
 	end
-end)
-
-net.Receive("ixMafiaTreasury", function()
-	ix.org.clientBalance = net.ReadUInt(32)
 end)

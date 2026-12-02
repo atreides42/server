@@ -1,11 +1,12 @@
 --[[
 	SERVER ONLY. Business fronts.
-	  Buying:     a family member with the "treasury" permission buys an unowned front from the
-	              family treasury. Selling gives back mafiaFrontSellPercent of the price.
-	  Income:     an owned front pays mafiaFrontIncome into its family's treasury every cycle.
+	  Buying:     any family member buys an unowned front for the family with their own money.
+	              Any member can sell it; the seller gets mafiaFrontSellPercent of the price.
+	  Income:     an owned front pays mafiaFrontIncome every cycle, split between the family's
+	              online members (ix.org.PayFamily).
 	  Laundering: anyone can wash marked bills at an owned front. The owning family gets
 	              mafiaLaunderOwnRate back; anyone else gets mafiaLaunderRate, and the difference
-	              goes to the owning family. Each front washes at most mafiaLaunderCapacity an hour.
+	              is split between the owning family's online members. Each front washes at most mafiaLaunderCapacity an hour.
 	  Heat:       washing raises heat, which cools over time. Police (with "raid") can look into a
 	              front: if its heat is at mafiaFrontSeizeHeat or more, it's shut down and loses its owner.
 	The client window only shows what's sent here and sends button presses back.
@@ -54,8 +55,7 @@ function ix.crime.OpenFront(client, front)
 	local owner = front:GetOwnerFaction()
 	local faction = ix.faction.indices[character:GetFaction()]
 	local isMember = IsOwnerMember(character, front)
-	local canManage = faction != nil and faction.isFamily == true and ix.org.HasPerm(character, "treasury")
-		and (owner == 0 or isMember)
+	local canManage = faction != nil and faction.isFamily == true and (owner == 0 or isMember)
 	local isPolice = ix.org.IsPolice(character:GetFaction())
 
 	net.Start("ixMafiaFrontOpen")
@@ -87,19 +87,17 @@ function actions.buy(client, character, front)
 		return "Only a family can buy a front."
 	end
 
-	if (!ix.org.HasPerm(character, "treasury")) then
-		return "@mafiaNoPerm"
-	end
-
 	if (front:GetOwnerFaction() != 0) then
 		return "It isn't for sale."
 	end
 
 	local price = front:GetPrice()
 
-	if (!ix.org.TakeFunds(faction.uniqueID, price, "Bought " .. front:GetFrontName(), client)) then
-		return "The treasury doesn't have " .. ix.currency.Get(price) .. "."
+	if (!character:HasMoney(price)) then
+		return "You don't have " .. ix.currency.Get(price) .. "."
 	end
+
+	character:TakeMoney(price)
 
 	front:SetOwnerFaction(faction.index)
 	front.heat = 0
@@ -116,10 +114,6 @@ function actions.sell(client, character, front)
 		return "It isn't your family's."
 	end
 
-	if (!ix.org.HasPerm(character, "treasury")) then
-		return "@mafiaNoPerm"
-	end
-
 	local faction = ix.faction.indices[front:GetOwnerFaction()]
 	local value = math.floor(front:GetPrice() * ix.config.Get("mafiaFrontSellPercent", 50) / 100)
 
@@ -127,7 +121,7 @@ function actions.sell(client, character, front)
 	front.heat = 0
 	Save()
 
-	ix.org.AddFunds(faction.uniqueID, value, "Sold " .. front:GetFrontName(), client)
+	character:GiveMoney(value)
 	ix.org.NotifyOrg(faction.index, character:GetName() .. " sold " .. front:GetFrontName() .. " for " .. ix.currency.Get(value) .. ".")
 	ix.org.RefreshMenus(faction.index)
 	ix.log.Add(client, "mafiaCrime", "sold " .. front:GetFrontName() .. ".")
@@ -167,7 +161,7 @@ function actions.launder(client, character, front)
 
 	-- Outsiders pay the house. A family washing its own money just loses the difference.
 	if (!IsOwnerMember(character, front) and cut > 0) then
-		ix.org.AddFunds(owner.uniqueID, cut, "Washing at " .. front:GetFrontName())
+		ix.org.PayFamily(owner.uniqueID, cut, "washing at " .. front:GetFrontName())
 	end
 
 	front:EmitSound("ambient/levels/labs/coinslot1.wav", 60)
@@ -261,7 +255,7 @@ timer.Create("ixMafiaFrontIncome", math.max(ix.config.Get("mafiaFrontIncomeInter
 		local owner = ix.faction.indices[front:GetOwnerFaction()]
 
 		if (owner and owner.isFamily) then
-			ix.org.AddFunds(owner.uniqueID, income, front:GetFrontName())
+			ix.org.PayFamily(owner.uniqueID, income, front:GetFrontName())
 		end
 	end
 end)
