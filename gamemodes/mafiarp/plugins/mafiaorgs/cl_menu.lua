@@ -232,6 +232,33 @@ function PANEL:SetData(data)
 			deposit:SetWide((w - UI.Scale(8)) * 0.5)
 		end
 
+		local holdingsLabel = UI.SectionLabel(side, "Holdings")
+		holdingsLabel:Dock(TOP)
+		holdingsLabel:DockMargin(0, UI.Scale(20), 0, UI.Scale(4))
+
+		local holdings = data.holdings or {}
+		local shownHoldings = math.min(#holdings, 6)
+
+		local holdingList = side:Add("Panel")
+		holdingList:Dock(TOP)
+		holdingList:SetTall(UI.Scale(20) * math.max(shownHoldings, 1) + (#holdings > shownHoldings and UI.Scale(20) or 0))
+		holdingList.Paint = function(this, w, h)
+			if (#holdings == 0) then
+				draw.SimpleText("Nothing yet.", "mafiaUI.Small", 0, 0, colors.muted)
+				return
+			end
+
+			for i = 1, shownHoldings do
+				local y = (i - 1) * UI.Scale(20)
+				draw.SimpleText(holdings[i][2], "mafiaUI.Small", 0, y, colors.text)
+				draw.SimpleText(holdings[i][1], "mafiaUI.Small", w - UI.Scale(10), y, colors.muted, TEXT_ALIGN_RIGHT)
+			end
+
+			if (#holdings > shownHoldings) then
+				draw.SimpleText("and " .. (#holdings - shownHoldings) .. " more", "mafiaUI.Small", 0, shownHoldings * UI.Scale(20), colors.muted)
+			end
+		end
+
 		local ledgerLabel = UI.SectionLabel(side, "Ledger")
 		ledgerLabel:Dock(TOP)
 		ledgerLabel:DockMargin(0, UI.Scale(20), 0, UI.Scale(6))
