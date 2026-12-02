@@ -1,10 +1,11 @@
 --[[
-	SHARED command, server-side text. /Guide prints what someone in your position can do.
+	"What can I do here?" in the C menu: what someone in your position can do around here.
+	Press C looking at nothing for your own lines, at a person for theirs, at an object for its.
 ]]
 
 local COMMON = {
-	"Off the books: /Rob someone tied up or downed, /Bribe <amount> a cop, /Roll <bet> at a dice table,",
-	"  /Numbers <three digits> [bet] at a shopkeeper, /Contract <name> <amount>, /Paper <ad>,",
+	"Off the books (C menu): rob someone tied up or downed, hold out an envelope to a cop, roll at a",
+	"  dice table, play the numbers at a shopkeeper, put out a contract, place an ad in the paper,",
 	"  payphones (E) for tips to the police or calls to your family. Rope ties people up; lockpicks open",
 	"  doors, cuffs, cells and other families' stashes. Carry gloves on a job; pick up your casings.",
 }
@@ -13,7 +14,7 @@ local COMMON = {
 local LEGIT = {
 	"Legit work: buy a property at its deed sign (E). Owners buy ingredients from suppliers (E) and",
 	"  cook at the property's stove (E). Sell the food however you like. Cooking gets better with",
-	"  practice; /Cooking shows your skill, /Properties your places.",
+	"  practice; the C menu shows your skill and your places.",
 }
 
 local ROLES = {
@@ -23,14 +24,14 @@ local ROLES = {
 		"  Buy business fronts with the fund and wash marked bills there. Order drugs from a dealer (E):",
 		"  they're dropped off ten minutes later, and you sell them to people on the street. Buyers",
 		"  won't deal with the family. Your stash (E) holds what you don't want on you.",
-		"  Anyone in the family can use the fund (Family tab). Someone who /Talks to the police costs you.",
+		"  Anyone in the family can use the fund (Family tab or C). Someone who talks to the police costs you.",
 	},
 	police = {
-		"Police: /Frisk, /Confiscate, /Cuff, /Escort, /Jail <minutes> [reason], /Wanted <name> <reason>.",
-		"  Bag shell casings (E) and /Dust for prints; enough evidence names a suspect (/Evidence).",
-		"  /Interrogate a cuffed family member for a deal. Informants and solved cases get warrants:",
-		"  then raid a family's stash (E) or /Wiretap a payphone. Take statements from shopkeepers and",
-		"  look into business fronts (E). /r talks on the radio. /TakeBribe if you dare.",
+		"Police: press C on someone to frisk, cuff, lead, book into jail or put on the wanted list.",
+		"  Bag shell casings (E) and dust things for prints (C); enough evidence names a suspect (case files).",
+		"  Offer a cuffed family member a deal to talk. Informants and solved cases get warrants:",
+		"  then raid a family's stash (E) or tap a payphone (C). Take statements from shopkeepers and",
+		"  look into business fronts (E). /r talks on the radio. Take an envelope if you dare.",
 	},
 	civilian = {
 		"Civilian: families and the police are whitelisted. Ask staff if you want in.",
@@ -39,9 +40,13 @@ local ROLES = {
 	}
 }
 
-ix.command.Add("Guide", {
-	description = "What someone in your position can do around here.",
-	OnRun = function(self, client)
+ix.interact.Add("guide", {
+	target = "self",
+	section = "Notes",
+	order = 10,
+	label = "What can I do here?",
+	Show = function() return true end,
+	Run = function(client)
 		local character = client:GetCharacter()
 		local faction = character and ix.faction.indices[character:GetFaction()]
 		local role = faction and (faction.isFamily and "family" or faction.isPolice and "police") or "civilian"
@@ -61,6 +66,6 @@ ix.command.Add("Guide", {
 			lines[#lines + 1] = line
 		end
 
-		return Schema.PrintLines(client, table.concat(lines, "\n"))
+		return table.concat(lines, "\n")
 	end
 })

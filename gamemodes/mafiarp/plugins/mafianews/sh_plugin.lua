@@ -1,7 +1,7 @@
 --[[
 	MafiaRP News: "The City Herald". Big events (a vault cracked, turf changing hands, a front
 	shut down, a body found) print a headline on everyone's screen, and players can buy a
-	classified ad with /Paper. The server writes every headline; clients only show the card.
+	classified ad from the C menu. The server writes every headline; clients only show the card.
 
 	Other plugins publish with:  if (ix.news) then ix.news.Publish(headline, subline) end
 ]]
@@ -38,19 +38,5 @@ if (SERVER) then
 end
 
 ix.util.Include("sv_news.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("cl_news.lua")
-
-ix.command.Add("Paper", {
-	description = "Buy a classified ad in the City Herald.",
-	arguments = ix.type.text,
-	OnRun = function(self, client, text)
-		return ix.news.BuyAd(client, text)
-	end
-})
-
-ix.command.Add("News", {
-	description = "Read the last few headlines.",
-	OnRun = function(self, client)
-		return Schema.PrintLines(client, ix.news.Recent())
-	end
-})

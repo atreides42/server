@@ -20,7 +20,7 @@ function ix.wounds.Down(client, attacker)
 	UpdateRestriction(client)
 
 	client:EmitSound("vo/npc/" .. (client:IsFemale() and "female01" or "male01") .. "/pain0" .. math.random(1, 9) .. ".wav", 70)
-	client:Notify("You're down and bleeding. Someone can /Revive you, or /GiveUp.")
+	client:Notify("You're down and bleeding. Someone can patch you up, or press C to give up.")
 end
 
 function ix.wounds.Clear(client)

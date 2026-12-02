@@ -1,5 +1,5 @@
 --[[
-	SERVER ONLY. The numbers game. Pick three digits at any shopkeeper (/Numbers 417 50).
+	SERVER ONLY. The numbers game. Pick three digits at any shopkeeper (C menu on them).
 	Every mafiaNumbersInterval the day's number is drawn and printed in the paper.
 	  All three digits: pays mafiaNumbersOdds x the bet.
 	  Last two digits:  pays mafiaNumbersTwoOdds x the bet.
@@ -56,7 +56,7 @@ function ix.racket.PlaceBet(client, number, bet)
 	end
 
 	if (!tostring(number):match("^%d%d%d$")) then
-		return "Pick three digits, like /Numbers 417 50."
+		return "Pick three digits, like 417."
 	end
 
 	local minimum, maximum = ix.config.Get("mafiaNumbersMinBet", 10), ix.config.Get("mafiaNumbersMaxBet", 200)

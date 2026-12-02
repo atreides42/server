@@ -1,4 +1,4 @@
--- A dice table. Placed with /DiceTableCreate and saved by the gambling plugin. /Roll <bet> nearby.
+-- A dice table. Placed with /DiceTableCreate and saved by the gambling plugin. Rolled from the C menu.
 AddCSLuaFile()
 
 ENT.Type = "anim"
@@ -24,7 +24,7 @@ if (SERVER) then
 
 	function ENT:Use(client)
 		if (IsValid(client) and client:IsPlayer()) then
-			client:Notify("Dice. /Roll <bet> to play against the house.")
+			client:Notify("Dice. Press C while looking at the table to roll against the house.")
 		end
 	end
 else
@@ -43,7 +43,7 @@ else
 
 		cam.Start3D2D(self:GetPos() + Vector(0, 0, 40), Angle(0, EyeAngles().y - 90, 90), 0.08)
 			draw.SimpleText("DICE", "mafiaUI.Label", 0, 0, UI.colors.accent, TEXT_ALIGN_CENTER)
-			draw.SimpleText("/Roll <bet>", "mafiaUI.Label", 0, 24, ColorAlpha(UI.colors.text, 150), TEXT_ALIGN_CENTER)
+			draw.SimpleText("C TO ROLL", "mafiaUI.Label", 0, 24, ColorAlpha(UI.colors.text, 150), TEXT_ALIGN_CENTER)
 		cam.End3D2D()
 	end
 end

@@ -5,6 +5,7 @@
 gamemodes/mafiarp/
   schema/sh_schema.lua        schema info, currency
   schema/sh_orgs.lua          read-only rank helpers (ix.org) and the "rank" character var
+  schema/sv_interact.lua      the C menu and accept / decline cards, server side (how to add lines: sh_interact.lua)
   schema/factions/            Civilian (default), Police (whitelisted, ranked), The Family (placeholder
                               family and the template for adding more: sh_family.lua)
   schema/items/               weapons, ammo, consumables (base_consumables), tools
@@ -22,15 +23,15 @@ gamemodes/mafiarp/
   plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
   plugins/mafiaphones/        payphones: anonymous tips to police, calls to your family
   plugins/mafiaracket/        protection money from shopkeepers, the numbers game
-  plugins/mafianews/          the City Herald: automatic headlines and /Paper ads
+  plugins/mafianews/          the City Herald: automatic headlines and classified ads
   plugins/mafialaw/           frisking, cuffs and rope, escorting, jail and bail, wanted list
   plugins/mafiawounds/        downed state: bleed out, revive, finish off
-  plugins/mafiaui/            shared minimal theme, base panels, HUD, drunk effect
+  plugins/mafiaui/            shared minimal theme, base panels, HUD, drunk effect, the C menu and accept cards
 ```
 
-1. **Turf:** `/AreaEdit`, draw a box, set the type to **Turf** and its income. `/TurfList`, `/TurfSetOwner <turf> <family|none>`.
+1. **Turf:** `/AreaEdit`, draw a box, set the type to **Turf** and its income. `/TurfSetOwner <turf> <family|none>`; anyone sees who holds what in the C menu.
 2. **Jail:** stand in each cell and type `/JailAddSpot`, then stand at the front desk and type `/JailSetRelease`.
-3. **Bank:** spawn a *Banker* (NPC who opens accounts) and some *ATM*s from the MafiaRP entities tab, then right-click > Make Persistent (C menu) on each.
+3. **Bank:** spawn a *Banker* (NPC who opens accounts) and some *ATM*s from the MafiaRP entities tab, then hold C with the physgun out and right-click > Make Persistent on each.
 4. **Heists and fronts:** look at a spot and `/SafeCreate safe [name]` or `/SafeCreate vault [name]`;
    `/FrontCreate <price> <name>` for a business front. `/CrimeRemove` removes what you look at,
    `/FrontSetOwner <family|none>` hands a front over. These save themselves; don't make them persistent.
@@ -54,33 +55,35 @@ Testing: `tests/run.sh` (python3 + luajit) syntax-checks everything and plays ou
 
 Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **persistence** plugins enabled (they are by default).
 
-## Commands
+## Menus
+Players don't type commands. **C** opens a small menu for whatever you're looking at; the server
+decides what's on it and checks everything again when you pick a line. Offers that need an answer
+(invites, envelopes, deals) show the other person a card to accept (**F3**) or decline (**F4**).
+With the physgun or toolgun out, C is sandbox's context menu as usual.
+
+| Look at | Lines (only the ones you're allowed show up) |
+|---|---|
+| a person | police: frisk, seize contraband, cuff / uncuff, book into jail, release, offer a deal, wanted list, record. Department ranks: invite, promote, demote, remove. Anyone: untie, lead / let go, patch up someone downed, rob someone helpless, hold out an envelope to a cop |
+| a payphone | police: tap the line. Family: check it for a tap |
+| a dice table | roll against the house |
+| a shopkeeper | play the numbers |
+| anything else (police) | dust for prints |
+| nothing | your own: give up (while downed), let go, jail time, post bail (at the front desk), the family fund, leaving the department, the contract board and putting out a contract, the paper and classified ads, police lookups by name (record, wanted list, release, case files), your cooking and properties, turf, "What can I do here?" |
+
+E still opens deeds, suppliers, stoves, shopkeepers' windows, stashes, safes and phones.
+Plugins add lines with `ix.interact.Add` (see `schema/sh_interact.lua`).
+
+## Admin commands
 | Command | Who |
 |---|---|
-| `/Invite <player>`, `/Promote <name>`, `/Demote <name>`, `/Uninvite <name>` | ranked police |
-| `/AcceptInvite`, `/DeclineInvite`, `/LeaveOrg` | anyone (families can't leave; staff move them) |
-| `/FamilyDeposit <amount>`, `/FamilyWithdraw <amount>` | family members |
-| `/Frisk`, `/Confiscate`, `/Cuff`, `/Uncuff`, `/Jail <minutes> [reason]`, `/Unjail <name>` | police |
-| `/Wanted <name> <reason>`, `/Unwanted <name>`, `/Record [name]`, `/Dust`, `/Evidence`, `/Interrogate` | police |
-| `/Talk` | a family member being interrogated |
-| `/Revive`, `/GiveUp` | anyone (GiveUp while downed) |
-| `/Rob`, `/Bribe <amount>` | anyone but police |
-| `/TakeBribe` | police |
-| `/PayphoneCreate`, `/PayphoneRemove` | admins |
-| `/Escort` (police for cuffs, anyone for rope), `/Untie`, `/Bail <name>`, `/JailTime` | anyone |
 | `/JailAddSpot`, `/JailClearSpots`, `/JailSetRelease` | admins |
+| `/PayphoneCreate`, `/PayphoneRemove` | admins |
 | `/ShopkeeperCreate <name>`, `/ShopkeeperRemove`, `/DiceTableCreate`, `/DiceTableRemove`, `/StashCreate <family>`, `/StashRemove` | admins |
-| `/Roll <bet>` | anyone, at a dice table |
 | `/SafeCreate <safe\|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family\|none>`, `/CrimeRemove` | admins |
-| `/TurfList`, `/Guide` | anyone |
-| `/r`, `/Wiretap` | police |
-| `/Sweep` | family members |
-| `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
-| `/Paper <text>`, `/News`, `/Numbers <digits> [bet]` | anyone |
 | `/DealerCreate`, `/DrugBuyerCreate <drug>`, `/DrugNPCRemove`, `/DrugDropAdd <name>`, `/DrugDropClear` | admins |
-| `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins |
+| `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins (TreasurySet: superadmins) |
 | `/PropertyCreate <price> <name>`, `/PropertySetOwner <name\|none>`, `/PropertyList`, `/StoveCreate`, `/SupplierCreate <name>`, `/FoodRemove`, `/CookSetXP <character> <xp>` | admins |
-| `/Cooking`, `/Properties` | anyone |
+| `/r` | police (radio chat) |
 
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),
 promote/demote/remove buttons for the police, the family fund with its ledger, and the family's holdings (turf,
@@ -88,6 +91,7 @@ fronts, shops paying protection, dice tables, the stash). An informant gives all
 
 ## Guesses to check in play
 Nothing here has been run on a live server yet. These were picked without play-testing:
+- **Keys:** C for the menu, F3 / F4 to answer a card. Check they don't clash with binds players already use.
 - **Every number below.** They're starting points for balance, all editable in the Helix config menu.
 - **Names:** the placeholder family, the police rank titles, the City Herald, and shop/front names you give them.
 - **Models:** stock HL2 placeholders for the ATM, safes, vaults, dealers, buyers, drug packages and drugs, rope, lockpicks, marked

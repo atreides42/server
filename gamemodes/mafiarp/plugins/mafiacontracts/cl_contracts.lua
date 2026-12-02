@@ -106,7 +106,7 @@ net.Receive("ixMafiaContracts", function()
 		hint:DockMargin(0, UI.Scale(10), 0, 0)
 		hint:SetFont("mafiaUI.Small")
 		hint:SetTextColor(UI.colors.muted)
-		hint:SetText("Place one with /Contract <name> <amount> [note]. The money is held until the job's done.")
+		hint:SetText("Put one out from the C menu. The money is held until the job's done.")
 		hint:SizeToContents()
 	end
 

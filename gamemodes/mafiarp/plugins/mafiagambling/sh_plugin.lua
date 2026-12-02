@@ -1,7 +1,7 @@
 --[[
 	MafiaRP Gambling: dice tables.
 
-	Admins place dice tables (/DiceTableCreate). /Roll <bet> at a table plays against the house,
+	Admins place dice tables (/DiceTableCreate). Rolling at a table (C menu on it) plays against the house,
 	street dice style: 7 or 11 on the first throw wins, 2, 3 or 12 loses, anything else is your
 	point and you keep throwing until you make it again (win) or throw a 7 (lose). Wins pay even money.
 
@@ -11,6 +11,7 @@
 	turf is run by the city. Members can't play their own family's table.
 
 	  sv_dice.lua SERVER  placing, saving, rolling, settling the float
+	  sv_actions.lua SERVER  the C menu line on a table: roll
 	  entities/   ix_mafia_dicetable
 ]]
 
@@ -37,20 +38,13 @@ Config("mafiaDiceCooldown", 4, "Seconds between one player's rolls.", 1, 60)
 Config("mafiaDiceSettleInterval", 600, "Seconds between paying each table's float into its family's treasury.", 60, 7200)
 
 ix.util.Include("sv_dice.lua")
+ix.util.Include("sv_actions.lua")
 
 if (SERVER) then
 	ix.log.AddType("mafiaGambling", function(client, text)
 		return string.format("%s %s", IsValid(client) and client:Name() or "The server", text)
 	end)
 end
-
-ix.command.Add("Roll", {
-	description = "Throw dice against the house at a dice table.",
-	arguments = ix.type.number,
-	OnRun = function(self, client, bet)
-		return ix.gambling.Roll(client, bet)
-	end
-})
 
 ix.command.Add("DiceTableCreate", {
 	description = "Put a dice table where you're looking.",
