@@ -3,7 +3,7 @@
 `tests/run.sh` checks every Lua file's syntax (and for accidental globals), then loads the whole
 schema and every plugin into a small mock of Garry's Mod and Helix and plays out each system:
 cuffs, jail, bail, rope, wounds, contracts, safes, fronts and laundering, rackets, the numbers
-game, the drug trade, families, the bank, phones, news, lockpicks and every timer.
+game, the drug trade, families, the bank, phones, news, lockpicks, properties, suppliers, cooking and every timer.
 
 It needs `python3` and `luajit` (`apt install luajit`). It is not the real engine: the mock only
 covers what the gamemode uses, so a pass means "no nil errors, wrong names or broken logic in these
@@ -11,5 +11,5 @@ flows", not "works in game". Test it in game too.
 
 - `mock.lua`: GMod globals, vectors, timers (`RunTimer`, `Advance`), net messages (`SimNet`), entities, players.
 - `ix.lua`: Helix config, commands (`Cmd`), factions, items, inventories, characters, plugin loading.
-- `scenarios.lua`, `edge.lua`: the flows. Add a `T("name", function() ... end)` block for new systems.
+- `scenarios.lua`, `edge.lua`, `food.lua`: the flows. Add a `T("name", function() ... end)` block for new systems.
 VERBOSE=1 tests/run.sh also prints every notification and log line the flows produced.

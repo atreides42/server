@@ -9,6 +9,13 @@ local COMMON = {
 	"  doors, cuffs, cells and other families' stashes. Carry gloves on a job; pick up your casings.",
 }
 
+-- Everyone, police included.
+local LEGIT = {
+	"Legit work: buy a property at its deed sign (E). Owners buy ingredients from suppliers (E) and",
+	"  cook at the property's stove (E). Sell the food however you like. Cooking gets better with",
+	"  practice; /Cooking shows your skill, /Properties your places.",
+}
+
 local ROLES = {
 	family = {
 		"Family: lean on shopkeepers (E) for protection money and collect the till in person.",
@@ -48,6 +55,10 @@ ix.command.Add("Guide", {
 			for _, line in ipairs(COMMON) do
 				lines[#lines + 1] = line
 			end
+		end
+
+		for _, line in ipairs(LEGIT) do
+			lines[#lines + 1] = line
 		end
 
 		return Schema.PrintLines(client, table.concat(lines, "\n"))
