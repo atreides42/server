@@ -20,8 +20,9 @@ local ROLES = {
 	family = {
 		"Family: lean on shopkeepers (E) for protection money and collect the till in person.",
 		"  Take turf by standing in it with your crew; it pays the family fund and runs its dice tables.",
-		"  Buy business fronts with the fund and wash marked bills there. Run liquor from warehouses",
-		"  (/PickupCrate) to speakeasies. Your stash (E) holds what you don't want on you.",
+		"  Buy business fronts with the fund and wash marked bills there. Order drugs from a dealer (E):",
+		"  they're dropped off ten minutes later, and you sell them to people on the street. Buyers",
+		"  won't deal with the family. Your stash (E) holds what you don't want on you.",
 		"  Anyone in the family can use the fund (Family tab). Someone who /Talks to the police costs you.",
 	},
 	police = {
@@ -34,6 +35,7 @@ local ROLES = {
 	civilian = {
 		"Civilian: families and the police are whitelisted. Ask staff if you want in.",
 		"  Open a bank account with a banker to keep your money off the street.",
+		"  Buy drugs off a family and sell them to the right buyer for a profit. Ask around who wants what.",
 	}
 }
 

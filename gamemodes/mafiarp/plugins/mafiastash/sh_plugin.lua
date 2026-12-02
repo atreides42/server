@@ -2,7 +2,7 @@
 	MafiaRP Stash: a family's hidden storage, and what happens when someone finds it.
 
 	Admins place a stash for a family (/StashCreate <family>). Members open it with E: a shared
-	inventory for guns, marked bills, liquor and anything else the family doesn't want on them.
+	inventory for guns, marked bills, drugs and anything else the family doesn't want on them.
 	Rival crews can work the padlock with a Lockpick Set; the owners hear about it as soon as they
 	start, and if it opens the thieves have a minute to clean it out. Police need a warrant on the
 	family (an informant, or a solved evidence case against a member) to raid it: every piece of

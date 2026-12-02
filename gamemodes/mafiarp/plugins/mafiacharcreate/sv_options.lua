@@ -8,9 +8,10 @@
 ix.mafiaChar.choices = {
 	gender = {"Male", "Female"},
 	race = {"White", "Black", "Hispanic", "Asian", "Native American", "Mixed"}, -- guess
-	nationality = { -- guess: common immigrant groups in a 1920s-40s American city
-		"American", "Italian", "Sicilian", "Irish", "Jewish-American", "Polish",
-		"German", "Russian", "Greek", "Chinese", "Mexican", "Cuban", "English", "French", "Canadian"
+	nationality = { -- guess: backgrounds you'd meet in 1990s New Jersey
+		"American", "Italian", "Sicilian", "Irish", "Jewish-American", "Polish", "German", "Russian",
+		"Albanian", "Greek", "Puerto Rican", "Dominican", "Cuban", "Colombian", "Mexican", "Jamaican",
+		"Chinese", "Korean", "Vietnamese", "English", "Canadian"
 	},
 	build = {"Slim", "Average", "Athletic", "Stocky", "Heavyset"}, -- guess
 	eyes = {"Brown", "Dark Brown", "Hazel", "Green", "Blue", "Grey", "Amber"},

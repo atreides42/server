@@ -2,7 +2,7 @@
 	MafiaRP Street: robbing people and bribing police.
 
 	Rob:   /Rob someone tied up, cuffed or downed. After a few seconds you take part of the cash
-	       they carry and any loot (marked bills, liquor crates, moonshine). Nobody can be robbed
+	       they carry and any loot (marked bills, drugs). Nobody can be robbed
 	       twice in a row inside mafiaRobCooldown.
 	Bribe: /Bribe <amount> while looking at an officer. They have a short while to /TakeBribe.
 	       Paying off an officer takes your name off the wanted list. Internal Affairs sometimes
