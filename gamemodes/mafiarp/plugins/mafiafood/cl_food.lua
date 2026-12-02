@@ -78,35 +78,17 @@ end
 
 --[[ Deed ]]
 
-local function DeedAction(action, writer)
+local function DeedAction(action)
 	net.Start("ixMafiaDeedAction")
 		net.WriteString(action)
-
-		if (writer) then
-			writer()
-		end
 	net.SendToServer()
 end
 
 net.Receive("ixMafiaDeedOpen", function()
 	local deed = net.ReadEntity()
 	local isOwner = net.ReadBool()
-	local hasKey = net.ReadBool()
 	local sellValue = net.ReadUInt(32)
-	local doors = net.ReadUInt(8)
 	local stoves = net.ReadUInt(8)
-	local holders, people = {}, {}
-
-	if (isOwner) then
-		for i = 1, net.ReadUInt(8) do
-			holders[i] = {net.ReadUInt(32), net.ReadString()}
-		end
-
-		for i = 1, net.ReadUInt(8) do
-			people[i] = {net.ReadEntity(), net.ReadString()}
-		end
-	end
-
 	local UI = ix.mafiaUI
 
 	if (!UI or !IsValid(deed)) then
@@ -114,52 +96,23 @@ net.Receive("ixMafiaDeedOpen", function()
 	end
 
 	local owner = deed:GetOwnerName()
-	local frame = Frame("mafiaDeed", deed:GetPropertyName(), owner != "" and owner or "For sale", 460,
-		isOwner and 560 or 300, deed)
+	local frame = Frame("mafiaDeed", deed:GetPropertyName(), owner != "" and owner or "For sale", 460, 280, deed)
 
-	Note(frame, Schema.Count(doors, "door") .. " with locks" .. (stoves > 0 and (", a kitchen with " .. Schema.Count(stoves, "stove")) or "") .. ".")
+	Note(frame, stoves > 0 and ("A kitchen with " .. Schema.Count(stoves, "stove") .. ".") or "No kitchen.")
 
 	if (isOwner) then
-		Note(frame, "Owner and key holders lock and unlock the doors with their keys, cook in the kitchen and buy from suppliers.")
-
-		local list = frame:Add("ixMafiaScroll")
-		list:Dock(FILL)
-
-		UI.SectionLabel(list, "Key holders"):Dock(TOP)
-
-		if (#holders == 0) then
-			Row(list, "Nobody else has a key.")
-		end
-
-		for _, holder in ipairs(holders) do
-			Row(list, holder[2], nil, "Take key", function()
-				DeedAction("takekey", function() net.WriteUInt(holder[1], 32) end)
-			end, "danger")
-		end
-
-		UI.SectionLabel(list, "Standing here"):Dock(TOP)
-
-		if (#people == 0) then
-			Row(list, "Bring someone here to give them a key.")
-		end
-
-		for _, person in ipairs(people) do
-			Row(list, person[2], nil, "Give key", function()
-				DeedAction("givekey", function() net.WriteEntity(person[1]) end)
-			end)
-		end
+		Note(frame, "You cook here and the suppliers will deal with you.")
 
 		local sell = frame:Add("ixMafiaButton")
 		sell:SetLabel("Sell to the city  ·  " .. UI.Money(sellValue))
 		sell:SetVariant("danger")
 		sell:Dock(BOTTOM)
-		sell:DockMargin(0, UI.Scale(8), 0, 0)
 		sell.DoClick = function()
-			Derma_Query("Sell " .. deed:GetPropertyName() .. " for " .. UI.Money(sellValue) .. "? Every key stops working.", "Sell",
+			Derma_Query("Sell " .. deed:GetPropertyName() .. " for " .. UI.Money(sellValue) .. "?", "Sell",
 				"Sell", function() DeedAction("sell") end, "Keep it")
 		end
 	elseif (owner == "") then
-		Note(frame, "Buy it and it's yours: the keys, the kitchen, and the suppliers will deal with you.")
+		Note(frame, "Buy it and it's yours: the kitchen, and the suppliers will deal with you.")
 
 		local buy = frame:Add("ixMafiaButton")
 		buy:SetLabel("Buy  ·  " .. UI.Money(deed:GetPrice()))
@@ -168,7 +121,7 @@ net.Receive("ixMafiaDeedOpen", function()
 			DeedAction("buy")
 		end
 	else
-		Note(frame, hasKey and "You have a key to this place." or "It's not for sale.")
+		Note(frame, "It's not for sale.")
 	end
 end)
 
@@ -223,8 +176,7 @@ end)
 
 local STATUS_TEXT = {
 	[1] = "missing ingredients",
-	[2] = "needs a better cook",
-	[3] = "specialty dish"
+	[2] = "needs a better cook"
 }
 
 local function StoveAction(action, value)
@@ -255,8 +207,6 @@ net.Receive("ixMafiaStoveOpen", function()
 	local xp = net.ReadUInt(32)
 	local level = net.ReadUInt(8)
 	local nextXP = net.ReadUInt(32)
-	local specialty = net.ReadString()
-	local canSpecialise = net.ReadBool()
 	local statuses = {}
 
 	for _ = 1, net.ReadUInt(8) do
@@ -273,16 +223,13 @@ net.Receive("ixMafiaStoveOpen", function()
 	local colors = UI.colors
 	local frame = Frame("mafiaStove", "Kitchen", propertyName, 520, 640, stove)
 
-	-- The cook: level, a progress bar to the next one, and their specialty.
+	-- The cook: level, a progress bar to the next one.
 	local header = frame:Add("Panel")
 	header:Dock(TOP)
 	header:SetTall(UI.Scale(64))
 	header.Paint = function(this, w, h)
-		local title = ix.food.LevelTitle(level)
-		local spec = ix.food.specialties[specialty]
-
 		draw.SimpleText("COOKING", "mafiaUI.Label", 0, 0, colors.muted)
-		draw.SimpleText(title .. (spec and ("  ·  " .. spec.name) or ""), "mafiaUI.Heading", 0, UI.Scale(16), colors.text)
+		draw.SimpleText(ix.food.LevelTitle(level), "mafiaUI.Heading", 0, UI.Scale(16), colors.text)
 
 		local floor = ix.food.levels[level + 1][2]
 		local fraction = nextXP > 0 and math.Clamp((xp - floor) / (nextXP - floor), 0, 1) or 1
@@ -291,34 +238,15 @@ net.Receive("ixMafiaStoveOpen", function()
 		draw.SimpleText(nextXP > 0 and (xp .. " / " .. nextXP) or (xp .. ""), "mafiaUI.Small", w, UI.Scale(18), colors.muted, TEXT_ALIGN_RIGHT)
 	end
 
-	if (canSpecialise and specialty == "") then
-		Note(frame, "You know your way around a kitchen now. Pick a specialty: your own cuisine comes out better, and only you can make its signature dish.")
-
-		for _, id in ipairs(ix.food.specialtyOrder) do
-			local info = ix.food.specialties[id]
-
-			Row(frame, info.name, info.description, "Specialise", function()
-				StoveAction("specialty", id)
-			end)
-		end
-	end
-
 	local list = frame:Add("ixMafiaScroll")
 	list:Dock(FILL)
 	list:DockMargin(0, UI.Scale(8), 0, 0)
 
 	for _, recipe in ipairs(ix.food.recipes) do
 		local status = statuses[recipe.id] or 2
-		local cuisine = recipe.cuisine and ix.food.specialties[recipe.cuisine]
-		local subtitle = IngredientText(recipe)
+		local subtitle = status == 2 and (ix.food.LevelTitle(recipe.level) .. " and up") or IngredientText(recipe)
 
-		if (status == 2) then
-			subtitle = ix.food.LevelTitle(recipe.level) .. " and up"
-		elseif (status == 3) then
-			subtitle = (cuisine and cuisine.name or "") .. " specialty, " .. ix.food.LevelTitle(recipe.level) .. " and up"
-		end
-
-		local row = Row(list, recipe.name .. (cuisine and ("  ·  " .. cuisine.name) or ""), subtitle,
+		local row = Row(list, recipe.name, subtitle,
 			status == 0 and "Cook" or nil, function()
 				StoveAction("cook", recipe.id)
 				frame:Close()

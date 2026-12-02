@@ -1,25 +1,21 @@
 --[[
 	SERVER ONLY. Stoves, cooking and the cooking skill.
-	  Who:      the owner and key holders of the property a stove belongs to.
+	  Who:      the owner of the property a stove belongs to.
 	  Cooking:  pick a recipe at the stove, have its ingredients on you, and stay at the stove for
 	            its time. Ingredients are used up whether it comes out well or burnt.
 	  Skill:    each character has cooking experience (char data mafiaCookXP) that sets their level
 	            (ix.food.levels: Novice, Line Cook, Cook, Chef, Head Chef). Recipes need a level.
 	            Higher levels burn less, cook better food and sometimes get an extra portion.
 	            Dishes well below your level teach you a quarter as much.
-	  Specialty: from Cook on, a character picks Italian, Diner or Deli (char data
-	            mafiaCookSpecialty). Their own cuisine comes out better with more extra portions, and
-	            only they can cook its signature dish. Changing later costs mafiaCookRespecPercent of
-	            their experience.
-	  Quality:  score = level x 15 + specialty bonus + 0-40 at random - recipe level x 10, graded by
-	            ix.food.grades (Poor, Plain, Good, Excellent). Better meals heal more.
+	  Quality:  score = level x 15 + 0-40 at random - recipe level x 10, graded by ix.food.grades
+	            (Poor, Plain, Good, Excellent). Better meals heal more.
 	  Fed:      eating a meal keeps you well fed for mafiaFedMinutes: a little health back every 10s.
 ]]
 
 local PLUGIN = PLUGIN
 local USE_DISTANCE = 128 * 128
 
-local STATUS_READY, STATUS_MISSING, STATUS_LEVEL, STATUS_SIGNATURE = 0, 1, 2, 3
+local STATUS_READY, STATUS_MISSING, STATUS_LEVEL = 0, 1, 2
 
 function ix.food.GetXP(character)
 	return character:GetData("mafiaCookXP", 0)
@@ -27,11 +23,6 @@ end
 
 function ix.food.GetLevel(character)
 	return ix.food.LevelFor(ix.food.GetXP(character))
-end
-
-function ix.food.GetSpecialty(character)
-	local specialty = character:GetData("mafiaCookSpecialty")
-	return ix.food.specialties[specialty or ""] and specialty or nil
 end
 
 local function NextLevelXP(level)
@@ -52,13 +43,7 @@ local function GiveXP(client, character, amount)
 	local after = ix.food.LevelFor(xp)
 
 	if (after > before) then
-		local text = "You're a " .. ix.food.LevelTitle(after) .. " now."
-
-		if (after >= ix.food.specialtyLevel and !ix.food.GetSpecialty(character)) then
-			text = text .. " Pick a specialty at the stove or with /CookSpecialty."
-		end
-
-		client:Notify(text)
+		client:Notify("You're a " .. ix.food.LevelTitle(after) .. " now.")
 	end
 end
 
@@ -68,47 +53,6 @@ function ix.food.SetXP(character, xp, admin)
 	ix.log.Add(admin, "mafiaFood", "set " .. character:GetName() .. "'s cooking experience to " .. xp .. ".")
 
 	return character:GetName() .. " is a " .. ix.food.LevelTitle(ix.food.LevelFor(xp)) .. " (" .. xp .. " experience)."
-end
-
-function ix.food.SetSpecialty(client, specialty)
-	local character = client:GetCharacter()
-
-	if (!character) then
-		return
-	end
-
-	local info = ix.food.specialties[specialty]
-
-	if (!info) then
-		return "Pick one of: " .. table.concat(ix.food.specialtyOrder, ", ") .. "."
-	end
-
-	if (ix.food.GetLevel(character) < ix.food.specialtyLevel) then
-		return "You need to be a " .. ix.food.LevelTitle(ix.food.specialtyLevel) .. " before you specialise."
-	end
-
-	local current = ix.food.GetSpecialty(character)
-
-	if (current == specialty) then
-		return "That's already your specialty."
-	end
-
-	local text = "You specialise in " .. info.name .. " cooking now."
-
-	-- The first pick is free. Changing costs experience (but never drops you below a Cook).
-	if (current) then
-		local xp = ix.food.GetXP(character)
-		local floor = ix.food.levels[ix.food.specialtyLevel + 1][2]
-		local lost = math.min(math.floor(xp * ix.config.Get("mafiaCookRespecPercent", 50) / 100), math.max(xp - floor, 0))
-
-		character:SetData("mafiaCookXP", xp - lost)
-		text = text .. " Unlearning " .. ix.food.specialties[current].name .. " cost you " .. lost .. " experience."
-	end
-
-	character:SetData("mafiaCookSpecialty", specialty)
-	ix.log.Add(client, "mafiaFood", "picked the " .. info.name .. " cooking specialty.")
-
-	return text
 end
 
 local function MissingIngredients(inventory, recipe)
@@ -122,10 +66,6 @@ local function MissingIngredients(inventory, recipe)
 end
 
 local function RecipeStatus(character, recipe)
-	if (recipe.signature and ix.food.GetSpecialty(character) != recipe.cuisine) then
-		return STATUS_SIGNATURE
-	end
-
 	if (ix.food.GetLevel(character) < recipe.level) then
 		return STATUS_LEVEL
 	end
@@ -145,14 +85,10 @@ function ix.food.SkillReport(client)
 	end
 
 	local xp, level = ix.food.GetXP(character), ix.food.GetLevel(character)
-	local specialty = ix.food.GetSpecialty(character)
 	local nextXP = NextLevelXP(level)
 	local lines = {
 		"Cooking: " .. ix.food.LevelTitle(level) .. ", " .. xp .. " experience" ..
-			(nextXP and (" (" .. ix.food.LevelTitle(level + 1) .. " at " .. nextXP .. ")") or "") .. ".",
-		"Specialty: " .. (specialty and ix.food.specialties[specialty].name or
-			(level >= ix.food.specialtyLevel and "none yet, pick one with /CookSpecialty <italian|diner|deli>" or
-			("none (from " .. ix.food.LevelTitle(ix.food.specialtyLevel) .. " on)"))) .. "."
+			(nextXP and (" (" .. ix.food.LevelTitle(level + 1) .. " at " .. nextXP .. ")") or "") .. "."
 	}
 
 	local known = {}
@@ -200,8 +136,6 @@ function ix.food.OpenStove(client, stove)
 		net.WriteUInt(xp, 32)
 		net.WriteUInt(level, 8)
 		net.WriteUInt(NextLevelXP(level) or 0, 32)
-		net.WriteString(ix.food.GetSpecialty(character) or "")
-		net.WriteBool(level >= ix.food.specialtyLevel)
 		net.WriteUInt(#ix.food.recipes, 8)
 
 		for _, recipe in ipairs(ix.food.recipes) do
@@ -213,20 +147,16 @@ end
 
 local function Roll(character, recipe)
 	local level = ix.food.GetLevel(character)
-	local isSpecialty = recipe.cuisine != nil and ix.food.GetSpecialty(character) == recipe.cuisine
-	local bonus = isSpecialty and ix.config.Get("mafiaCookSpecialtyBonus", 20) or 0
-
 	local burn = ix.config.Get("mafiaCookBurnChance", 25) - level * ix.config.Get("mafiaCookBurnPerLevel", 5)
-		- (isSpecialty and 5 or 0)
 
 	if (math.random(100) <= burn) then
 		return nil
 	end
 
-	local score = level * 15 + bonus + math.random(0, 40) - recipe.level * 10
+	local score = level * 15 + math.random(0, 40) - recipe.level * 10
 	local portions = recipe.yield
 
-	if (math.random(100) <= level * ix.config.Get("mafiaCookExtraPerLevel", 8) + bonus) then
+	if (math.random(100) <= level * ix.config.Get("mafiaCookExtraPerLevel", 8)) then
 		portions = portions + 1
 	end
 
@@ -301,9 +231,7 @@ function actions.cook(client, character, stove)
 
 	local status = RecipeStatus(character, recipe)
 
-	if (status == STATUS_SIGNATURE) then
-		return "Only a " .. ix.food.specialties[recipe.cuisine].name .. " cook knows how to make that."
-	elseif (status == STATUS_LEVEL) then
+	if (status == STATUS_LEVEL) then
 		return "You need to be a " .. ix.food.LevelTitle(recipe.level) .. " to cook that."
 	elseif (status == STATUS_MISSING) then
 		return "You don't have everything for " .. recipe.name .. "."
@@ -337,10 +265,6 @@ function actions.cook(client, character, stove)
 	end, 128)
 
 	return false -- don't reopen the window while they cook
-end
-
-function actions.specialty(client, character, stove)
-	return ix.food.SetSpecialty(client, net.ReadString())
 end
 
 net.Receive("ixMafiaStoveAction", function(_, client)
