@@ -21,7 +21,7 @@ end
 local function SendMenu(client)
 	local character = client:GetCharacter()
 
-	if (!character or !ix.org.IsOrg(character:GetFaction())) then
+	if (!character or !(ix.org.IsOrg(character:GetFaction()) or ix.org.IsFamily(character:GetFaction()))) then
 		return
 	end
 

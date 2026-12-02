@@ -1,4 +1,4 @@
--- Default starting faction. Everyone begins here and joins a family by invitation.
+-- Default starting faction. Everyone begins here. Families are whitelist only (see sh_family.lua).
 -- Keep the file name: the faction's ID ("citizen") is saved on every character.
 FACTION.name = "Civilian"
 FACTION.description = "An ordinary resident of the city."

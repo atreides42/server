@@ -110,6 +110,10 @@ function PANEL:SelectMember(member)
 end
 
 function PANEL:UpdateButtons()
+	if (!self.promote) then
+		return -- flat families have no member actions
+	end
+
 	local member = self.selected
 	local character = LocalPlayer():GetCharacter()
 	local _, myRank = ix.org.GetRankInfo(character)
@@ -140,7 +144,9 @@ function PANEL:SetData(data)
 	header:SetTall(UI.Scale(64))
 	header.Paint = function(this, w, h)
 		draw.SimpleText(faction.name, "mafiaUI.Title", 0, 0, colors.text)
-		draw.SimpleText((ix.org.GetRankName(character) or "") .. "  ·  " .. #data.members .. " members",
+		local rankName = ix.org.GetRankName(character)
+
+		draw.SimpleText((rankName and (rankName .. "  ·  ") or "") .. Schema.Count(#data.members, "member", "members"),
 			"mafiaUI.Body", 0, UI.Scale(36), colors.muted)
 
 		if (faction.isFamily) then
@@ -175,11 +181,16 @@ function PANEL:SetData(data)
 		return button
 	end
 
-	self.promote = ActionButton("Promote", "promote")
-	self.demote = ActionButton("Demote", "demote")
-	self.remove = ActionButton("Remove", "remove", "danger")
+	-- Families are whitelisted by admins, so only ranked factions get member actions.
+	self.promote, self.demote, self.remove = nil, nil, nil
 
-	if (!ix.org.IsLeader(character)) then
+	if (faction.ranks) then
+		self.promote = ActionButton("Promote", "promote")
+		self.demote = ActionButton("Demote", "demote")
+		self.remove = ActionButton("Remove", "remove", "danger")
+	end
+
+	if (faction.ranks and !ix.org.IsLeader(character)) then
 		local leave = actions:Add("ixMafiaButton")
 		leave:SetLabel("Leave " .. (faction.isPolice and "the department" or "the family"))
 		leave:SizeToLabel()
@@ -316,7 +327,7 @@ function PANEL:SetData(data)
 	for _, member in ipairs(data.members) do
 		local row = list:Add("ixMafiaOrgRow")
 		row:Dock(TOP)
-		row:SetMember(member, faction.ranks[member.rank] and faction.ranks[member.rank].name)
+		row:SetMember(member, faction.ranks and faction.ranks[member.rank] and faction.ranks[member.rank].name)
 		row.OnMousePressed = function()
 			self:SelectMember(member)
 		end
@@ -346,7 +357,7 @@ UI = ix.mafiaUI -- set already on a Lua refresh
 function PLUGIN:CreateMenuButtons(tabs)
 	local character = LocalPlayer():GetCharacter()
 
-	if (!character or !ix.org.IsOrg(character:GetFaction())) then
+	if (!character or !(ix.org.IsOrg(character:GetFaction()) or ix.org.IsFamily(character:GetFaction()))) then
 		return
 	end
 

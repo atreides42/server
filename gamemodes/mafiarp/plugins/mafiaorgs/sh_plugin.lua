@@ -40,10 +40,6 @@ ix.config.Add("mafiaLeaveCooldown", 900, "Seconds before a character who left or
 	category = category
 })
 
-ix.config.Add("mafiaMadeRequired", true, "Families can only promote an Associate who has made their bones (killed a rival or finished a contract).", nil, {
-	category = category
-})
-
 ix.config.Add("mafiaTreasuryMax", 1000000, "Most a family treasury can hold.", nil, {
 	data = {min = 1000, max = 100000000},
 	category = category
@@ -54,6 +50,7 @@ ix.lang.AddTable("english", {
 	department = "Department",
 	mafiaNoOrg = "You aren't in a family or the department.",
 	mafiaNoPerm = "Your rank can't do that.",
+	mafiaWhitelistOnly = "Families are whitelisted. An admin adds or removes members.",
 	mafiaNotFamily = "Only crime families have a treasury.",
 	mafiaInvalidAmount = "Enter a whole amount above zero.",
 	mafiaTooFar = "You need to be closer.",

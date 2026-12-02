@@ -4,7 +4,7 @@
 
 local COMMON = {
 	"Off the books: /Rob someone tied up or downed, /Bribe <amount> a cop, /Roll <bet> at a dice table,",
-	"  /Numbers <three digits> [bet] at a shopkeeper, /Contract <name> <amount>, /Paper <ad>, /Families,",
+	"  /Numbers <three digits> [bet] at a shopkeeper, /Contract <name> <amount>, /Paper <ad>,",
 	"  payphones (E) for tips to the police or calls to your family. Rope ties people up; lockpicks open",
 	"  doors, cuffs, cells and other families' stashes. Carry gloves on a job; pick up your casings.",
 }
@@ -12,10 +12,10 @@ local COMMON = {
 local ROLES = {
 	family = {
 		"Family: lean on shopkeepers (E) for protection money and collect the till in person.",
-		"  Take turf by standing in it with your crew; it pays the treasury and runs its dice tables.",
-		"  Buy business fronts with the treasury and wash marked bills there. Run liquor from warehouses",
+		"  Take turf by standing in it with your crew; it pays the family fund and runs its dice tables.",
+		"  Buy business fronts with the fund and wash marked bills there. Run liquor from warehouses",
 		"  (/PickupCrate) to speakeasies. Your stash (E) holds what you don't want on you.",
-		"  Respect rises with all of it. Someone who /Talks to the police can cost you everything.",
+		"  Anyone in the family can use the fund (Family tab). Someone who /Talks to the police costs you.",
 	},
 	police = {
 		"Police: /Frisk, /Confiscate, /Cuff, /Escort, /Jail <minutes> [reason], /Wanted <name> <reason>.",
@@ -25,7 +25,7 @@ local ROLES = {
 		"  look into business fronts (E). /r talks on the radio. /TakeBribe if you dare.",
 	},
 	civilian = {
-		"Civilian: nobody's asked you yet. Families recruit by /Invite; the police by whitelist.",
+		"Civilian: families and the police are whitelisted. Ask staff if you want in.",
 		"  Open a bank account with a banker to keep your money off the street.",
 	}
 }
