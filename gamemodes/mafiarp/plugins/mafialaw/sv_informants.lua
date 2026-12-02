@@ -9,6 +9,35 @@
 
 local OFFER_TIME = 60
 local TALK_COOLDOWN = 3600
+local WARRANT_TIME = 3600
+
+--[[
+	Warrants. An informant or a solved evidence case against a family member gets the police a
+	warrant on that family for an hour: with it, officers who can raid may search the family's
+	stash (plugins/mafiastash).
+]]
+ix.law.warrants = ix.law.warrants or {} -- [faction index] = expires (CurTime)
+
+function ix.law.HasWarrant(factionIndex)
+	return (ix.law.warrants[factionIndex] or 0) > CurTime()
+end
+
+function ix.law.GrantWarrant(factionIndex, reason)
+	local faction = ix.faction.indices[factionIndex or 0]
+
+	if (!faction or !faction.isFamily) then
+		return
+	end
+
+	local fresh = !ix.law.HasWarrant(factionIndex)
+	ix.law.warrants[factionIndex] = CurTime() + WARRANT_TIME
+
+	if (fresh) then
+		for _, officer in ipairs(ix.law.PoliceOnline()) do
+			officer:Notify("The judge signed a warrant on the " .. faction.name .. " (" .. reason .. "). Good for an hour.")
+		end
+	end
+end
 
 function ix.law.Interrogate(client)
 	local err = ix.law.CheckOfficer(client, "arrest")
@@ -99,6 +128,8 @@ function ix.law.Talk(client)
 	if (ix.respect) then
 		ix.respect.Add(faction.index, -10, "someone talked to the police")
 	end
+
+	ix.law.GrantWarrant(faction.index, "an informant")
 
 	ix.log.Add(client, "mafiaLaw", "informed on the " .. faction.name .. " to " .. offer.officer:Name() .. ".")
 

@@ -87,10 +87,20 @@ function ix.currency.Spawn() end
 ix.area = {stored = {}, AddType = function() end, AddProperty = function() end}
 ix.attributes = {list = {}}
 ix.gui = {}
-ix.storage = {Open = function() end, InUse = function() end, RemoveContext = function() end}
+STORAGE = {}
+ix.storage = {Open = function(client, inv, info) STORAGE[client] = {inv = inv, info = info} end, InUse = function() end, RemoveContext = function() end}
 DATA = {}
 ix.data = {Get = function(k, d) local v = DATA["_" .. k] if v == nil then return d end return v end, Set = function(k, v) DATA["_" .. k] = v end}
-ix.inventory = {Register = function() end, New = function() end, Restore = function() end}
+ix.inventory = {Register = function() end}
+local invID = 1000
+function ix.inventory.New(owner, kind, cb)
+	invID = invID + 1
+	local inv = NewInventory(nil)
+	inv.id, inv.vars = invID, {}
+	ix.item.inventories[invID] = inv
+	if cb then cb(inv) end
+end
+function ix.inventory.Restore(id, w, h, cb) if ix.item.inventories[id] and cb then cb(ix.item.inventories[id]) end end
 ix.characters = {}
 
 -- factions
@@ -167,6 +177,7 @@ local INV = {}
 INV.__index = INV
 function NewInventory(owner) return setmetatable({items = {}, owner = owner, slots = 20}, INV) end
 function INV:GetItems() return self.items end
+function INV:GetID() return self.id end
 function INV:Add(uid, qty, data)
 	assert(ix.item.list[uid], "no item " .. uid)
 	qty = qty or 1
