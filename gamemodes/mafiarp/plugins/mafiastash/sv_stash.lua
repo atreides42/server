@@ -169,9 +169,6 @@ local function Raid(client, character, entity, faction)
 		end
 
 		if (seized > 0) then
-			if (ix.respect) then
-				ix.respect.Add(faction.index, -10, "stash raided by the police")
-			end
 
 			if (ix.news) then
 				ix.news.Publish("POLICE RAID " .. faction.name:utf8upper() .. " HIDEOUT",
@@ -234,10 +231,6 @@ function ix.stash.CanBreakIn(client, entity)
 
 	if (character:GetFaction() == entity:GetFamily()) then
 		return "It's yours. Just open it."
-	end
-
-	if (ix.respect and ix.respect.AtTruce(character:GetFaction(), entity:GetFamily())) then
-		return "Not while there's a truce."
 	end
 end
 

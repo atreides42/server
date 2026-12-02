@@ -11,14 +11,14 @@ UI and does what movement prediction needs. Files are prefixed by realm: `sv_` s
 gamemodes/mafiarp/
   schema/sh_schema.lua        schema info, currency
   schema/sh_orgs.lua          read-only rank helpers (ix.org) and the "rank" character var
-  schema/factions/            Civilian (default), Police (whitelisted), Vitale, Moretti, O'Rourke
+  schema/factions/            Civilian (default), Police (whitelisted, ranked), The Family (placeholder
+                              family and the template for adding more: sh_family.lua)
   schema/items/               weapons, ammo, consumables (base_consumables), the still
   plugins/mafiacharcreate/    character creation (see its README)
-  plugins/mafiaorgs/          ranks, invites, family treasury, payroll, the Family menu tab
+  plugins/mafiaorgs/          police ranks and invites, the family fund, payroll, the Family menu tab
   plugins/mafiagambling/      dice tables run by whoever holds the turf
   plugins/mafiaevidence/      shell casings, fingerprints, detective case files
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
-  plugins/mafiarespect/       family standing: tiers, perks, /Families
   plugins/mafiastash/         family stashes, break-ins, police raids with a warrant
   plugins/mafiastreet/        robbing the helpless, bribing police, Internal Affairs
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
@@ -34,17 +34,19 @@ gamemodes/mafiarp/
 ```
 
 ## How it plays
-- **Factions.** Everyone starts as a Civilian. Families are joined only by invitation (`/Invite`), the
-  police by whitelist or invitation. Each faction file has a `FACTION.ranks` table (lowest first) with
-  pay and permissions: `invite`, `kick`, `promote`, `treasury`, `frisk`, `raid`. The top rank has all of them.
-  You can only manage people below your rank and only promote them to below your own.
-  A family Associate has to **make their bones** before anyone can promote them: kill a member of a
-  rival family or finish a contract (`mafiaMadeRequired`). The family is told when they do. Being made
-  doesn't carry over to another family. Admins can still `/SetRank` anyone.
-- **Money.** Payroll runs for everyone at once every `mafiaPayInterval` seconds. Civilians and police are
-  paid by the city; family members are paid from the family treasury, top ranks first. Treasuries fill from
-  deposits and turf income and keep a 30-line ledger. A share of cash on hand (`mafiaDeathDropPercent`)
-  drops when you die.
+- **Factions.** Everyone starts as a Civilian. Families and the police are **whitelisted**: an admin runs
+  `/PlyWhitelist <player> <faction>` and the player can then make a character in it, or `/PlyTransfer`
+  moves an existing character. Families are flat: no ranks, no invites, nobody can leave on their own.
+  The police keep a `FACTION.ranks` table (lowest first) with pay and permissions: `invite`, `kick`,
+  `promote`, `frisk`, `raid`, `arrest`. The top rank has all of them, and you can only manage people
+  below your rank. Admins can `/SetRank` any officer.
+- **Adding a family.** Copy `schema/factions/sh_family.lua` to a new file (e.g. `sh_moretti.lua`),
+  change the name, description and color, restart. The comments in that file walk through it.
+  `FACTION.isFamily = true` is what plugs it into turf, rackets, fronts, stashes, dice and runs.
+- **Money.** Payroll runs for everyone at once every `mafiaPayInterval` seconds, paid by the city: the
+  faction's `basePay`, or the rank's pay for police. Each family has a shared fund that every member can
+  deposit to and withdraw from; it fills from turf, fronts, rackets, runs and dice and keeps a 30-line
+  ledger. A share of cash on hand (`mafiaDeathDropPercent`) drops when you die.
 - **Bank.** Talk to a banker NPC to open an account (`mafiaAccountFee`, and the bank credits
   `mafiaStartingBank`). Then any ATM lets you deposit and withdraw, and open your safe deposit box: a 6x5
   item bank that only you can open. Money and items in the bank are safe.
@@ -117,18 +119,6 @@ gamemodes/mafiarp/
   `mafiaDiceSettleInterval` seconds, wins come out of the float and then the treasury. If the house
   can't cover a bet it's refused, and members can't play their own family's table. Tables off
   anyone's turf are run by the city. Take the turf, take the table.
-- **Respect.** Every family has a standing on the street. Taking turf (+25) and holding it (+2 a
-  payout), shaking down shops (+10), cracking safes (+5) and vaults (+15), finished contracts (+5),
-  liquor runs (+3), buying fronts (+5) and killing rival family members (`mafiaRespectKill`, once per
-  victim per 10 minutes) earn it. Losing turf (-15), padlocked fronts (-15), shopkeepers talking (-10)
-  and members jailed (-3) cost it, and `mafiaRespectDecay`% cools off every hour. Tiers: Nobodies,
-  Known (50), Respected (150), Feared (400), Untouchable (1000). Each tier above the first makes
-  protected shops pay `mafiaRespectRacketBonus`% more and shopkeepers `mafiaRespectSilence` points less
-  likely to talk. `/Families` shows the standings; the Family tab shows your own.
-- **Truces.** An Underboss or Don offers another family a truce (`/Truce <family>`); their Underboss or
-  Don has two minutes to `/AcceptTruce <family>`. For `mafiaTruceTime` seconds neither family can take
-  the other's turf, shops or stash. Killing one of their members breaks it: the killer's family loses
-  `mafiaTruceBreakPenalty` respect and the Herald prints who broke their word.
 - **Stashes.** Admins place one per family (`/StashCreate <family>`). Members open it with E: shared
   storage for guns, marked bills and liquor. Rival crews can work the padlock with a Lockpick Set
   (`mafiaStashPickTime` seconds, and the owners are told the moment it starts); if it opens they have
@@ -163,7 +153,7 @@ gamemodes/mafiarp/
 - **Informants.** An officer can `/Interrogate` a family member in their cuffs. They have a minute to
   `/Talk`: every officer hears what the family runs (turf, fronts, shops), its fronts get
   `mafiaInformantHeat` heat, its shopkeepers are `mafiaInformantPressure` points likelier to talk for an
-  hour, and the family loses respect. The informant's next sentence is halved. A few minutes later the
+  hour. The informant's next sentence is halved. A few minutes later the
   family hears somebody talked, but not who. Once an hour per character.
 
 ## Admin setup
@@ -180,7 +170,7 @@ gamemodes/mafiarp/
    `/StashCreate <family>` places a family's stash somewhere out of the way.
    Name an area (`/AreaEdit`) around each so alarms say where they are.
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks, gloves and safecracking tools, and to buy moonshine.
-6. **Leaders:** `/PlyTransfer` someone into a family, then `/SetRank <name> 6` to make them Don. `/TreasurySet <family> <amount>` (superadmin).
+6. **Members:** `/PlyWhitelist <player> <family>` lets someone make a family character; `/PlyTransfer` moves one in or out. `/TreasurySet <family> <amount>` (superadmin).
 7. All numbers are in the Helix config menu under the *MafiaRP* categories.
 
 Testing: `tests/run.sh` (python3 + luajit) syntax-checks everything and plays out every system in a mock server. See `tests/README.md`.
@@ -190,9 +180,9 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 ## Commands
 | Command | Who |
 |---|---|
-| `/Invite <player>`, `/Promote <name>`, `/Demote <name>`, `/Uninvite <name>` | ranked members |
-| `/AcceptInvite`, `/DeclineInvite`, `/LeaveOrg` | anyone |
-| `/FamilyDeposit <amount>`, `/FamilyWithdraw <amount>` | family members (withdraw needs `treasury`) |
+| `/Invite <player>`, `/Promote <name>`, `/Demote <name>`, `/Uninvite <name>` | ranked police |
+| `/AcceptInvite`, `/DeclineInvite`, `/LeaveOrg` | anyone (families can't leave; staff move them) |
+| `/FamilyDeposit <amount>`, `/FamilyWithdraw <amount>` | family members |
 | `/Frisk`, `/Confiscate`, `/Cuff`, `/Uncuff`, `/Jail <minutes> [reason]`, `/Unjail <name>` | police |
 | `/Wanted <name> <reason>`, `/Unwanted <name>`, `/Record [name]`, `/Dust`, `/Evidence`, `/Interrogate` | police |
 | `/Talk` | a family member being interrogated |
@@ -205,8 +195,7 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/ShopkeeperCreate <name>`, `/ShopkeeperRemove`, `/DiceTableCreate`, `/DiceTableRemove`, `/StashCreate <family>`, `/StashRemove` | admins |
 | `/Roll <bet>` | anyone, at a dice table |
 | `/SafeCreate <safe\|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family\|none>`, `/CrimeRemove` | admins |
-| `/TurfList`, `/Families`, `/Guide` | anyone |
-| `/Truce <family>`, `/AcceptTruce <family>` | Underboss and Don |
+| `/TurfList`, `/Guide` | anyone |
 | `/r`, `/Wiretap` | police |
 | `/Sweep` | family members |
 | `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
@@ -216,13 +205,13 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins |
 
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),
-promote/demote/remove buttons, the treasury with its ledger, and the family's holdings (respect, turf,
+promote/demote/remove buttons for the police, the family fund with its ledger, and the family's holdings (turf,
 fronts, shops paying protection, dice tables, the stash). An informant gives all of it up.
 
 ## Guesses to check in play
 Nothing here has been run on a live server yet. These were picked without play-testing:
 - **Every number below.** They're starting points for balance, all editable in the Helix config menu.
-- **Names:** the three families, their rank titles, the City Herald, and shop/front names you give them.
+- **Names:** the placeholder family, the police rank titles, the City Herald, and shop/front names you give them.
 - **Models:** stock HL2 placeholders for the ATM, safes, vaults, the still, rope, lockpicks, marked
   bills, safecracking tools and the cigar. Swap them for period props when you have a content pack.
 - **Weapons:** HL2 weapons stand in for the period guns (see `schema/items/weapons`).
@@ -231,8 +220,6 @@ Nothing here has been run on a live server yet. These were picked without play-t
   account fee, front purchases, washing cuts) haven't been balanced against each other yet.
 
 ## Tunable numbers
-All in the Helix config menu (F1 > Config), grouped by category.
-
 **MafiaRP Bootlegging**
 
 | Setting | Default | What it does |
@@ -366,7 +353,6 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaPayInterval` | 600 | Seconds between paychecks. |
 | `mafiaInviteTime` | 60 | Seconds a player has to accept an invitation. |
 | `mafiaLeaveCooldown` | 900 | Seconds before a character who left or was removed can be invited again. |
-| `mafiaMadeRequired` | true | Families can only promote an Associate who has made their bones (killed a rival or finished a contract). |
 | `mafiaTreasuryMax` | 1000000 | Most a family treasury can hold. |
 
 **MafiaRP Phones**
@@ -397,17 +383,6 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaNumbersOdds` | 500 | A straight hit (all three digits) pays this many times the bet. |
 | `mafiaNumbersTwoOdds` | 40 | Matching the last two digits pays this many times the bet. |
 | `mafiaNumbersHouseCut` | 10 | Percent of every bet that goes to the family protecting the shop it was placed at. |
-
-**MafiaRP Respect**
-
-| Setting | Default | What it does |
-|---|---|---|
-| `mafiaRespectDecay` | 3 | Percent of each family's respect that cools off every hour. |
-| `mafiaRespectRacketBonus` | 10 | Extra percent protected shops pay for each tier above the first. |
-| `mafiaRespectSilence` | 5 | Points off a shopkeeper's chance to talk to police for each tier above the first. |
-| `mafiaTruceTime` | 3600 | Seconds a truce between two families lasts. |
-| `mafiaTruceBreakPenalty` | 30 | Respect a family loses for killing someone from a family they're at truce with. |
-| `mafiaRespectKill` | 3 | Respect for killing a member of a rival family (once per victim per 10 minutes). |
 
 **MafiaRP Stash**
 

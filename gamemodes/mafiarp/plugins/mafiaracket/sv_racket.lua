@@ -161,10 +161,6 @@ function actions.lean(client, character, shop)
 		return "They already pay us."
 	end
 
-	if (ix.respect and ix.respect.AtTruce(faction.index, shop:GetProtector())) then
-		return "We have a truce with the " .. ix.faction.indices[shop:GetProtector()].name .. ". Not their shops."
-	end
-
 	if ((shop.nextTakeover or 0) > CurTime()) then
 		return "They're still shaken from the last visit. Give it a few minutes."
 	end
@@ -206,14 +202,6 @@ function actions.lean(client, character, shop)
 
 		shop:SetProtector(faction.index)
 		shop.till = 0
-
-		if (ix.respect) then
-			ix.respect.Add(faction.index, 10, "shook down " .. shop:GetShopName())
-
-			if (current) then
-				ix.respect.Add(current.index, -5, "lost " .. shop:GetShopName())
-			end
-		end
 
 		shop.nextTakeover = CurTime() + ix.config.Get("mafiaRacketTakeoverCooldown", 600)
 		Schema.SaveSoon(PLUGIN)
@@ -279,25 +267,20 @@ function actions.statement(client, character, shop)
 
 	client.ixMafiaStatements[shop] = CurTime() + 600
 
-	-- The more the street fears the family, the less likely anyone talks.
-	local silence = ix.respect and ix.respect.Level(protector.index) * ix.config.Get("mafiaRespectSilence", 5) or 0
+	local chance = ix.config.Get("mafiaRacketStatementChance", 40)
 
-	-- Unless an informant has just named the family: then the police lean harder.
+	-- If an informant has just named the family, the police lean harder.
 	if ((shop.ixMafiaPressuredUntil or 0) > CurTime()) then
-		silence = silence - ix.config.Get("mafiaInformantPressure", 30)
+		chance = chance + ix.config.Get("mafiaInformantPressure", 30)
 	end
 
-	if (math.random(100) > ix.config.Get("mafiaRacketStatementChance", 40) - silence) then
+	if (math.random(100) > chance) then
 		return "The shopkeeper won't look you in the eye. \"I don't know anything.\""
 	end
 
 	shop:SetProtector(0)
 	shop.till = 0
 	Schema.SaveSoon(PLUGIN)
-
-	if (ix.respect) then
-		ix.respect.Add(protector.index, -10, shop:GetShopName() .. " talked to the police")
-	end
 
 	local reward = ix.config.Get("mafiaRacketStatementReward", 150)
 
@@ -349,9 +332,7 @@ timer.Create("ixMafiaRacket", math.max(ix.config.Get("mafiaRacketInterval", 600)
 		local protector = shop:GetProtector()
 
 		if (ix.faction.indices[protector] and (shop.till or 0) < cap) then
-			-- Feared families get paid a little more.
-			local bonus = ix.respect and ix.respect.Level(protector) * ix.config.Get("mafiaRespectRacketBonus", 10) or 0
-			shop.till = math.min((shop.till or 0) + math.floor(pay * (100 + bonus) / 100), cap)
+			shop.till = math.min((shop.till or 0) + pay, cap)
 			changed = true
 		end
 	end

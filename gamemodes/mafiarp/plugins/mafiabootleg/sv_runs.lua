@@ -146,10 +146,6 @@ function ix.bootleg.Deliver(client, item)
 
 	character:GiveMoney(payout - toFamily)
 
-	if (ix.respect) then
-		ix.respect.Add(character:GetFaction(), 3, "ran liquor to " .. drop.name)
-	end
-
 	ix.log.Add(client, "mafiaStill", "delivered a crate to " .. drop.name .. ".")
 	client:Notify("Delivered. " .. ix.currency.Get(payout - toFamily) .. " for you" ..
 		(toFamily > 0 and (", " .. ix.currency.Get(toFamily) .. " to the family.") or "."))
