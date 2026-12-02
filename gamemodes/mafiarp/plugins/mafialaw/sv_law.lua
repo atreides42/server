@@ -74,7 +74,8 @@ function ix.law.TimedAction(client, target, seconds, actorText, targetText, call
 			target:SetAction()
 		end
 
-		if (IsValid(target) and target:Alive() and client:Alive()) then
+		-- Whoever started it must still be up and free when it finishes.
+		if (IsValid(target) and target:Alive() and client:Alive() and !client:IsRestricted()) then
 			callback()
 		end
 	end, seconds, function()
