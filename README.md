@@ -18,7 +18,7 @@ gamemodes/mafiarp/
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
   plugins/mafiabootleg/       moonshine stills and police raids
-  plugins/mafialaw/           police /Frisk and /Confiscate
+  plugins/mafialaw/           frisking, cuffs and rope, escorting, jail and bail, wanted list
   plugins/mafiaui/            shared minimal theme, base panels, HUD, drunk effect
 ```
 
@@ -41,13 +41,24 @@ gamemodes/mafiarp/
   Stills survive server restarts. The bounty isn't paid for a still the officer set up themselves
   (any of their characters) or one younger than `mafiaRaidMinAge` seconds.
 - **Law.** Police `/Frisk` and `/Confiscate` contraband from the person they look at, for a share of its value.
+  `/Cuff` takes a few seconds of holding them (either side can break it by moving away). Cuffed and
+  tied people can't sprint, jump, use weapons or items, and can be led with `/Escort`. Anyone can tie
+  someone up with a **Rope** item and anyone else can `/Untie` them; only police (or a lockpick) take
+  cuffs off. Restraints drop off on death or after `mafiaRestrainMaxTime`. Disconnecting in police
+  cuffs earns `mafiaEvadeJailMinutes` of jail on your next login.
+- **Jail.** `/Jail <minutes> [reason]` on a cuffed suspect seizes their contraband and puts them in a
+  cell. The sentence only counts down while that character is played, wanderers are put back in a
+  cell, and pay stops. Anyone else can `/Bail <name>` at the front desk for `mafiaBailPerMinute` per
+  minute left. `/Wanted <name> <reason>` puts someone on a list only police see (in their HUD); jailing
+  a wanted person pays the officer `mafiaArrestReward`, jailing anyone else pays nothing.
 
 ## Admin setup
 1. **Turf:** `/AreaEdit`, draw a box, set the type to **Turf** and its income. `/TurfList`, `/TurfSetOwner <turf> <family|none>`.
-2. **Bank:** spawn a *Banker* (NPC who opens accounts) and some *ATM*s from the MafiaRP entities tab, then right-click > Make Persistent (C menu) on each.
-3. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo and stills and to buy moonshine.
-4. **Leaders:** `/PlyTransfer` someone into a family, then `/SetRank <name> 6` to make them Don. `/TreasurySet <family> <amount>` (superadmin).
-5. All numbers are in the Helix config menu under the *MafiaRP* categories.
+2. **Jail:** stand in each cell and type `/JailAddSpot`, then stand at the front desk and type `/JailSetRelease`.
+3. **Bank:** spawn a *Banker* (NPC who opens accounts) and some *ATM*s from the MafiaRP entities tab, then right-click > Make Persistent (C menu) on each.
+4. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo and stills and to buy moonshine.
+5. **Leaders:** `/PlyTransfer` someone into a family, then `/SetRank <name> 6` to make them Don. `/TreasurySet <family> <amount>` (superadmin).
+6. All numbers are in the Helix config menu under the *MafiaRP* categories.
 
 Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **persistence** plugins enabled (they are by default).
 
@@ -57,7 +68,10 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/Invite <player>`, `/Promote <name>`, `/Demote <name>`, `/Uninvite <name>` | ranked members |
 | `/AcceptInvite`, `/DeclineInvite`, `/LeaveOrg` | anyone |
 | `/FamilyDeposit <amount>`, `/FamilyWithdraw <amount>` | family members (withdraw needs `treasury`) |
-| `/Frisk`, `/Confiscate` | police |
+| `/Frisk`, `/Confiscate`, `/Cuff`, `/Uncuff`, `/Jail <minutes> [reason]`, `/Unjail <name>` | police |
+| `/Wanted <name> <reason>`, `/Unwanted <name>` | police |
+| `/Escort` (police for cuffs, anyone for rope), `/Untie`, `/Bail <name>`, `/JailTime` | anyone |
+| `/JailAddSpot`, `/JailClearSpots`, `/JailSetRelease` | admins |
 | `/TurfList` | anyone |
 | `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins |
 

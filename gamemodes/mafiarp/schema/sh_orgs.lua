@@ -4,13 +4,13 @@
 
 	A faction becomes an organisation by giving it FACTION.ranks (lowest rank first):
 	  {name = "Soldier", pay = 60, perms = {invite = true}}
-	Permissions: invite, kick, promote, treasury (withdraw), frisk, raid.
+	Permissions: invite, kick, promote, treasury (withdraw), frisk, raid, arrest (cuff, jail, wanted).
 	The top rank always has every permission.
 ]]
 
 ix.org = ix.org or {}
 
-ix.org.permissions = {"invite", "kick", "promote", "treasury", "frisk", "raid"}
+ix.org.permissions = {"invite", "kick", "promote", "treasury", "frisk", "raid", "arrest"}
 
 function ix.org.GetFaction(index)
 	return ix.faction.indices[index]
