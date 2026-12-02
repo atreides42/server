@@ -61,6 +61,7 @@ Config("mafiaFrontSellPercent", 50, "Percent of the price a family gets back sel
 Config("mafiaLockpickTime", 10, "Seconds to pick a lock.", 1, 120)
 Config("mafiaLockpickChance", 60, "Percent chance a lockpick attempt works.", 1, 100)
 Config("mafiaLockpickBreak", 35, "Percent chance the pick snaps on a failed attempt.", 0, 100)
+Config("mafiaBreakoutTime", 25, "Seconds of picking a cell lock to break a prisoner out. Police are alerted when it starts.", 1, 300)
 
 ix.lang.AddTable("english", {
 	mafiaNeedSafeTools = "You need safecracking tools."

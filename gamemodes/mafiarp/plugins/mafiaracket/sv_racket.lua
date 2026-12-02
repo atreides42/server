@@ -277,6 +277,11 @@ function actions.statement(client, character, shop)
 	-- The more the street fears the family, the less likely anyone talks.
 	local silence = ix.respect and ix.respect.Level(protector.index) * ix.config.Get("mafiaRespectSilence", 5) or 0
 
+	-- Unless an informant has just named the family: then the police lean harder.
+	if ((shop.ixMafiaPressuredUntil or 0) > CurTime()) then
+		silence = silence - ix.config.Get("mafiaInformantPressure", 30)
+	end
+
 	if (math.random(100) > ix.config.Get("mafiaRacketStatementChance", 40) - silence) then
 		return "The shopkeeper won't look you in the eye. \"I don't know anything.\""
 	end

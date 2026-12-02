@@ -77,7 +77,8 @@ function ix.law.Jail(target, seconds, reason)
 	SendToCell(target)
 end
 
-function ix.law.Unjail(target, message)
+-- bStay leaves them where they are (a jailbreak) instead of walking them to the front desk.
+function ix.law.Unjail(target, message, bStay)
 	if (!ix.law.IsJailed(target)) then
 		return
 	end
@@ -93,7 +94,7 @@ function ix.law.Unjail(target, message)
 
 	ix.law.UpdateRestriction(target)
 
-	if (ix.law.jail.release) then
+	if (ix.law.jail.release and !bStay) then
 		target:SetPos(ix.law.jail.release + Vector(0, 0, 4))
 	end
 
@@ -126,6 +127,14 @@ function ix.law.TryJail(client, minutes, reason)
 	end
 
 	minutes = math.Clamp(math.floor(tonumber(minutes) or 0), 1, ix.config.Get("mafiaJailMaxMinutes", 15))
+
+	-- An informant's deal: this sentence is halved, then the deal is spent.
+	local deal = target:GetCharacter():GetData("mafiaDeal")
+
+	if (deal) then
+		minutes = math.max(math.ceil(minutes / 2), 1)
+		target:GetCharacter():SetData("mafiaDeal", nil)
+	end
 	reason = string.sub(string.Trim(reason or ""), 1, 80)
 	reason = reason != "" and reason or "No reason given"
 
@@ -158,6 +167,7 @@ function ix.law.TryJail(client, minutes, reason)
 	end
 
 	return "You jailed " .. target:Name() .. " for " .. Schema.Count(minutes, "minute") .. "." ..
+		(deal and " They made a deal, so it's half." or "") ..
 		(seized > 0 and (" " .. Schema.Count(seized, "illegal item") .. (seized == 1 and " was" or " were") .. " seized.") or "") ..
 		(reward > 0 and (" The city pays " .. ix.currency.Get(reward) .. " for the arrest.") or "")
 end

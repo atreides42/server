@@ -1,5 +1,6 @@
 --[[
-	SERVER ONLY. Lockpicks: open a locked door, or get the cuffs off someone else.
+	SERVER ONLY. Lockpicks: open a locked door, get the cuffs off someone else, or break a prisoner
+	out of a cell (longer, and the police are alerted when it starts).
 	It takes mafiaLockpickTime seconds of working at it, works mafiaLockpickChance percent of the
 	time, and a failed attempt can snap the pick.
 ]]
@@ -41,6 +42,44 @@ function ix.crime.TryLockpick(client, itemID)
 	local entity = trace.Entity
 	local seconds = ix.config.Get("mafiaLockpickTime", 10)
 
+	-- A prisoner in a cell: a jailbreak. Long, loud, and the police hear about it at once.
+	if (IsValid(entity) and entity:IsPlayer() and ix.law and ix.law.IsJailed(entity)) then
+		local character = client:GetCharacter()
+
+		if (ix.org.IsPolice(character:GetFaction())) then
+			client:Notify("You have keys for that.")
+			return
+		end
+
+		local breakout = ix.config.Get("mafiaBreakoutTime", 25)
+		ix.crime.RaiseAlarm("Jailbreak in progress", entity:GetPos())
+
+		ix.law.TimedAction(client, entity, breakout, "Picking the cell lock...", "Someone's working on your cell door...", function()
+			Finish(client, itemID, function()
+				if (!ix.law.IsJailed(entity)) then
+					return
+				end
+
+				local prisoner = entity:GetCharacter()
+
+				ix.law.Unjail(entity, "The cell door swings open. Run.", true)
+				ix.law.AddWanted(prisoner:GetID(), prisoner:GetName(), "Escaped custody", "Jail")
+				client:Notify("It's open. Get them out of here.")
+				ix.log.Add(client, "mafiaCrime", "broke " .. entity:Name() .. " out of jail.")
+
+				if (ix.respect) then
+					ix.respect.Add(character:GetFaction(), 10, "broke " .. prisoner:GetName() .. " out of jail")
+				end
+
+				if (ix.news) then
+					ix.news.Publish("JAILBREAK", prisoner:GetName() .. " walked out of a cell with help from outside. Police want them back.")
+				end
+			end)
+		end)
+
+		return
+	end
+
 	-- Someone in police cuffs.
 	if (IsValid(entity) and entity:IsPlayer() and ix.law and ix.law.GetRestraint(entity) == "cuffs") then
 		ix.law.TimedAction(client, entity, seconds, "Picking the cuffs...", "Someone's picking your cuffs...", function()
@@ -56,7 +95,7 @@ function ix.crime.TryLockpick(client, itemID)
 	end
 
 	if (!IsValid(entity) or !entity:IsDoor()) then
-		client:Notify("Look at a locked door, or someone in cuffs.")
+		client:Notify("Look at a locked door, someone in cuffs, or a prisoner in a cell.")
 		return
 	end
 
