@@ -40,6 +40,9 @@ IN_JUMP, IN_SPEED, IN_DUCK, IN_WALK = 2, 131072, 4, 262144
 DMG_DIRECT, DMG_CRUSH, DMG_FALL = 268435456, 1, 32
 SOLID_VPHYSICS, SOLID_BBOX, SIMPLE_USE, MOVETYPE_NONE, MOVETYPE_NOCLIP, MOVETYPE_WALK = 6, 2, 3, 0, 8, 2
 RENDERGROUP_BOTH = 9
+RENDERGROUP_OPAQUE = 7
+EF_BONEMERGE, EF_BONEMERGE_FASTCULL, EF_PARENT_ANIMATES, EF_NODRAW = 1, 128, 512, 32
+SOLID_NONE, COLLISION_GROUP_WEAPON = 0, 11
 TEXT_ALIGN_CENTER, TEXT_ALIGN_LEFT, TEXT_ALIGN_RIGHT = 1, 0, 2
 
 bit = require("bit")
@@ -205,7 +208,19 @@ local function NewEntity(class)
 end
 function ENTMETA:IsValid() return rawget(self, "__valid") end
 function ENTMETA:GetClass() return self.__class end
-function ENTMETA:Remove() self.__valid = false end
+function ENTMETA:Remove()
+	if not self.__valid then return end
+	self.__valid = false
+	for _, fn in pairs(rawget(self, "__onremove") or {}) do fn(self) end
+end
+function ENTMETA:CallOnRemove(name, fn) rawset(self, "__onremove", rawget(self, "__onremove") or {}) self.__onremove[name] = fn end
+function ENTMETA:SetParent(p) self.__parent = p end
+function ENTMETA:GetParent() return self.__parent or NULL end
+function ENTMETA:AddEffects(f) self.__effects = bit.bor(self.__effects or 0, f) end
+function ENTMETA:SetBodyGroups(s) self.__bodygroups = s end
+function ENTMETA:GetSkin() return self.__skin or 0 end
+function ENTMETA:SetSkin(v) self.__skin = v end
+function ENTMETA:GetPhysicsObjectCount() return 0 end
 function ENTMETA:GetPos() return self.__pos end
 function ENTMETA:SetPos(v) self.__pos = v end
 function ENTMETA:GetAngles() return self.__ang or Angle() end
@@ -218,7 +233,7 @@ function ENTMETA:IsDoor() return self.__door == true end
 function ENTMETA:GetInternalVariable(k) return self.__ivars and self.__ivars[k] end
 function ENTMETA:Fire(input) self.__fired = input if input == "unlock" then self.__ivars = {m_bLocked = false} end end
 function ENTMETA:EntIndex() return self.__id end
-for _, n in ipairs({"PhysicsInit","SetSolid","SetUseType","SetMoveType","SetCollisionBounds","DrawShadow","EmitSound","DropToFloor","NextThink","ResetSequence","SetSkin","SetColor","Activate"}) do
+for _, n in ipairs({"PhysicsInit","SetSolid","SetUseType","SetMoveType","SetCollisionBounds","DrawShadow","EmitSound","DropToFloor","NextThink","ResetSequence","SetColor","Activate","SetLocalPos","SetLocalAngles","SetTransmitWithParent","SetCollisionGroup"}) do
 	ENTMETA[n] = function() end
 end
 function ENTMETA:GetPhysicsObject() return {IsValid = function() return true end, EnableMotion = function() end} end
@@ -355,4 +370,12 @@ function PLY:LagCompensation() end
 function PLY:Armor() return 0 end
 function PLY:SetArmor() end
 function PLY:DropToFloor() end
+function PLY:SetupHands() self.__handsSetups = (self.__handsSetups or 0) + 1 end
+-- Helix's server ragdoll, as far as the gamemode cares: same model, at the player.
+function PLY:CreateServerRagdoll()
+	local e = ents.Create("prop_ragdoll")
+	e:SetModel(self:GetModel())
+	e:SetPos(self:GetPos())
+	return e
+end
 NewEntityPublic = NewEntity
