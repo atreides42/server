@@ -175,19 +175,98 @@ T("numbers game", function()
 	ok(true)
 end)
 
-T("liquor run", function()
-	admin.__pos = Vector(6000, 0, 0)
-	Cmd(admin, "RunAddPickup", "Docks")
-	admin.__pos = Vector(9000, 0, 0)
-	Cmd(admin, "RunAddDrop", "Speakeasy")
+T("drug trade: dealer order, delayed drop, crate, street buyer", function()
+	admin.__pos = Vector(6000, 0, 0) TRACE.entity = nil TRACE.pos = Vector(6040, 0, 0)
+	Cmd(admin, "DealerCreate")
+	local dealer = ents.FindByClass("ix_mafia_dealer")[1]
+	ok(dealer, "dealer " .. Notes(admin))
+	admin.__pos = Vector(9000, 0, 0) TRACE.pos = Vector(9040, 0, 0)
+	ok(Cmd(admin, "DrugBuyerCreate", "nothing"):find("No drug"), "unknown drug")
+	Cmd(admin, "DrugBuyerCreate", "coke")
+	local buyer = ents.FindByClass("ix_mafia_drugbuyer")[1]
+	ok(buyer and buyer:GetDrug() == "cocaine", "buyer " .. Notes(admin))
+	TRACE.pos = nil
+	admin.__pos = Vector(7000, 0, 0)
+	Cmd(admin, "DrugDropAdd", "Pier 9")
+	-- only the families deal with him
+	civ.__pos = Vector(6000, 0, 0)
+	dealer:Use(civ)
+	ok(Has(civ, "don't know you"), Notes(civ))
+	eq(ix.drugs.PlaceOrder(civ, dealer, "cocaine", 1), "\"I don't know you. Keep walking.\"")
+	-- pays marked bills first, cash for the rest
 	goon.__pos = Vector(6000, 0, 0)
-	goonC:SetMoney(1000) local m = goonC:GetMoney()
-	Cmd(goon, "PickupCrate")
-	local crate = goonC:GetInventory():HasItem("liquorcrate")
-	ok(crate, "crate " .. Notes(goon))
+	goonC:SetMoney(1000)
+	goonC:GetInventory():Add("dirtymoney", 1, {amount = 200})
+	dealer:Use(goon)
+	ok(LastNet("ixMafiaDealerOpen"), "window sent")
+	SimNet("ixMafiaDealerOrder", goon, {dealer, "cocaine", 4})
+	eq(ix.crime.CountDirtyMoney(goonC), 0, "bills spent")
+	eq(goonC:GetMoney(), 1000 - (600 - 200), "cash for the rest")
+	ok(ix.drugs.orders[goonC:GetID()], "order pending " .. Notes(goon))
+	ok(goon:GetLocalVar("mafiaDrugOrder").at, "hud countdown")
+	ok(ix.drugs.PlaceOrder(goon, dealer, "weed", 1):find("on its way"), "one at a time")
+	-- nothing until the delivery time is up
+	RunTimer("ixMafiaDrugs")
+	eq(#ents.FindByClass("ix_mafia_drugcrate"), 0, "not yet")
+	Advance(ix.config.Get("mafiaDrugDeliveryTime"))
+	RunTimer("ixMafiaDrugs")
+	local crate = ents.FindByClass("ix_mafia_drugcrate")[1]
+	ok(crate and crate:GetUnits() == 4, "crate dropped")
+	ok(Has(goon, "Pier 9"), Notes(goon))
+	ok(goon:GetLocalVar("mafiaDrugOrder").pos, "hud marker")
+	-- saves and comes back
+	ix.plugin.Get("mafiadrugs"):SaveData()
+	eq(#DATA.mafiadrugs.crates, 1, "crate saved")
+	-- the family empties it; it disappears
+	goon.__pos = Vector(7000, 0, 0)
+	crate:Use(goon)
+	eq(#goonC:GetInventory():GetItemsByUniqueID("cocaine"), 4, "took the drugs " .. Notes(goon))
+	ok(not crate:IsValid(), "crate gone when empty")
+	eq(goon:GetLocalVar("mafiaDrugOrder"), nil, "marker cleared")
+	-- a family can't sell to the buyer; they sell to a civilian (any handover), who can
 	goon.__pos = Vector(9000, 0, 0)
-	UseItem(crate, "Deliver", goon)
-	ok(not goonC:GetInventory():HasItem("liquorcrate"), "delivered " .. Notes(goon))
+	buyer:Use(goon)
+	ok(Has(goon, "your people"), Notes(goon))
+	for _, item in ipairs(goonC:GetInventory():GetItemsByUniqueID("cocaine")) do
+		item:Remove() civC:GetInventory():Add("cocaine")
+	end
+	civ.__pos = Vector(9000, 0, 0) civ.ixMafiaNextNPC = nil
+	civC:SetMoney(0)
+	CONFIG.mafiaDrugSaleTipChance = 100
+	buyer:Use(civ)
+	CONFIG.mafiaDrugSaleTipChance = nil
+	eq(civC:GetMoney(), 4 * ix.item.list.cocaine.streetPrice, "paid " .. Notes(civ))
+	eq(#civC:GetInventory():GetItemsByUniqueID("cocaine"), 0, "sold")
+	ok(ix.law.IsWanted(civC), "tip put the seller on the wanted list")
+	ix.law.ClearWanted(civC:GetID())
+	civ.ixMafiaNextNPC = nil
+	buyer:Use(civ)
+	ok(Has(civ, "Got any coke"), Notes(civ))
+	-- cooldown, then police seize an unclaimed crate
+	ok(ix.drugs.PlaceOrder(goon, dealer, "weed", 1) == nil, "too far from the dealer")
+	goon.__pos = Vector(6000, 0, 0)
+	ok(ix.drugs.PlaceOrder(goon, dealer, "weed", 1):find("dry"), "cooldown")
+	goonC:SetData("mafiaNextDrugOrder", 0)
+	ix.drugs.PlaceOrder(goon, dealer, "weed", 3)
+	Advance(ix.config.Get("mafiaDrugDeliveryTime")) RunTimer("ixMafiaDrugs")
+	crate = ents.FindByClass("ix_mafia_drugcrate")[1]
+	ok(crate, "second crate")
+	cop.__pos = Vector(7000, 0, 0)
+	local before = copC:GetMoney()
+	crate:Use(cop)
+	ok(not crate:IsValid(), "seized " .. Notes(cop))
+	ok(copC:GetMoney() > before, "seizure reward")
+	-- unclaimed crates go away on their own
+	goonC:SetData("mafiaNextDrugOrder", 0)
+	ix.drugs.PlaceOrder(goon, dealer, "heroin", 1)
+	Advance(ix.config.Get("mafiaDrugDeliveryTime")) RunTimer("ixMafiaDrugs")
+	crate = ents.FindByClass("ix_mafia_drugcrate")[1]
+	Advance(ix.config.Get("mafiaDrugCrateLifetime")) RunTimer("ixMafiaDrugs")
+	ok(not crate:IsValid(), "expired")
+	-- drugs are contraband
+	civC:GetInventory():Add("weed")
+	eq(#ix.law.GetContraband(civC), 1, "weed is contraband")
+	ix.law.SeizeContraband(civC)
 end)
 
 T("orgs: families are whitelist only, shared fund, payroll", function()

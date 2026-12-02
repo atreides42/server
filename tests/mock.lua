@@ -190,7 +190,10 @@ local ENTMETA = {}
 ENTMETA.__index = function(self, k)
 	local class = rawget(self, "__class")
 	local def = class and ENT_CLASSES[class]
-	if def and def[k] ~= nil then return def[k] end
+	while def do -- ENT.Base inheritance, as scripted_ents does it
+		if def[k] ~= nil then return def[k] end
+		def = def.Base and ENT_CLASSES[def.Base]
+	end
 	return ENTMETA[k]
 end
 local entID = 0
