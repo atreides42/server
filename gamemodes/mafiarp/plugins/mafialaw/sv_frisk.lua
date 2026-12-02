@@ -1,6 +1,6 @@
 --[[
 	SERVER ONLY. Frisk and confiscate. Items with ITEM.contraband = true are illegal to carry
-	(liquor, stills, the Thompson, dirty money...). Checks the main inventory and any bags in it.
+	(drugs, the MAC-10, dirty money...). Checks the main inventory and any bags in it.
 ]]
 
 local function GetContraband(character)

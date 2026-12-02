@@ -8,7 +8,8 @@
 
 	What being a family gets you (all of it keys off FACTION.isFamily):
 	  - a shared family fund every member can deposit to and withdraw from (Family tab)
-	  - turf, rackets, fronts, stashes, dice tables and bootleg runs pay into that fund
+	  - turf, rackets, fronts, stashes and dice tables pay into that fund
+	  - buying from the drug dealers (and buyers won't deal with you, so you sell on the street)
 	  - family-only phone calls and the family menu
 
 	To add a family:

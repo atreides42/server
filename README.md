@@ -7,7 +7,7 @@ gamemodes/mafiarp/
   schema/sh_orgs.lua          read-only rank helpers (ix.org) and the "rank" character var
   schema/factions/            Civilian (default), Police (whitelisted, ranked), The Family (placeholder
                               family and the template for adding more: sh_family.lua)
-  schema/items/               weapons, ammo, consumables (base_consumables), the still
+  schema/items/               weapons, ammo, consumables (base_consumables), tools
   plugins/mafiacharcreate/    character creation (see its README)
   plugins/mafiaorgs/          police ranks and invites, the family fund, payroll, the Family menu tab
   plugins/mafiagambling/      dice tables run by whoever holds the turf
@@ -16,8 +16,8 @@ gamemodes/mafiarp/
   plugins/mafiastash/         family stashes, break-ins, police raids with a warrant
   plugins/mafiastreet/        robbing the helpless, bribing police, Internal Affairs
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
-  plugins/mafiabootleg/       moonshine stills, liquor runs to speakeasies, police raids
   plugins/mafiacontracts/     contracts on people's heads, with escrow and refunds
+  plugins/mafiadrugs/         drug dealers, delayed crate drops, street buyers per drug
   plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
   plugins/mafiaphones/        payphones: anonymous tips to police, calls to your family
   plugins/mafiaracket/        protection money from shopkeepers, the numbers game
@@ -33,13 +33,14 @@ gamemodes/mafiarp/
 4. **Heists and fronts:** look at a spot and `/SafeCreate safe [name]` or `/SafeCreate vault [name]`;
    `/FrontCreate <price> <name>` for a business front. `/CrimeRemove` removes what you look at,
    `/FrontSetOwner <family|none>` hands a front over. These save themselves; don't make them persistent.
-   Liquor runs: stand at each warehouse, `/RunAddPickup <name>`; at each speakeasy, `/RunAddDrop <name>`.
+   Drugs: `/DealerCreate` and `/DrugBuyerCreate <drug>` on the floor you look at (`/DrugNPCRemove` removes one),
+   and stand at each drop-off spot for `/DrugDropAdd <name>` (`/DrugDropClear` removes them all).
    `/PayphoneCreate` on a wall or floor for payphones.
    `/ShopkeeperCreate <name>` places a shopkeeper for rackets (`/ShopkeeperRemove` to remove).
    `/DiceTableCreate` places a dice table; put it inside a turf so a family can run it.
    `/StashCreate <family>` places a family's stash somewhere out of the way.
    Name an area (`/AreaEdit`) around each so alarms say where they are.
-5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks, gloves and safecracking tools, and to buy moonshine.
+5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, rope, lockpicks, gloves, safecracking tools and liquor.
 6. **Members:** `/PlyWhitelist <player> <family>` lets someone make a family character; `/PlyTransfer` moves one in or out. `/TreasurySet <family> <amount>` (superadmin).
 7. All numbers are in the Helix config menu under the *MafiaRP* categories.
 
@@ -70,8 +71,7 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/Sweep` | family members |
 | `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
 | `/Paper <text>`, `/News`, `/Numbers <digits> [bet]` | anyone |
-| `/PickupCrate` | family members, at a warehouse |
-| `/RunAddPickup <name>`, `/RunAddDrop <name>`, `/RunClearPoints` | admins |
+| `/DealerCreate`, `/DrugBuyerCreate <drug>`, `/DrugNPCRemove`, `/DrugDropAdd <name>`, `/DrugDropClear` | admins |
 | `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins |
 
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),
@@ -82,30 +82,14 @@ fronts, shops paying protection, dice tables, the stash). An informant gives all
 Nothing here has been run on a live server yet. These were picked without play-testing:
 - **Every number below.** They're starting points for balance, all editable in the Helix config menu.
 - **Names:** the placeholder family, the police rank titles, the City Herald, and shop/front names you give them.
-- **Models:** stock HL2 placeholders for the ATM, safes, vaults, the still, rope, lockpicks, marked
-  bills, safecracking tools and the cigar. Swap them for period props when you have a content pack.
-- **Weapons:** HL2 weapons stand in for the period guns (see `schema/items/weapons`).
+- **Models:** stock HL2 placeholders for the ATM, safes, vaults, dealers, buyers, drug packages and drugs, rope, lockpicks, marked
+  bills, safecracking tools and the cigar. Swap them for proper props when you have a content pack.
+- **Weapons:** HL2 weapons stand in for the real guns (the MAC-10 is the HL2 SMG) (see `schema/items/weapons`).
 - **Economy flow:** heists pay marked bills that must be washed at a front, so heists feed fronts.
-  Payouts that print money (pay, turf, fronts, rackets, runs, bounties) versus sinks (bail, ads,
-  account fee, front purchases, washing cuts) haven't been balanced against each other yet.
+  Payouts that print money (pay, turf, fronts, rackets, drug sales, bounties) versus sinks (bail, ads,
+  account fee, front purchases, washing cuts, drug orders) haven't been balanced against each other yet.
 
 ## Tunable numbers
-**MafiaRP Bootlegging**
-
-| Setting | Default | What it does |
-|---|---|---|
-| `mafiaStillBrewTime` | 300 | Seconds for a still to brew one jar. |
-| `mafiaStillMaxJars` | 4 | Jars a still holds before it stops brewing. |
-| `mafiaStillLimit` | 2 | Stills one character can have set up at once. |
-| `mafiaStillTurfBonus` | 25 | Percent faster brewing when the still is on its owner's family turf. |
-| `mafiaRaidReward` | 150 | Money an officer is paid by the city for smashing a still. |
-| `mafiaRaidMinAge` | 180 | Seconds a still must have been running before smashing it pays a bounty (stops officers planting their own). |
-| `mafiaRunCost` | 300 | What a family member pays at the warehouse for a crate of liquor. |
-| `mafiaRunPayout` | 1000 | What a speakeasy pays for a delivered crate. |
-| `mafiaRunTreasuryShare` | 50 | Percent of a delivery's payout that goes to the family treasury. The driver keeps the rest. |
-| `mafiaRunCooldown` | 900 | Seconds before the same character can pick up another crate. |
-| `mafiaRunTipChance` | 35 | Percent chance the police get a tip when a crate is picked up. |
-
 **MafiaRP Characters**
 
 | Setting | Default | What it does |
@@ -158,6 +142,27 @@ Nothing here has been run on a live server yet. These were picked without play-t
 | `mafiaLockpickChance` | 60 | Percent chance a lockpick attempt works. |
 | `mafiaLockpickBreak` | 35 | Percent chance the pick snaps on a failed attempt. |
 | `mafiaBreakoutTime` | 25 | Seconds of picking a cell lock to break a prisoner out. Police are alerted when it starts. |
+
+**MafiaRP Drugs**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaDrugDeliveryTime` | 600 | Seconds between ordering from a dealer and the crate being dropped off. |
+| `mafiaDrugOrderMax` | 20 | Most units of a drug one order can be. |
+| `mafiaDrugOrderCooldown` | 900 | Seconds after ordering before the same character can order again. |
+| `mafiaDrugCrateLifetime` | 1200 | Seconds a dropped crate waits before someone else takes it away. |
+| `mafiaDrugDropTipChance` | 25 | Percent chance the police get a tip when a crate is dropped off. |
+| `mafiaDrugSaleTipChance` | 10 | Percent chance a sale to a buyer gets the seller put on the wanted list. |
+| `mafiaDrugBuyersRefuseFamilies` | true | Buyers won't take drugs from family members, so the families have to sell through other players. |
+
+Drug prices live on each item in `plugins/mafiadrugs/items/drugs/` (add a drug by copying one):
+
+| Drug | Dealer price | Street price (buyer pays) |
+|---|---|---|
+| Bag of Weed | 40 | 100 |
+| Vials of Crack | 60 | 150 |
+| Eight-Ball of Cocaine | 150 | 350 |
+| Bundle of Heroin | 200 | 450 |
 
 **MafiaRP Economy**
 
