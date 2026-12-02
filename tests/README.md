@@ -3,7 +3,7 @@
 `tests/run.sh` checks every Lua file's syntax (and for accidental globals), then loads the whole
 schema and every plugin into a small mock of Garry's Mod and Helix and plays out each system:
 cuffs, jail, bail, rope, wounds, contracts, safes, fronts and laundering, rackets, the numbers
-game, liquor runs, families, the bank, phones, news, lockpicks and every timer.
+game, the drug trade, families, the bank, phones, news, lockpicks and every timer.
 
 It needs `python3` and `luajit` (`apt install luajit`). It is not the real engine: the mock only
 covers what the gamemode uses, so a pass means "no nil errors, wrong names or broken logic in these
