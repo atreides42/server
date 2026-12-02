@@ -133,6 +133,20 @@ ix.command.Add("JailSetRelease", {
 	end
 })
 
+ix.command.Add("Interrogate", {
+	description = "Offer the cuffed family member you're looking at a deal to talk (police).",
+	OnRun = function(self, client)
+		return ix.law.Interrogate(client)
+	end
+})
+
+ix.command.Add("Talk", {
+	description = "Take the deal: give up your family to the police for half your next sentence.",
+	OnRun = function(self, client)
+		return ix.law.Talk(client)
+	end
+})
+
 ix.command.Add("Record", {
 	description = "Look up someone's arrest record (the person you're looking at, or by name).",
 	arguments = bit.bor(ix.type.player, ix.type.optional),
