@@ -84,16 +84,14 @@ T("edge: racket can't be taken while protector nearby; cooldown", function()
 	ix.racket.Open(don, shop)
 	SimNet("ixMafiaShopAction", don, {"lean"})
 	eq(shop:GetProtector(), F.rivals, "cooldown holds")
-	-- collecting with a full treasury
+	-- the collector keeps the whole till
 	shop.till = 400
 	goon.__pos = shop:GetPos() + Vector(20, 0, 0)
 	ix.racket.Open(goon, shop)
-	CONFIG.mafiaTreasuryMax = 0
 	Advance(1)
 	local m = goonC:GetMoney()
 	SimNet("ixMafiaShopAction", goon, {"collect"})
-	CONFIG.mafiaTreasuryMax = nil
-	ok(goonC:GetMoney() > m, "collector got cash " .. Notes(goon))
+	eq(goonC:GetMoney(), m + 400, "collector got cash " .. Notes(goon))
 end)
 
 T("edge: numbers payout to offline player is pending until they load", function()
@@ -138,8 +136,7 @@ T("edge: police ranks: invite, promote/demote/kick; families have no ranks", fun
 	eq(chiefC:GetRank(), #ix.faction.indices[F.police].ranks, "underling can't demote boss")
 	ix.org.Remove(chief, g2C:GetID())
 	ok(g2C:GetFaction() ~= F.police, "kicked " .. Notes(chief))
-	ok(not ix.org.HasPerm(donC, "promote") and ix.org.HasPerm(donC, "treasury"), "flat family perms")
-	ok(not ix.org.HasPerm(copC, "treasury"), "police have no fund")
+	ok(not ix.org.HasPerm(donC, "promote") and not ix.org.HasPerm(donC, "invite"), "flat family perms")
 	ok(not ix.org.IsOrg(F.family) and ix.org.IsFamily(F.family), "family is flat")
 	chiefC:SetFaction(F.citizen) chief.__pos = Vector(-90000, 0, 0) g2.__pos = Vector(-90000, 50, 0)
 end)
@@ -284,7 +281,6 @@ T("gambling: dice against a family house, float, payouts, settle", function()
 	ok(r and r:find("own family"), tostring(r))
 	goon.__pos = Vector(10540, 0, 0)
 	goonC:SetMoney(10000)
-	local bal = ix.org.GetBalance("family")
 	local seq, i = {}, 0
 	local rnd = math.random
 	-- first: lose on 2 (1,1); second: win on 7 (3,4); third: point 4 then 4 (2,2,1,3)
@@ -299,17 +295,15 @@ T("gambling: dice against a family house, float, payouts, settle", function()
 	Advance(5) Act(goon, "diceRoll", 100)
 	math.random = rnd
 	eq(goonC:GetMoney(), 10100, "made the point")
-	eq(ix.org.GetBalance("family"), bal - 100, "treasury paid")
+	eq(tbl.float, 0, "the city covered the rest")
 	ok(Has(goon, "(point)"), Notes(goon))
 	r = Act(goon, "diceRoll", 100)
 	ok(r:find("cool off"), r)
 	tbl.float = 70
+	local before = donC:GetMoney()
 	RunTimer("ixMafiaDice")
-	eq(ix.org.GetBalance("family"), bal - 30, "settled")
-	ix.org.TakeFunds("family", ix.org.GetBalance("family"), "drain")
-	Advance(5)
-	r = Act(goon, "diceRoll", 100)
-	ok(r:find("can't cover"), r)
+	eq(tbl.float, 0, "settled")
+	ok(donC:GetMoney() > before, "takings split between online members")
 	hook.Run("SaveData")
 	eq(#ix.plugin.Get("mafiagambling"):GetData(), 1)
 end)

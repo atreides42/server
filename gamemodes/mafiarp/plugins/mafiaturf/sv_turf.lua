@@ -185,7 +185,7 @@ local function Tick()
 end
 
 local function PayIncome()
-	if (!ix.org or !ix.org.AddFunds) then
+	if (!ix.org or !ix.org.PayFamily) then
 		return
 	end
 
@@ -195,8 +195,7 @@ local function PayIncome()
 		local income = area and math.floor(tonumber(area.properties.income) or 0) or 0
 
 		if (faction and faction.isFamily and income > 0) then
-			ix.org.AddFunds(faction.uniqueID, income, "Turf: " .. name)
-
+			ix.org.PayFamily(faction.uniqueID, income, "turf: " .. name)
 		end
 	end
 end

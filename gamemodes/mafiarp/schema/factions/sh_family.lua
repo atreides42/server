@@ -7,8 +7,8 @@
 	character in or out.
 
 	What being a family gets you (all of it keys off FACTION.isFamily):
-	  - a shared family fund every member can deposit to and withdraw from (Family tab)
-	  - turf, rackets, fronts, stashes and dice tables pay into that fund
+	  - turf, fronts, the numbers cut and dice tables pay the members who are online
+	  - rackets, with the collector keeping what they pick up
 	  - buying from the drug dealers (and buyers won't deal with you, so you sell on the street)
 	  - family-only phone calls and the family menu
 
@@ -28,13 +28,10 @@ FACTION.description = "A crime family. Replace this with your family's story."
 FACTION.color = Color(150, 60, 55) -- name color on the scoreboard and in chat
 
 FACTION.isDefault = false -- false = whitelist only. Leave this as false for every family.
-FACTION.isFamily = true -- turns on the family fund, turf, rackets and the rest
-
--- Money the family fund starts with the first time the server sees this family.
-FACTION.startingTreasury = 2500
+FACTION.isFamily = true -- turns on turf, rackets, fronts and the rest
 
 -- Paycheck every payroll cycle, paid by the city like a civilian's. 0 = no paycheck;
--- the family then lives off the fund and what its members earn on the street.
+-- the family then lives off what its members earn on the street.
 FACTION.basePay = 25
 
 -- Optional: player models for this family's characters. Leave it out to use Helix's defaults.

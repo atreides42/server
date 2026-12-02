@@ -46,7 +46,7 @@ Config("mafiaVaultRestock", 3600, "Seconds before a cracked vault has money in i
 Config("mafiaAlarmDuration", 180, "Seconds the police keep an alarm marker on their screen.", 10, 900)
 
 -- Business fronts.
-Config("mafiaFrontIncome", 100, "Legitimate income a front pays its family's treasury every cycle.", 0, 100000)
+Config("mafiaFrontIncome", 100, "Legitimate income a front pays every cycle, split between its family's online members.", 0, 100000)
 Config("mafiaFrontIncomeInterval", 600, "Seconds between front income payments (applies after a map change).", 60, 7200)
 Config("mafiaLaunderOwnRate", 85, "Percent of marked bills a family gets back washing them at its own front.", 1, 100)
 Config("mafiaLaunderRate", 65, "Percent of marked bills anyone else gets back. The rest goes to the owning family.", 1, 100)

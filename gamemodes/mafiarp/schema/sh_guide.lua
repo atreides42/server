@@ -20,11 +20,11 @@ local LEGIT = {
 local ROLES = {
 	family = {
 		"Family: lean on shopkeepers (E) for protection money and collect the till in person.",
-		"  Take turf by standing in it with your crew; it pays the family fund and runs its dice tables.",
-		"  Buy business fronts with the fund and wash marked bills there. Order drugs from a dealer (E):",
+		"  Take turf by standing in it with your crew; it pays whoever's online and runs its dice tables.",
+		"  Buy business fronts with your own money and wash marked bills there. Order drugs from a dealer (E):",
 		"  they're dropped off ten minutes later, and you sell them to people on the street. Buyers",
 		"  won't deal with the family. Your stash (E) holds what you don't want on you.",
-		"  Anyone in the family can use the fund (Family tab or C). Someone who talks to the police costs you.",
+		"  Someone who talks to the police costs you.",
 	},
 	police = {
 		"Police: press C on someone to frisk, cuff, lead, book into jail or put on the wanted list.",
