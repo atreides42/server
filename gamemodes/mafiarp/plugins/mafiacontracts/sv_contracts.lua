@@ -303,6 +303,10 @@ function PLUGIN:PlayerDeath(victim, inflictor, attacker)
 				ix.respect.Add(killerChar:GetFaction(), 5, "finished a contract")
 			end
 
+			if (ix.org.MakeBones) then
+				ix.org.MakeBones(killerChar, "finished a contract")
+			end
+
 			local placer = FindPlayer(contract.placer)
 
 			if (placer) then
