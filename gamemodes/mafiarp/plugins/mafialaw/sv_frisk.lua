@@ -54,7 +54,7 @@ function ix.law.Frisk(client)
 
 	local found = GetContraband(target:GetCharacter())
 	target:Notify("You're being frisked.")
-	ix.log.Add(client, "mafiaLaw", "frisked " .. target:Name() .. " and found " .. #found .. " illegal items.")
+	ix.log.Add(client, "mafiaLaw", "frisked " .. target:Name() .. " and found " .. Schema.Count(#found, "illegal item") .. ".")
 
 	if (#found == 0) then
 		return target:Name() .. " is clean."
@@ -95,7 +95,7 @@ function ix.law.Confiscate(client)
 	end
 
 	target:Notify("The police seized " .. count .. (count == 1 and " item" or " items") .. " from you.")
-	ix.log.Add(client, "mafiaLaw", "seized " .. count .. " items from " .. target:Name() .. ".")
+	ix.log.Add(client, "mafiaLaw", "seized " .. Schema.Count(count, "item") .. " from " .. target:Name() .. ".")
 
 	return "Seized " .. count .. (count == 1 and " item" or " items") ..
 		(reward > 0 and (". The city pays you " .. ix.currency.Get(reward) .. ".") or ".")

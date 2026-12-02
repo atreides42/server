@@ -81,7 +81,7 @@ function ix.crime.UseSafe(client, safe)
 	local remaining = safe:GetRestockAt() - CurTime()
 
 	if (remaining > 0) then
-		client:Notify("It's been cleaned out. Come back in about " .. math.ceil(remaining / 60) .. " minutes.")
+		client:Notify("It's been cleaned out. Come back in about " .. Schema.Count(math.ceil(remaining / 60), "minute") .. ".")
 		return
 	end
 
