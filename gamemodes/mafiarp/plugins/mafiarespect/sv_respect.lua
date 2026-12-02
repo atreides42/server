@@ -143,6 +143,10 @@ function PLUGIN:PlayerDeath(victim, inflictor, attacker)
 
 	victim.ixMafiaRespectUntil = CurTime() + KILL_COOLDOWN
 
+	if (ix.org.MakeBones) then
+		ix.org.MakeBones(killer, "killed one of the " .. deadFaction.name)
+	end
+
 	local amount = ix.config.Get("mafiaRespectKill", 3)
 	ix.respect.Add(killerFaction.index, amount, "killed one of the " .. deadFaction.name)
 	ix.respect.Add(deadFaction.index, -math.ceil(amount / 2), "lost a member to the " .. killerFaction.name)

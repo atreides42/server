@@ -40,6 +40,10 @@ ix.config.Add("mafiaLeaveCooldown", 900, "Seconds before a character who left or
 	category = category
 })
 
+ix.config.Add("mafiaMadeRequired", true, "Families can only promote an Associate who has made their bones (killed a rival or finished a contract).", nil, {
+	category = category
+})
+
 ix.config.Add("mafiaTreasuryMax", 1000000, "Most a family treasury can hold.", nil, {
 	data = {min = 1000, max = 100000000},
 	category = category
