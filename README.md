@@ -20,9 +20,11 @@ gamemodes/mafiarp/
   plugins/mafiabootleg/       moonshine stills, liquor runs to speakeasies, police raids
   plugins/mafiacontracts/     contracts on people's heads, with escrow and refunds
   plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
+  plugins/mafiaphones/        payphones: anonymous tips to police, calls to your family
   plugins/mafiaracket/        protection money from shopkeepers, the numbers game
   plugins/mafianews/          the City Herald: automatic headlines and /Paper ads
   plugins/mafialaw/           frisking, cuffs and rope, escorting, jail and bail, wanted list
+  plugins/mafiawounds/        downed state: bleed out, revive, finish off
   plugins/mafiaui/            shared minimal theme, base panels, HUD, drunk effect
 ```
 
@@ -83,6 +85,13 @@ gamemodes/mafiarp/
   safes cracked, turf changing hands, fronts shut down, wanted people jailed, contract killings.
   `/Paper <text>` buys a classified ad (`mafiaNewsAdCost`), `/News` lists recent headlines. Players can
   turn the cards off in their options.
+- **Downed, not dead.** A lethal hit puts you on the ground bleeding out for `mafiaBleedTime` seconds:
+  no weapons or items, crawling only, colour draining from the screen. Anyone can `/Revive` you,
+  police can cuff you (and jailing patches you up), and any more damage finishes you. If you bleed out
+  or `/GiveUp`, the kill counts for whoever put you down, so contracts still pay. Off with `mafiaDowned`.
+- **Payphones.** Admins place them (`/PayphoneCreate`). For `mafiaPhoneCost` you can call the police
+  (they get what you said and a marker on the phone, but not who you are; staff logs do show it) or
+  ring everyone online in your family or department.
 - **Law.** Police `/Frisk` and `/Confiscate` contraband from the person they look at, for a share of its value.
   `/Cuff` takes a few seconds of holding them (either side can break it by moving away). Cuffed and
   tied people can't sprint, jump, use weapons or items, and can be led with `/Escort`. Anyone can tie
@@ -94,7 +103,8 @@ gamemodes/mafiarp/
   cell, and pay stops. Anyone else can `/Bail <name>` at the front desk for `mafiaBailPerMinute` per
   minute left. Shootings by anyone but the police are reported to them with an alarm after
   `mafiaShotsReportDelay` seconds. `/Wanted <name> <reason>` puts someone on a list only police see (in their HUD); jailing
-  a wanted person pays the officer `mafiaArrestReward`, jailing anyone else pays nothing.
+  a wanted person pays the officer `mafiaArrestReward`, jailing anyone else pays nothing. Every
+  jailing goes on the character's record; police see it with `/Record [name]`.
 
 ## Admin setup
 1. **Turf:** `/AreaEdit`, draw a box, set the type to **Turf** and its income. `/TurfList`, `/TurfSetOwner <turf> <family|none>`.
@@ -104,6 +114,7 @@ gamemodes/mafiarp/
    `/FrontCreate <price> <name>` for a business front. `/CrimeRemove` removes what you look at,
    `/FrontSetOwner <family|none>` hands a front over. These save themselves; don't make them persistent.
    Liquor runs: stand at each warehouse, `/RunAddPickup <name>`; at each speakeasy, `/RunAddDrop <name>`.
+   `/PayphoneCreate` on a wall or floor for payphones.
    `/ShopkeeperCreate <name>` places a shopkeeper for rackets (`/ShopkeeperRemove` to remove).
    Name an area (`/AreaEdit`) around each so alarms say where they are.
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks and safecracking tools, and to buy moonshine.
@@ -119,11 +130,13 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/AcceptInvite`, `/DeclineInvite`, `/LeaveOrg` | anyone |
 | `/FamilyDeposit <amount>`, `/FamilyWithdraw <amount>` | family members (withdraw needs `treasury`) |
 | `/Frisk`, `/Confiscate`, `/Cuff`, `/Uncuff`, `/Jail <minutes> [reason]`, `/Unjail <name>` | police |
-| `/Wanted <name> <reason>`, `/Unwanted <name>` | police |
+| `/Wanted <name> <reason>`, `/Unwanted <name>`, `/Record [name]` | police |
+| `/Revive`, `/GiveUp` | anyone (GiveUp while downed) |
+| `/PayphoneCreate`, `/PayphoneRemove` | admins |
 | `/Escort` (police for cuffs, anyone for rope), `/Untie`, `/Bail <name>`, `/JailTime` | anyone |
 | `/JailAddSpot`, `/JailClearSpots`, `/JailSetRelease` | admins |
 | `/ShopkeeperCreate <name>`, `/ShopkeeperRemove` | admins |
-| `/SafeCreate <safe|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family|none>`, `/CrimeRemove` | admins |
+| `/SafeCreate <safe\|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family\|none>`, `/CrimeRemove` | admins |
 | `/TurfList` | anyone |
 | `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
 | `/Paper <text>`, `/News`, `/Numbers <digits> [bet]` | anyone |
@@ -134,3 +147,173 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),
 promote/demote/remove buttons, the treasury with its ledger, and the family's holdings (turf, fronts,
 shops paying protection).
+
+## Guesses to check in play
+Nothing here has been run on a live server yet. These were picked without play-testing:
+- **Every number below.** They're starting points for balance, all editable in the Helix config menu.
+- **Names:** the three families, their rank titles, the City Herald, and shop/front names you give them.
+- **Models:** stock HL2 placeholders for the ATM, safes, vaults, the still, rope, lockpicks, marked
+  bills, safecracking tools and the cigar. Swap them for period props when you have a content pack.
+- **Weapons:** HL2 weapons stand in for the period guns (see `schema/items/weapons`).
+- **Economy flow:** heists pay marked bills that must be washed at a front, so heists feed fronts.
+  Payouts that print money (pay, turf, fronts, rackets, runs, bounties) versus sinks (bail, ads,
+  account fee, front purchases, washing cuts) haven't been balanced against each other yet.
+
+## Tunable numbers
+All in the Helix config menu (F1 > Config), grouped by category.
+
+**MafiaRP Bootlegging**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaStillBrewTime` | 300 | Seconds for a still to brew one jar. |
+| `mafiaStillMaxJars` | 4 | Jars a still holds before it stops brewing. |
+| `mafiaStillLimit` | 2 | Stills one character can have set up at once. |
+| `mafiaStillTurfBonus` | 25 | Percent faster brewing when the still is on its owner's family turf. |
+| `mafiaRaidReward` | 150 | Money an officer is paid by the city for smashing a still. |
+| `mafiaRaidMinAge` | 180 | Seconds a still must have been running before smashing it pays a bounty (stops officers planting their own). |
+| `mafiaRunCost` | 300 | What a family member pays at the warehouse for a crate of liquor. |
+| `mafiaRunPayout` | 1000 | What a speakeasy pays for a delivered crate. |
+| `mafiaRunTreasuryShare` | 50 | Percent of a delivery's payout that goes to the family treasury. The driver keeps the rest. |
+| `mafiaRunCooldown` | 900 | Seconds before the same character can pick up another crate. |
+| `mafiaRunTipChance` | 35 | Percent chance the police get a tip when a crate is picked up. |
+
+**MafiaRP Characters**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaCharacterSlots` | 3 | How many characters each player can have. |
+| `mafiaStatPoints` | 20 | Total points a new character can spend across the stat sliders. |
+| `mafiaStatSliderMax` | 10 | The highest any single stat slider can go at creation. |
+| `mafiaSpeedPerPoint` | 1.5 | Percent added to walk and run speed per point of Speed. |
+| `mafiaStaminaRegenPerPoint` | 4 | Percent faster stamina regeneration per point of Stamina. |
+| `mafiaAgeMin` | 18 | Youngest age a new character can be. |
+| `mafiaAgeMax` | 75 | Oldest age a new character can be. |
+| `mafiaRequireFullName` | true | Require a first and last name (two words) when creating a character. |
+
+**MafiaRP Contracts**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaContractMin` | 500 | Smallest contract anyone can place. |
+| `mafiaContractMax` | 50000 | Largest contract anyone can place. |
+| `mafiaContractHours` | 2 | Hours an untaken contract stays on the board before it's refunded. |
+| `mafiaContractTakeMinutes` | 20 | Minutes a hitman has to finish a job before it goes back on the board. |
+| `mafiaContractPerPlacer` | 2 | Open contracts one character can have placed at once. |
+
+**MafiaRP Crime**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaSafeCrackTime` | 45 | Seconds to crack a shop safe. |
+| `mafiaSafeMinPolice` | 1 | Police that must be online before a shop safe can be cracked. |
+| `mafiaSafePayoutMin` | 400 | Least a shop safe pays out, in marked bills. |
+| `mafiaSafePayoutMax` | 900 | Most a shop safe pays out, in marked bills. |
+| `mafiaSafeRestock` | 1800 | Seconds before a cracked shop safe has money in it again. |
+| `mafiaVaultCrackTime` | 120 | Seconds to crack a bank vault. |
+| `mafiaVaultMinPolice` | 3 | Police that must be online before a vault can be cracked. |
+| `mafiaVaultPayoutMin` | 3000 | Least a vault pays out, in marked bills. |
+| `mafiaVaultPayoutMax` | 6000 | Most a vault pays out, in marked bills. |
+| `mafiaVaultRestock` | 3600 | Seconds before a cracked vault has money in it again. |
+| `mafiaAlarmDuration` | 180 | Seconds the police keep an alarm marker on their screen. |
+| `mafiaFrontIncome` | 100 | Legitimate income a front pays its family's treasury every cycle. |
+| `mafiaFrontIncomeInterval` | 600 | Seconds between front income payments (applies after a map change). |
+| `mafiaLaunderOwnRate` | 85 | Percent of marked bills a family gets back washing them at its own front. |
+| `mafiaLaunderRate` | 65 | Percent of marked bills anyone else gets back. The rest goes to the owning family. |
+| `mafiaLaunderCapacity` | 5000 | Most a single front can wash per hour. |
+| `mafiaFrontHeatPer1000` | 10 | Heat a front gains per 1000 washed. |
+| `mafiaFrontHeatDecay` | 10 | Heat a front loses every 10 minutes. |
+| `mafiaFrontSeizeHeat` | 60 | Heat at which a police investigation shuts the front down. |
+| `mafiaFrontSeizeReward` | 300 | Paid by the city to the officer who shuts down a front. |
+| `mafiaFrontSellPercent` | 50 | Percent of the price a family gets back selling a front. |
+| `mafiaLockpickTime` | 10 | Seconds to pick a lock. |
+| `mafiaLockpickChance` | 60 | Percent chance a lockpick attempt works. |
+| `mafiaLockpickBreak` | 35 | Percent chance the pick snaps on a failed attempt. |
+
+**MafiaRP Economy**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaDeathDropPercent` | 25 | Percent of cash on hand a character drops when they die. |
+| `mafiaBankMax` | 5000000 | Most a character can keep in the bank. |
+| `mafiaAccountFee` | 50 | What a banker charges to open an account. |
+| `mafiaStartingBank` | 500 | Money the bank puts in a newly opened account. |
+
+**MafiaRP Law**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaSeizureReward` | 25 | Percent of seized contraband's value the city pays the officer. |
+| `mafiaCuffTime` | 3 | Seconds an officer must hold someone to cuff them. |
+| `mafiaTieTime` | 5 | Seconds it takes to tie someone up with rope. |
+| `mafiaRestrainMaxTime` | 600 | Seconds before cuffs or rope come off on their own (stops people being left tied up forever). |
+| `mafiaJailMaxMinutes` | 15 | Longest sentence an officer can give, in minutes. |
+| `mafiaJailRadius` | 600 | How far a prisoner can get from the nearest cell before they're put back. |
+| `mafiaBailPerMinute` | 100 | Bail cost per minute of sentence left. |
+| `mafiaArrestReward` | 75 | Paid by the city to an officer who jails someone on the wanted list. |
+| `mafiaEvadeJailMinutes` | 5 | Minutes in jail for disconnecting while in police cuffs. |
+| `mafiaWantedMinutes` | 30 | Minutes someone stays on the wanted list. |
+| `mafiaShotsReported` | true | Police get an alarm when someone is shot dead by anyone but the police. |
+| `mafiaShotsReportDelay` | 15 | Seconds before a shooting is reported to the police. |
+
+**MafiaRP News**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaNewsAdCost` | 100 | What a classified ad in the paper costs. |
+| `mafiaNewsAdCooldown` | 300 | Seconds between ads from the same player. |
+
+**MafiaRP Organisations**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaPayInterval` | 600 | Seconds between paychecks. |
+| `mafiaInviteTime` | 60 | Seconds a player has to accept an invitation. |
+| `mafiaLeaveCooldown` | 900 | Seconds before a character who left or was removed can be invited again. |
+| `mafiaTreasuryMax` | 1000000 | Most a family treasury can hold. |
+
+**MafiaRP Phones**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaPhoneCost` | 1 | What a payphone call costs. |
+| `mafiaPhoneCooldown` | 30 | Seconds between calls from the same player. |
+
+**MafiaRP Rackets**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaRacketPay` | 75 | What a protected shop puts in its till for its family every cycle. |
+| `mafiaRacketInterval` | 600 | Seconds between protection payments (applies after a map change). |
+| `mafiaRacketTillCap` | 4 | Payments a till holds before the shop stops paying until someone collects. |
+| `mafiaRacketCollectorShare` | 25 | Percent of a collection the collector keeps. The rest goes to the treasury. |
+| `mafiaRacketLeanTime` | 10 | Seconds of leaning on a shopkeeper to take the shop. |
+| `mafiaRacketGuardRadius` | 800 | A shop can't be taken while someone from its family is this close. |
+| `mafiaRacketTakeoverCooldown` | 600 | Seconds after a takeover before anyone can lean on the shop again. |
+| `mafiaRacketTipChance` | 30 | Percent chance a shopkeeper calls the police while being leaned on. |
+| `mafiaRacketStatementChance` | 40 | Percent chance a shopkeeper talks to the police. |
+| `mafiaRacketStatementReward` | 150 | Paid by the city to an officer whose statement breaks a racket. |
+| `mafiaNumbersInterval` | 1800 | Seconds between draws of the numbers game. |
+| `mafiaNumbersMinBet` | 10 | Smallest bet on the numbers. |
+| `mafiaNumbersMaxBet` | 200 | Largest bet on the numbers. |
+| `mafiaNumbersOdds` | 500 | A straight hit (all three digits) pays this many times the bet. |
+| `mafiaNumbersTwoOdds` | 40 | Matching the last two digits pays this many times the bet. |
+| `mafiaNumbersHouseCut` | 10 | Percent of every bet that goes to the family protecting the shop it was placed at. |
+
+**MafiaRP Turf**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaTurfCaptureTime` | 90 | Seconds of uncontested presence to capture a turf. |
+| `mafiaTurfMinMembers` | 2 | Family members needed in a turf to start capturing it. |
+| `mafiaTurfIncomeInterval` | 600 | Seconds between turf payouts to the owning family's treasury. |
+| `mafiaTurfPoliceBlocks` | true | Police in a turf pause any capture there. |
+
+**MafiaRP Wounds**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaDowned` | true | A lethal hit downs players instead of killing them. |
+| `mafiaBleedTime` | 60 | Seconds a downed player has before they bleed out. |
+| `mafiaReviveTime` | 6 | Seconds it takes to get someone back on their feet. |
+| `mafiaReviveHealth` | 25 | Health someone has after being revived. |

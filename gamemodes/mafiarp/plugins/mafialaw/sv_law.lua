@@ -94,7 +94,7 @@ end
 	it on exactly while at least one of them applies.
 ]]
 function ix.law.ShouldRestrict(client)
-	return client:GetNetVar("mafiaRestraint") != nil or ix.law.IsJailed(client)
+	return client:GetNetVar("mafiaRestraint") != nil or ix.law.IsJailed(client) or client:GetNetVar("mafiaDowned") != nil
 end
 
 function ix.law.UpdateRestriction(client)

@@ -132,3 +132,11 @@ ix.command.Add("JailSetRelease", {
 		return ix.law.SetRelease(client)
 	end
 })
+
+ix.command.Add("Record", {
+	description = "Look up someone's arrest record (the person you're looking at, or by name).",
+	arguments = bit.bor(ix.type.player, ix.type.optional),
+	OnRun = function(self, client, target)
+		return Schema.PrintLines(client, ix.law.ShowRecord(client, target))
+	end
+})

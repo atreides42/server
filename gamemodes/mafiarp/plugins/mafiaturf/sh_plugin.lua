@@ -122,7 +122,7 @@ ix.command.Add("TurfList", {
 			end
 		end
 
-		return #lines > 0 and table.concat(lines, "\n") or "There's no turf on this map yet."
+		return Schema.PrintLines(client, #lines > 0 and table.concat(lines, "\n") or "There's no turf on this map yet.")
 	end
 })
 
