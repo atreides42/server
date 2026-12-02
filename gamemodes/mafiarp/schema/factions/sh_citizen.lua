@@ -1,9 +1,9 @@
--- Placeholder starting faction. Helix needs at least one default faction before anyone can
--- create a character. Rename it or add more (families, police) whenever you're ready.
--- With no FACTION.models set, Helix uses the standard citizen models.
+-- Default starting faction. Everyone begins here and joins a family by invitation.
+-- Keep the file name: the faction's ID ("citizen") is saved on every character.
 FACTION.name = "Civilian"
 FACTION.description = "An ordinary resident of the city."
-FACTION.color = Color(150, 125, 100)
+FACTION.color = Color(150, 140, 125)
 FACTION.isDefault = true
+FACTION.basePay = 25 -- paid by the city every payroll cycle
 
 FACTION_CITIZEN = FACTION.index
