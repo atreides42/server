@@ -13,7 +13,7 @@ gamemodes/mafiarp/
   schema/sh_orgs.lua          read-only rank helpers (ix.org) and the "rank" character var
   schema/factions/            Civilian (default), Police (whitelisted, ranked), The Family (placeholder
                               family and the template for adding more: sh_family.lua)
-  schema/items/               weapons, ammo, consumables (base_consumables), the still
+  schema/items/               weapons, ammo, consumables (base_consumables), tools
   plugins/mafiacharcreate/    character creation (see its README)
   plugins/mafiaorgs/          police ranks and invites, the family fund, payroll, the Family menu tab
   plugins/mafiagambling/      dice tables run by whoever holds the turf
@@ -22,8 +22,8 @@ gamemodes/mafiarp/
   plugins/mafiastash/         family stashes, break-ins, police raids with a warrant
   plugins/mafiastreet/        robbing the helpless, bribing police, Internal Affairs
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
-  plugins/mafiabootleg/       moonshine stills, liquor runs to speakeasies, police raids
   plugins/mafiacontracts/     contracts on people's heads, with escrow and refunds
+  plugins/mafiadrugs/         drug dealers, delayed crate drops, street buyers per drug
   plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
   plugins/mafiaphones/        payphones: anonymous tips to police, calls to your family
   plugins/mafiaracket/        protection money from shopkeepers, the numbers game
@@ -42,25 +42,38 @@ gamemodes/mafiarp/
   below your rank. Admins can `/SetRank` any officer.
 - **Adding a family.** Copy `schema/factions/sh_family.lua` to a new file (e.g. `sh_moretti.lua`),
   change the name, description and color, restart. The comments in that file walk through it.
-  `FACTION.isFamily = true` is what plugs it into turf, rackets, fronts, stashes, dice and runs.
+  `FACTION.isFamily = true` is what plugs it into turf, rackets, fronts, stashes, dice and the drug dealers.
 - **Money.** Payroll runs for everyone at once every `mafiaPayInterval` seconds, paid by the city: the
   faction's `basePay`, or the rank's pay for police. Each family has a shared fund that every member can
-  deposit to and withdraw from; it fills from turf, fronts, rackets, runs and dice and keeps a 30-line
+  deposit to and withdraw from; it fills from turf, fronts, rackets and dice and keeps a 30-line
   ledger. A share of cash on hand (`mafiaDeathDropPercent`) drops when you die.
 - **Bank.** Talk to a banker NPC to open an account (`mafiaAccountFee`, and the bank credits
   `mafiaStartingBank`). Then any ATM lets you deposit and withdraw, and open your safe deposit box: a 6x5
   item bank that only you can open. Money and items in the bank are safe.
 - **Turf.** Families capture turf by having `mafiaTurfMinMembers` members inside for `mafiaTurfCaptureTime`
   seconds with no defenders, rivals or police present. Owned turf pays its `income` into the treasury.
-- **Bootlegging.** The Copper Still brews moonshine (contraband) over time, faster on your family's turf.
-  Anyone can take the jars, the owner packs it up with Alt+E, and police smash it for a bounty.
-  Liquor runs: at a warehouse, a family member buys a **Crate of Liquor** (`/PickupCrate`,
-  `mafiaRunCost`) addressed to a random speakeasy, shown on their HUD with a marker. "Deliver" it
-  there for `mafiaRunPayout`: `mafiaRunTreasuryShare`% to the deliverer's family, the rest to them.
-  Whoever holds the crate gets paid, so it can be hijacked; police may get a tip at pickup and can
-  seize it as contraband.
-  Stills survive server restarts. The bounty isn't paid for a still the officer set up themselves
-  (any of their characters) or one younger than `mafiaRaidMinAge` seconds.
+- **Drugs.** Admins place **dealers** (`/DealerCreate`), a **buyer** for each drug
+  (`/DrugBuyerCreate <drug>`) and drop-off spots (`/DrugDropAdd <name>`). A family member talks to a
+  dealer (E) and orders one drug, up to `mafiaDrugOrderMax` units, paying up front (marked bills first,
+  cash for the rest). `mafiaDrugDeliveryTime` seconds later a package is dropped at a random drop-off
+  spot: the buyer is told where and gets a HUD marker, and police get a tip `mafiaDrugDropTipChance`% of
+  the time. Anyone can open the package (E) and take what fits, so it can be hijacked; police with
+  `raid` seize it for the usual share. It disappears once it's empty, or after `mafiaDrugCrateLifetime`
+  seconds if nobody comes. One order at a time per character, then `mafiaDrugOrderCooldown`.
+  The family then sells to other players however they like. Buyers pay each drug's street price, but
+  only to people outside the families and the police (`mafiaDrugBuyersRefuseFamilies`), so the family
+  needs the street to cash out. Each sale has a `mafiaDrugSaleTipChance`% chance of an anonymous tip
+  that puts the seller on the wanted list. Drugs are contraband and loot: frisks, jail, stash raids
+  and `/Rob` all take them. Buyers have no label; they tell you what they're after when you talk to them.
+
+  | Drug | Dealer price | Street price |
+  |---|---|---|
+  | Bag of Weed | 40 | 100 |
+  | Vials of Crack | 60 | 150 |
+  | Eight-Ball of Cocaine | 150 | 350 |
+  | Bundle of Heroin | 200 | 450 |
+
+  Prices are placeholders on each item in `plugins/mafiadrugs/items/drugs/`; add a drug by copying one.
 - **Heists.** Admins place shop safes and bank vaults (`/SafeCreate`). With **Safecracking Tools** you
   work at one for `mafiaSafeCrackTime` / `mafiaVaultCrackTime` seconds, looking at it the whole time.
   The moment you start, every officer gets an alarm with a marker on their screen. It only works with
@@ -106,8 +119,8 @@ gamemodes/mafiarp/
   the lab names them, they go on the wanted list and the officer gets `mafiaEvidenceReward`. Anyone
   else can pick a casing up to get rid of it, so clean up after a job. `/Evidence` lists open cases.
 - **Robbery.** `/Rob` someone tied up, cuffed or downed: after `mafiaRobTime` seconds you take
-  `mafiaRobPercent`% of their cash (up to `mafiaRobMax`) and their loot: marked bills, liquor crates
-  and moonshine. So a courier on a liquor run is worth jumping. Nobody gets robbed twice inside
+  `mafiaRobPercent`% of their cash (up to `mafiaRobMax`) and their loot: marked bills and drugs.
+  So someone walking back from a drug drop is worth jumping. Nobody gets robbed twice inside
   `mafiaRobCooldown`, and some robberies get reported.
 - **Bribes.** `/Bribe <amount>` while looking at an officer; they have `mafiaBribeWindow` seconds to
   `/TakeBribe`. Paying off an officer takes your name off the wanted list. `mafiaBribeRisk`% of taken
@@ -120,7 +133,7 @@ gamemodes/mafiarp/
   can't cover a bet it's refused, and members can't play their own family's table. Tables off
   anyone's turf are run by the city. Take the turf, take the table.
 - **Stashes.** Admins place one per family (`/StashCreate <family>`). Members open it with E: shared
-  storage for guns, marked bills and liquor. Rival crews can work the padlock with a Lockpick Set
+  storage for guns, marked bills and drugs. Rival crews can work the padlock with a Lockpick Set
   (`mafiaStashPickTime` seconds, and the owners are told the moment it starts); if it opens they have
   `mafiaStashLootTime` seconds to take what they can. Police need a **warrant** on the family to raid it,
   and get one for an hour when an informant talks or an evidence case names a family member. A raid
@@ -163,13 +176,14 @@ gamemodes/mafiarp/
 4. **Heists and fronts:** look at a spot and `/SafeCreate safe [name]` or `/SafeCreate vault [name]`;
    `/FrontCreate <price> <name>` for a business front. `/CrimeRemove` removes what you look at,
    `/FrontSetOwner <family|none>` hands a front over. These save themselves; don't make them persistent.
-   Liquor runs: stand at each warehouse, `/RunAddPickup <name>`; at each speakeasy, `/RunAddDrop <name>`.
+   Drugs: `/DealerCreate` and `/DrugBuyerCreate <drug>` on the floor you look at (`/DrugNPCRemove` removes one),
+   and stand at each drop-off spot for `/DrugDropAdd <name>` (`/DrugDropClear` removes them all).
    `/PayphoneCreate` on a wall or floor for payphones.
    `/ShopkeeperCreate <name>` places a shopkeeper for rackets (`/ShopkeeperRemove` to remove).
    `/DiceTableCreate` places a dice table; put it inside a turf so a family can run it.
    `/StashCreate <family>` places a family's stash somewhere out of the way.
    Name an area (`/AreaEdit`) around each so alarms say where they are.
-5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks, gloves and safecracking tools, and to buy moonshine.
+5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, rope, lockpicks, gloves, safecracking tools and liquor.
 6. **Members:** `/PlyWhitelist <player> <family>` lets someone make a family character; `/PlyTransfer` moves one in or out. `/TreasurySet <family> <amount>` (superadmin).
 7. All numbers are in the Helix config menu under the *MafiaRP* categories.
 
@@ -200,8 +214,7 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/Sweep` | family members |
 | `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
 | `/Paper <text>`, `/News`, `/Numbers <digits> [bet]` | anyone |
-| `/PickupCrate` | family members, at a warehouse |
-| `/RunAddPickup <name>`, `/RunAddDrop <name>`, `/RunClearPoints` | admins |
+| `/DealerCreate`, `/DrugBuyerCreate <drug>`, `/DrugNPCRemove`, `/DrugDropAdd <name>`, `/DrugDropClear` | admins |
 | `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins |
 
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),
@@ -212,30 +225,14 @@ fronts, shops paying protection, dice tables, the stash). An informant gives all
 Nothing here has been run on a live server yet. These were picked without play-testing:
 - **Every number below.** They're starting points for balance, all editable in the Helix config menu.
 - **Names:** the placeholder family, the police rank titles, the City Herald, and shop/front names you give them.
-- **Models:** stock HL2 placeholders for the ATM, safes, vaults, the still, rope, lockpicks, marked
-  bills, safecracking tools and the cigar. Swap them for period props when you have a content pack.
-- **Weapons:** HL2 weapons stand in for the period guns (see `schema/items/weapons`).
+- **Models:** stock HL2 placeholders for the ATM, safes, vaults, dealers, buyers, drug packages and drugs, rope, lockpicks, marked
+  bills, safecracking tools and the cigar. Swap them for proper props when you have a content pack.
+- **Weapons:** HL2 weapons stand in for the real guns (the MAC-10 is the HL2 SMG) (see `schema/items/weapons`).
 - **Economy flow:** heists pay marked bills that must be washed at a front, so heists feed fronts.
-  Payouts that print money (pay, turf, fronts, rackets, runs, bounties) versus sinks (bail, ads,
-  account fee, front purchases, washing cuts) haven't been balanced against each other yet.
+  Payouts that print money (pay, turf, fronts, rackets, drug sales, bounties) versus sinks (bail, ads,
+  account fee, front purchases, washing cuts, drug orders) haven't been balanced against each other yet.
 
 ## Tunable numbers
-**MafiaRP Bootlegging**
-
-| Setting | Default | What it does |
-|---|---|---|
-| `mafiaStillBrewTime` | 300 | Seconds for a still to brew one jar. |
-| `mafiaStillMaxJars` | 4 | Jars a still holds before it stops brewing. |
-| `mafiaStillLimit` | 2 | Stills one character can have set up at once. |
-| `mafiaStillTurfBonus` | 25 | Percent faster brewing when the still is on its owner's family turf. |
-| `mafiaRaidReward` | 150 | Money an officer is paid by the city for smashing a still. |
-| `mafiaRaidMinAge` | 180 | Seconds a still must have been running before smashing it pays a bounty (stops officers planting their own). |
-| `mafiaRunCost` | 300 | What a family member pays at the warehouse for a crate of liquor. |
-| `mafiaRunPayout` | 1000 | What a speakeasy pays for a delivered crate. |
-| `mafiaRunTreasuryShare` | 50 | Percent of a delivery's payout that goes to the family treasury. The driver keeps the rest. |
-| `mafiaRunCooldown` | 900 | Seconds before the same character can pick up another crate. |
-| `mafiaRunTipChance` | 35 | Percent chance the police get a tip when a crate is picked up. |
-
 **MafiaRP Characters**
 
 | Setting | Default | What it does |
@@ -288,6 +285,18 @@ Nothing here has been run on a live server yet. These were picked without play-t
 | `mafiaLockpickChance` | 60 | Percent chance a lockpick attempt works. |
 | `mafiaLockpickBreak` | 35 | Percent chance the pick snaps on a failed attempt. |
 | `mafiaBreakoutTime` | 25 | Seconds of picking a cell lock to break a prisoner out. Police are alerted when it starts. |
+
+**MafiaRP Drugs**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaDrugDeliveryTime` | 600 | Seconds between ordering from a dealer and the crate being dropped off. |
+| `mafiaDrugOrderMax` | 20 | Most units of a drug one order can be. |
+| `mafiaDrugOrderCooldown` | 900 | Seconds after ordering before the same character can order again. |
+| `mafiaDrugCrateLifetime` | 1200 | Seconds a dropped crate waits before someone else takes it away. |
+| `mafiaDrugDropTipChance` | 25 | Percent chance the police get a tip when a crate is dropped off. |
+| `mafiaDrugSaleTipChance` | 10 | Percent chance a sale to a buyer gets the seller put on the wanted list. |
+| `mafiaDrugBuyersRefuseFamilies` | true | Buyers won't take drugs from family members, so the families have to sell through other players. |
 
 **MafiaRP Economy**
 

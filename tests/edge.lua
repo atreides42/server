@@ -430,3 +430,33 @@ T("tie-ins: wiretap and sweep, holdings list stash and dice, radio, guide", func
 	ok(not Has(cop, "Off the books"), "police don't get the crook lines")
 end)
 
+
+T("edge: drug orders, dealers and crates survive a restart", function()
+	reset()
+	local plugin = ix.plugin.Get("mafiadrugs")
+	local dealer = ents.FindByClass("ix_mafia_dealer")[1]
+	ok(dealer, "dealer from the scenario")
+	goon.__pos = dealer:GetPos()
+	goonC:SetData("mafiaNextDrugOrder", 0) goonC:SetMoney(5000)
+	ok(ix.drugs.PlaceOrder(goon, dealer, "crack", 2):find("minute"), Notes(goon))
+	plugin:SaveData()
+	for _, class in ipairs({"ix_mafia_dealer", "ix_mafia_drugbuyer", "ix_mafia_drugcrate"}) do
+		for _, e in ipairs(ents.FindByClass(class)) do e:Remove() end
+	end
+	ix.drugs.orders = {}
+	plugin:LoadData()
+	eq(#ents.FindByClass("ix_mafia_dealer"), 1, "dealer back")
+	eq(ents.FindByClass("ix_mafia_drugbuyer")[1]:GetDrug(), "cocaine", "buyer back with its drug")
+	ok(ix.drugs.orders[goonC:GetID()], "order back")
+	-- the drop-off spots are gone by delivery time: it's left by the dealer
+	Cmd(admin, "DrugDropClear")
+	Advance(ix.config.Get("mafiaDrugDeliveryTime")) RunTimer("ixMafiaDrugs")
+	local crate = ents.FindByClass("ix_mafia_drugcrate")[1]
+	ok(crate and crate.dropName == "the dealer's corner", "fallback drop")
+	plugin:SaveData()
+	crate:Remove()
+	plugin:LoadData()
+	local back = ents.FindByClass("ix_mafia_drugcrate")[1]
+	ok(back and back:GetUnits() == 2 and back:GetOwnerID() == goonC:GetID(), "crate back")
+	back:Remove()
+end)
