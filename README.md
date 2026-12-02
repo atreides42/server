@@ -67,7 +67,7 @@ gamemodes/mafiarp/
   Each front washes at most `mafiaLaunderCapacity` an hour. Washing raises the front's heat (owners
   see it); police with `raid` can go through the books, and if the heat is at `mafiaFrontSeizeHeat`
   the family loses the front.
-- **Lockpicks.** A **Lockpick Set** opens locked doors or someone else's police cuffs, with a chance
+- **Lockpicks.** A **Lockpick Set** opens locked doors, someone else's police cuffs or a cell (see Jailbreaks), with a chance
   to fail and a chance to snap.
 - **Protection rackets.** Admins place shopkeepers (`/ShopkeeperCreate <name>`). A family member leans
   on one for `mafiaRacketLeanTime` seconds and the shop starts paying that family `mafiaRacketPay` a
@@ -137,6 +137,14 @@ gamemodes/mafiarp/
   `mafiaShotsReportDelay` seconds. `/Wanted <name> <reason>` puts someone on a list only police see (in their HUD); jailing
   a wanted person pays the officer `mafiaArrestReward`, jailing anyone else pays nothing. Every
   jailing goes on the character's record; police see it with `/Record [name]`.
+- **Jailbreaks.** Use a Lockpick Set on a prisoner in a cell: `mafiaBreakoutTime` seconds of picking
+  that alerts every officer the moment it starts. If it works, the prisoner walks out where they stand
+  and goes straight on the wanted list for escaping.
+- **Informants.** An officer can `/Interrogate` a family member in their cuffs. They have a minute to
+  `/Talk`: every officer hears what the family runs (turf, fronts, shops), its fronts get
+  `mafiaInformantHeat` heat, its shopkeepers are `mafiaInformantPressure` points likelier to talk for an
+  hour, and the family loses respect. The informant's next sentence is halved. A few minutes later the
+  family hears somebody talked, but not who. Once an hour per character.
 
 ## Admin setup
 1. **Turf:** `/AreaEdit`, draw a box, set the type to **Turf** and its income. `/TurfList`, `/TurfSetOwner <turf> <family|none>`.
@@ -165,7 +173,8 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/AcceptInvite`, `/DeclineInvite`, `/LeaveOrg` | anyone |
 | `/FamilyDeposit <amount>`, `/FamilyWithdraw <amount>` | family members (withdraw needs `treasury`) |
 | `/Frisk`, `/Confiscate`, `/Cuff`, `/Uncuff`, `/Jail <minutes> [reason]`, `/Unjail <name>` | police |
-| `/Wanted <name> <reason>`, `/Unwanted <name>`, `/Record [name]`, `/Dust`, `/Evidence` | police |
+| `/Wanted <name> <reason>`, `/Unwanted <name>`, `/Record [name]`, `/Dust`, `/Evidence`, `/Interrogate` | police |
+| `/Talk` | a family member being interrogated |
 | `/Revive`, `/GiveUp` | anyone (GiveUp while downed) |
 | `/Rob`, `/Bribe <amount>` | anyone but police |
 | `/TakeBribe` | police |
@@ -267,6 +276,7 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaLockpickTime` | 10 | Seconds to pick a lock. |
 | `mafiaLockpickChance` | 60 | Percent chance a lockpick attempt works. |
 | `mafiaLockpickBreak` | 35 | Percent chance the pick snaps on a failed attempt. |
+| `mafiaBreakoutTime` | 25 | Seconds of picking a cell lock to break a prisoner out. Police are alerted when it starts. |
 
 **MafiaRP Economy**
 
@@ -312,6 +322,8 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaBailPerMinute` | 100 | Bail cost per minute of sentence left. |
 | `mafiaArrestReward` | 75 | Paid by the city to an officer who jails someone on the wanted list. |
 | `mafiaEvadeJailMinutes` | 5 | Minutes in jail for disconnecting while in police cuffs. |
+| `mafiaInformantPressure` | 30 | Points added to shopkeepers' chance to talk for an hour after an informant names their family. |
+| `mafiaInformantHeat` | 25 | Heat added to each of a family's fronts when an informant names them. |
 | `mafiaWantedMinutes` | 30 | Minutes someone stays on the wanted list. |
 | `mafiaShotsReported` | true | Police get an alarm when someone is shot dead by anyone but the police. |
 | `mafiaShotsReportDelay` | 15 | Seconds before a shooting is reported to the police. |

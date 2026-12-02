@@ -69,6 +69,16 @@ ix.config.Add("mafiaEvadeJailMinutes", 5, "Minutes in jail for disconnecting whi
 	category = category
 })
 
+ix.config.Add("mafiaInformantPressure", 30, "Points added to shopkeepers' chance to talk for an hour after an informant names their family.", nil, {
+	data = {min = 0, max = 100},
+	category = category
+})
+
+ix.config.Add("mafiaInformantHeat", 25, "Heat added to each of a family's fronts when an informant names them.", nil, {
+	data = {min = 0, max = 200},
+	category = category
+})
+
 ix.config.Add("mafiaWantedMinutes", 30, "Minutes someone stays on the wanted list.", nil, {
 	data = {min = 1, max = 240},
 	category = category
@@ -103,6 +113,7 @@ function ix.law.GetRestraint(client)
 end
 
 ix.util.Include("sv_law.lua")
+ix.util.Include("sv_informants.lua")
 ix.util.Include("sv_frisk.lua")
 ix.util.Include("sv_restrain.lua")
 ix.util.Include("sv_jail.lua")
