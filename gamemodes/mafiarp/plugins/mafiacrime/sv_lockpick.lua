@@ -102,10 +102,6 @@ function ix.crime.TryLockpick(client, itemID)
 				client:Notify("It's open. Get them out of here.")
 				ix.log.Add(client, "mafiaCrime", "broke " .. entity:Name() .. " out of jail.")
 
-				if (ix.respect) then
-					ix.respect.Add(character:GetFaction(), 10, "broke " .. prisoner:GetName() .. " out of jail")
-				end
-
 				if (ix.news) then
 					ix.news.Publish("JAILBREAK", prisoner:GetName() .. " walked out of a cell with help from outside. Police want them back.")
 				end

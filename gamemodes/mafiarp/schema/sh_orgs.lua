@@ -6,6 +6,9 @@
 	  {name = "Soldier", pay = 60, perms = {invite = true}}
 	Permissions: invite, kick, promote, treasury (withdraw), frisk, raid, arrest (cuff, jail, wanted).
 	The top rank always has every permission.
+
+	Families (FACTION.isFamily) have no ranks: they're whitelisted factions an admin adds people
+	to. Every member can use the family fund, and nobody can invite, promote or kick.
 ]]
 
 ix.org = ix.org or {}
@@ -66,7 +69,8 @@ function ix.org.HasPerm(character, perm)
 	local info, rank, faction = ix.org.GetRankInfo(character)
 
 	if (!info) then
-		return false
+		-- Flat families: every member shares the fund, nothing else.
+		return perm == "treasury" and character != nil and ix.org.IsFamily(character:GetFaction())
 	end
 
 	if (rank == #faction.ranks) then

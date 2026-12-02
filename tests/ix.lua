@@ -281,6 +281,15 @@ function LoadAll()
 	Schema = {folder = ROOT}
 	RunFile(ROOT .. "/schema/sh_schema.lua")
 	ix.faction.LoadFromDir(ROOT .. "/schema/factions")
+	-- A second family for rivalry tests, made from the placeholder template like a real one would be.
+	local family = FACTION_FAMILY
+	local index = #ix.faction.indices + 1
+	FACTION = {index = index, uniqueID = "rivals", isDefault = true}
+	RunFile(ROOT .. "/schema/factions/sh_family.lua")
+	FACTION.name = "Rivals"
+	ix.faction.indices[index] = FACTION
+	ix.faction.teams.rivals = FACTION
+	FACTION, FACTION_FAMILY = nil, family
 	ix.item.LoadFromDir(ROOT .. "/schema/items")
 	for _, id in ipairs(listdir(ROOT .. "/plugins")) do
 		if isdir(ROOT .. "/plugins/" .. id) then LoadPlugin(ROOT .. "/plugins/" .. id, id) end

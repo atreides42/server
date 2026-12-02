@@ -106,10 +106,6 @@ function actions.buy(client, character, front)
 	front.washed = {}
 	Save()
 
-	if (ix.respect) then
-		ix.respect.Add(faction.index, 5, "bought " .. front:GetFrontName())
-	end
-
 	ix.org.NotifyOrg(faction.index, character:GetName() .. " bought " .. front:GetFrontName() .. " for the family.")
 	ix.org.RefreshMenus(faction.index)
 	ix.log.Add(client, "mafiaCrime", "bought " .. front:GetFrontName() .. " for the " .. faction.name .. ".")
@@ -211,10 +207,6 @@ function actions.investigate(client, character, front)
 
 	if (reward > 0) then
 		character:GiveMoney(reward)
-	end
-
-	if (ix.respect) then
-		ix.respect.Add(owner.index, -15, "lost " .. front:GetFrontName() .. " to the police")
 	end
 
 	ix.org.NotifyOrg(owner.index, "The police shut down " .. front:GetFrontName() .. ". It's not ours any more.")

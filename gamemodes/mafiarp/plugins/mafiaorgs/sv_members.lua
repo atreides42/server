@@ -22,7 +22,6 @@ function PLUGIN:CharacterVarChanged(character, key, oldValue, value)
 	if (key == "faction" and oldValue != value) then
 		character:SetRank(1)
 		ix.org.invites[character:GetID()] = nil
-		character:SetData("mafiaMade", nil) -- made in one family means nothing to the next
 
 		-- New family members need the balance for the HUD and menu straight away.
 		local client = character:GetPlayer()
@@ -61,6 +60,10 @@ ix.org.NotifyOrg = NotifyOrg
 
 -- Returns an error string if actor can't do `perm` to someone of targetRank in targetFaction.
 local function CheckAuthority(actor, targetFaction, targetRank, perm)
+	if (ix.org.IsFamily(actor:GetFaction())) then
+		return "@mafiaWhitelistOnly"
+	end
+
 	if (!ix.org.IsOrg(actor:GetFaction())) then
 		return "@mafiaNoOrg"
 	end
@@ -94,6 +97,10 @@ function ix.org.Invite(client, target)
 	end
 
 	local faction = ix.faction.indices[actor:GetFaction()]
+
+	if (ix.org.IsFamily(actor:GetFaction())) then
+		return "@mafiaWhitelistOnly"
+	end
 
 	if (!ix.org.IsOrg(actor:GetFaction())) then
 		return "@mafiaNoOrg"
@@ -178,6 +185,10 @@ end
 
 function ix.org.Leave(client)
 	local character = client:GetCharacter()
+
+	if (character and ix.org.IsFamily(character:GetFaction())) then
+		return "@mafiaWhitelistOnly"
+	end
 
 	if (!character or !ix.org.IsOrg(character:GetFaction())) then
 		return "@mafiaNoOrg"
@@ -293,20 +304,6 @@ function ix.org.ChangeRank(client, id, delta)
 			return
 		end
 
-		-- Families only promote an Associate who has made their bones (a rival killed or a
-		-- contract finished), and only while they're around to be vouched for.
-		if (delta > 0 and info.rank == 1 and faction.isFamily and ix.config.Get("mafiaMadeRequired", true)) then
-			if (!IsActive(info.character)) then
-				client:Notify(info.name .. " has to be around for that.")
-				return
-			end
-
-			if (!info.character:GetData("mafiaMade")) then
-				client:Notify(info.name .. " hasn't made their bones yet.")
-				return
-			end
-		end
-
 		if (info.character) then
 			info.character:SetRank(newRank)
 		end
@@ -322,25 +319,6 @@ function ix.org.ChangeRank(client, id, delta)
 		NotifyOrg(faction.index, actor:GetName() .. " " .. verb .. " " .. info.name .. " to " .. rankName .. ".")
 		ix.org.RefreshMenus(faction.index)
 	end)
-end
-
--- Marks a family member as made: they can now be promoted past Associate. Other plugins call it.
-function ix.org.MakeBones(character, how)
-	local faction = ix.faction.indices[character:GetFaction()]
-
-	if (!faction or !faction.isFamily or character:GetData("mafiaMade")) then
-		return
-	end
-
-	character:SetData("mafiaMade", true)
-
-	local client = character:GetPlayer()
-
-	if (IsValid(client)) then
-		client:Notify("You've made your bones. The family can bring you up now.")
-	end
-
-	NotifyOrg(faction.index, character:GetName() .. " made their bones (" .. how .. ").", client)
 end
 
 function ix.org.Remove(client, id)
