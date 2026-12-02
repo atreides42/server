@@ -9,8 +9,11 @@ function PLUGIN:LoadData()
 	ix.law.LoadJail()
 end
 
+local QUIET_WEAPONS = {ix_hands = true, weapon_crowbar = true, weapon_stunstick = true, weapon_fists = true}
+
 -- Dying frees you from cuffs or rope (the weapons the restraint stored are already gone).
-function PLUGIN:PlayerDeath(client)
+-- A shooting that wasn't the police gets reported to them a little later.
+function PLUGIN:PlayerDeath(client, inflictor, attacker)
 	if (client:GetNetVar("mafiaRestraint")) then
 		client.ixRestrictWeps = nil
 		ix.law.Release(client)
@@ -19,6 +22,23 @@ function PLUGIN:PlayerDeath(client)
 	if (IsValid(client.ixMafiaEscorting)) then
 		ix.law.StopEscort(client.ixMafiaEscorting)
 	end
+
+	if (!ix.config.Get("mafiaShotsReported", true) or !IsValid(attacker) or !attacker:IsPlayer() or attacker == client
+		or ix.law.IsOfficer(attacker) or !ix.crime or !ix.crime.RaiseAlarm) then
+		return
+	end
+
+	local weapon = attacker:GetActiveWeapon()
+
+	if (IsValid(weapon) and QUIET_WEAPONS[weapon:GetClass()]) then
+		return
+	end
+
+	local position = client:GetPos()
+
+	timer.Simple(ix.config.Get("mafiaShotsReportDelay", 15), function()
+		ix.crime.RaiseAlarm("Shots fired", position)
+	end)
 end
 
 -- Respawning in jail: take the new loadout away again and go back to a cell.

@@ -18,7 +18,9 @@ gamemodes/mafiarp/
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
   plugins/mafiabootleg/       moonshine stills and police raids
+  plugins/mafiacontracts/     contracts on people's heads, with escrow and refunds
   plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
+  plugins/mafianews/          the City Herald: automatic headlines and /Paper ads
   plugins/mafialaw/           frisking, cuffs and rope, escorting, jail and bail, wanted list
   plugins/mafiaui/            shared minimal theme, base panels, HUD, drunk effect
 ```
@@ -55,6 +57,15 @@ gamemodes/mafiarp/
   the family loses the front.
 - **Lockpicks.** A **Lockpick Set** opens locked doors or someone else's police cuffs, with a chance
   to fail and a chance to snap.
+- **Contracts.** `/Contract <name> <amount> [note]` puts a price on someone's head. The money is held
+  until the job's done. `/Contracts` opens the board (police can't see it, and nobody sees contracts
+  on themselves). One person takes a job at a time and has `mafiaContractTakeMinutes` to do it. The
+  killer is paid only if the job is theirs. Untaken contracts are refunded after `mafiaContractHours`,
+  even to someone who's offline (they get it when they next load in).
+- **The City Herald.** Big events print a headline card at the top of everyone's screen: vaults and
+  safes cracked, turf changing hands, fronts shut down, wanted people jailed, contract killings.
+  `/Paper <text>` buys a classified ad (`mafiaNewsAdCost`), `/News` lists recent headlines. Players can
+  turn the cards off in their options.
 - **Law.** Police `/Frisk` and `/Confiscate` contraband from the person they look at, for a share of its value.
   `/Cuff` takes a few seconds of holding them (either side can break it by moving away). Cuffed and
   tied people can't sprint, jump, use weapons or items, and can be led with `/Escort`. Anyone can tie
@@ -64,7 +75,8 @@ gamemodes/mafiarp/
 - **Jail.** `/Jail <minutes> [reason]` on a cuffed suspect seizes their contraband and puts them in a
   cell. The sentence only counts down while that character is played, wanderers are put back in a
   cell, and pay stops. Anyone else can `/Bail <name>` at the front desk for `mafiaBailPerMinute` per
-  minute left. `/Wanted <name> <reason>` puts someone on a list only police see (in their HUD); jailing
+  minute left. Shootings by anyone but the police are reported to them with an alarm after
+  `mafiaShotsReportDelay` seconds. `/Wanted <name> <reason>` puts someone on a list only police see (in their HUD); jailing
   a wanted person pays the officer `mafiaArrestReward`, jailing anyone else pays nothing.
 
 ## Admin setup
@@ -93,6 +105,8 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/JailAddSpot`, `/JailClearSpots`, `/JailSetRelease` | admins |
 | `/SafeCreate <safe|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family|none>`, `/CrimeRemove` | admins |
 | `/TurfList` | anyone |
+| `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
+| `/Paper <text>`, `/News` | anyone |
 | `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins |
 
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),

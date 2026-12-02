@@ -126,6 +126,17 @@ function ix.crime.UseSafe(client, safe)
 		safe:EmitSound("doors/door_metal_medium_open1.wav", 70)
 		client:Notify("It's open. " .. ix.currency.Get(payout) .. " in marked bills. Wash it before you spend it.")
 		ix.log.Add(client, "mafiaCrime", "cracked " .. safe:GetLabel() .. " for " .. payout .. " in marked bills.")
+
+		if (ix.news) then
+			local place = ix.crime.PlaceName(safe:GetPos()) or safe:GetLabel()
+
+			if (safe:GetVault()) then
+				ix.news.Publish("VAULT CLEANED OUT AT " .. place:utf8upper(),
+					"Thieves walked off with thousands in banded notes. Police are asking the public for help.")
+			else
+				ix.news.Publish("Safe cracked at " .. place, "The owner says the take was \"modest\". Nobody saw a thing.")
+			end
+		end
 	end, crackTime, function()
 		if (IsValid(safe)) then
 			safe:SetCracking(false)
