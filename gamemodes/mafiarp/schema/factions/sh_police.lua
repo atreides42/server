@@ -1,0 +1,17 @@
+-- Whitelisted. Admins whitelist players for it, and the Chief can also bring people in.
+FACTION.name = "Police Department"
+FACTION.description = "The city's police. Underpaid, outgunned and, sometimes, honest."
+FACTION.color = Color(80, 105, 140)
+FACTION.isDefault = false
+FACTION.isPolice = true
+FACTION.paidByCity = true -- pay comes from the city, not a treasury
+
+FACTION.ranks = {
+	{name = "Patrolman", pay = 60, perms = {frisk = true, raid = true}},
+	{name = "Detective", pay = 80, perms = {frisk = true, raid = true}},
+	{name = "Sergeant", pay = 100, perms = {frisk = true, raid = true, invite = true}},
+	{name = "Lieutenant", pay = 130, perms = {frisk = true, raid = true, invite = true, kick = true, promote = true}},
+	{name = "Chief", pay = 180}
+}
+
+FACTION_POLICE = FACTION.index
