@@ -44,8 +44,44 @@ function PLUGIN:PlaceStill(client)
 	still:Spawn()
 	still:SetOwnerID(character:GetID())
 	still.ownerFaction = character:GetFaction()
+	still.ownerSteamID = client:SteamID64()
 	still:DropToFloor()
 
 	ix.log.Add(client, "mafiaStill", "set up a still.")
 	return true
+end
+
+-- Stills survive restarts: saved with Helix's normal SaveData cycle and put back on load.
+function PLUGIN:SaveData()
+	local stills = {}
+
+	for _, still in ipairs(ents.FindByClass("ix_mafia_still")) do
+		local faction = ix.faction.indices[still.ownerFaction or 0]
+
+		stills[#stills + 1] = {
+			pos = still:GetPos(),
+			ang = still:GetAngles(),
+			owner = still:GetOwnerID(),
+			steamID = still.ownerSteamID,
+			faction = faction and faction.uniqueID,
+			jars = still:GetJars()
+		}
+	end
+
+	self:SetData(stills)
+end
+
+function PLUGIN:LoadData()
+	for _, info in ipairs(self:GetData() or {}) do
+		local still = ents.Create("ix_mafia_still")
+		still:SetPos(info.pos)
+		still:SetAngles(info.ang)
+		still:Spawn()
+		still:SetOwnerID(info.owner or 0)
+		still:SetJars(math.min(info.jars or 0, ix.config.Get("mafiaStillMaxJars", 4)))
+		still.ownerSteamID = info.steamID
+		still.ownerFaction = info.faction and ix.faction.teams[info.faction] and ix.faction.teams[info.faction].index
+		-- Counts as old enough to raid: it was running before the restart.
+		still.placedAt = CurTime() - ix.config.Get("mafiaRaidMinAge", 180)
+	end
 end

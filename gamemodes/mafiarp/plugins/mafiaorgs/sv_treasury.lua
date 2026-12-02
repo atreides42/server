@@ -143,14 +143,18 @@ function PLUGIN:SaveData()
 	ix.data.Set(DATA_KEY, ix.org.treasuries, false, true)
 end
 
+function ix.org.SendBalanceTo(client, uniqueID)
+	net.Start("ixMafiaTreasury")
+		net.WriteUInt(GetEntry(uniqueID).balance, 32)
+	net.Send(client)
+end
+
 -- Members get the balance when they load in (the HUD and menu use it).
 function PLUGIN:PlayerLoadedCharacter(client, character)
 	local faction = ix.faction.indices[character:GetFaction()]
 
 	if (faction and faction.isFamily) then
-		net.Start("ixMafiaTreasury")
-			net.WriteUInt(GetEntry(faction.uniqueID).balance, 32)
-		net.Send(client)
+		ix.org.SendBalanceTo(client, faction.uniqueID)
 	end
 end
 
