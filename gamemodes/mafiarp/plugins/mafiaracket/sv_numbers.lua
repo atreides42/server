@@ -100,7 +100,7 @@ function ix.racket.PlaceBet(client, number, bet)
 	ix.racket.Save()
 
 	local minutes = math.max(math.ceil((numbers.nextDraw - os.time()) / 60), 1)
-	return ix.currency.Get(bet) .. " on " .. number .. ". The number comes out in about " .. minutes .. " minutes."
+	return ix.currency.Get(bet) .. " on " .. number .. ". The number comes out in about " .. Schema.Count(minutes, "minute") .. "."
 end
 
 local function Pay(characterID, amount)

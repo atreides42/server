@@ -77,7 +77,7 @@ ix.command.Add("JailTime", {
 			return "You aren't in jail."
 		end
 
-		return math.ceil(ix.law.GetJailRemaining(client) / 60) .. " minutes left. Bail is " ..
+		return Schema.Count(math.ceil(ix.law.GetJailRemaining(client) / 60), "minute") .. " left. Bail is " ..
 			ix.currency.Get(ix.law.GetBail(client)) .. "."
 	end
 })

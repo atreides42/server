@@ -219,7 +219,7 @@ function actions.take(client, character, contract)
 
 	ix.log.Add(client, "mafiaContract", "took the contract on " .. contract.targetName .. ".")
 
-	return "It's yours. You have " .. minutes .. " minutes to take care of " .. contract.targetName .. "."
+	return "It's yours. You have " .. Schema.Count(minutes, "minute") .. " to take care of " .. contract.targetName .. "."
 end
 
 function actions.drop(client, character, contract)

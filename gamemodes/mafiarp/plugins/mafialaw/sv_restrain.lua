@@ -54,7 +54,8 @@ function ix.law.TryCuff(client)
 	end
 
 	ix.law.TimedAction(client, target, ix.config.Get("mafiaCuffTime", 3), "Cuffing...", "You're being cuffed...", function()
-		ix.law.Release(target) -- swaps rope for cuffs
+		-- Swapping rope for cuffs: whoever was leading them by the rope lets go.
+		ix.law.StopEscort(target)
 		ix.law.Restrain(target, "cuffs")
 		target:Notify("You've been handcuffed.")
 		client:Notify("You cuffed " .. target:Name() .. ".")
