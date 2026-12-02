@@ -15,6 +15,7 @@ gamemodes/mafiarp/
   schema/items/               weapons, ammo, consumables (base_consumables), the still
   plugins/mafiacharcreate/    character creation (see its README)
   plugins/mafiaorgs/          ranks, invites, family treasury, payroll, the Family menu tab
+  plugins/mafiaevidence/      shell casings, fingerprints, detective case files
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
   plugins/mafiabootleg/       moonshine stills, liquor runs to speakeasies, police raids
@@ -89,6 +90,12 @@ gamemodes/mafiarp/
   no weapons or items, crawling only, colour draining from the screen. Anyone can `/Revive` you,
   police can cuff you (and jailing patches you up), and any more damage finishes you. If you bleed out
   or `/GiveUp`, the kill counts for whoever put you down, so contracts still pay. Off with `mafiaDowned`.
+- **Evidence.** Gunfire drops shell casings where the shooter stood, and cracking a safe or picking a
+  lock leaves fingerprints on it (unless you carry **Leather Gloves**). Police bag casings with E and
+  `/Dust` what they're looking at for prints. Each piece goes into a numbered case file against
+  whoever left it, without a name, until `mafiaEvidenceNeeded` pieces point at the same person: then
+  the lab names them, they go on the wanted list and the officer gets `mafiaEvidenceReward`. Anyone
+  else can pick a casing up to get rid of it, so clean up after a job. `/Evidence` lists open cases.
 - **Payphones.** Admins place them (`/PayphoneCreate`). For `mafiaPhoneCost` you can call the police
   (they get what you said and a marker on the phone, but not who you are; staff logs do show it) or
   ring everyone online in your family or department.
@@ -117,9 +124,11 @@ gamemodes/mafiarp/
    `/PayphoneCreate` on a wall or floor for payphones.
    `/ShopkeeperCreate <name>` places a shopkeeper for rackets (`/ShopkeeperRemove` to remove).
    Name an area (`/AreaEdit`) around each so alarms say where they are.
-5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks and safecracking tools, and to buy moonshine.
+5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks, gloves and safecracking tools, and to buy moonshine.
 6. **Leaders:** `/PlyTransfer` someone into a family, then `/SetRank <name> 6` to make them Don. `/TreasurySet <family> <amount>` (superadmin).
 7. All numbers are in the Helix config menu under the *MafiaRP* categories.
+
+Testing: `tests/run.sh` (python3 + luajit) syntax-checks everything and plays out every system in a mock server. See `tests/README.md`.
 
 Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **persistence** plugins enabled (they are by default).
 
@@ -130,7 +139,7 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/AcceptInvite`, `/DeclineInvite`, `/LeaveOrg` | anyone |
 | `/FamilyDeposit <amount>`, `/FamilyWithdraw <amount>` | family members (withdraw needs `treasury`) |
 | `/Frisk`, `/Confiscate`, `/Cuff`, `/Uncuff`, `/Jail <minutes> [reason]`, `/Unjail <name>` | police |
-| `/Wanted <name> <reason>`, `/Unwanted <name>`, `/Record [name]` | police |
+| `/Wanted <name> <reason>`, `/Unwanted <name>`, `/Record [name]`, `/Dust`, `/Evidence` | police |
 | `/Revive`, `/GiveUp` | anyone (GiveUp while downed) |
 | `/PayphoneCreate`, `/PayphoneRemove` | admins |
 | `/Escort` (police for cuffs, anyone for rope), `/Untie`, `/Bail <name>`, `/JailTime` | anyone |
@@ -238,6 +247,19 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaBankMax` | 5000000 | Most a character can keep in the bank. |
 | `mafiaAccountFee` | 50 | What a banker charges to open an account. |
 | `mafiaStartingBank` | 500 | Money the bank puts in a newly opened account. |
+
+**MafiaRP Evidence**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaEvidenceCasingInterval` | 4 | A shooter drops at most one casing every this many seconds. |
+| `mafiaEvidenceLifetime` | 1200 | Seconds casings and prints stay before they're gone. |
+| `mafiaEvidenceMax` | 80 | Most casings lying around the map at once. The oldest go first. |
+| `mafiaEvidenceNeeded` | 3 | Pieces of evidence against one person before the lab names them. |
+| `mafiaEvidenceCaseTime` | 3600 | Seconds a piece of evidence stays useful in a case file. |
+| `mafiaEvidenceReward` | 100 | Paid by the city to the officer whose evidence names a suspect. |
+| `mafiaEvidenceBagTime` | 2 | Seconds to bag or pick up a casing. |
+| `mafiaEvidenceDustTime` | 4 | Seconds to dust something for prints. |
 
 **MafiaRP Law**
 
