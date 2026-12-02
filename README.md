@@ -192,9 +192,11 @@ Drug prices live on each item in `plugins/mafiadrugs/items/drugs/` (add a drug b
 | Setting | Default | What it does |
 |---|---|---|
 | `mafiaDeathDropPercent` | 25 | Percent of cash on hand a character drops when they die. |
-| `mafiaBankMax` | 5000000 | Most a character can keep in the bank. |
-| `mafiaAccountFee` | 50 | What a banker charges to open an account. |
-| `mafiaStartingBank` | 500 | Money the bank puts in a newly opened account. |
+| `mafiaBankMax` | 5000000 | Most one bank account can hold. |
+| `mafiaAccountMax` | 2 | How many bank accounts one character can open (each has its own balance and a 15-slot safe deposit box). |
+| `mafiaAccountFirstFee` | 1000 | What a banker charges to open a character's first account. |
+| `mafiaAccountExtraFee` | 10000 | What a banker charges for every account after the first. |
+| `mafiaStartingBank` | 0 | Money the bank puts in a character's first account when it opens. |
 
 **MafiaRP Evidence**
 

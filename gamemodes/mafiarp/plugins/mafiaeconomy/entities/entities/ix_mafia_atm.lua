@@ -1,4 +1,4 @@
--- ATM. Pressing E opens your account (money and safe deposit box) if you have one.
+-- ATM. Pressing E opens your accounts (money and safe deposit boxes) if you have any.
 -- Everything else happens in sv_bank.lua. The model is a placeholder.
 AddCSLuaFile()
 
