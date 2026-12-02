@@ -138,7 +138,7 @@ local function Tick()
 
 		local state = GetState(name)
 		local counts = presence[name] or {}
-		local before = tostring(state.attacker) .. math.floor(state.progress * 100) .. tostring(state.contested)
+		local oldAttacker, oldPercent, oldContested = state.attacker, math.floor(state.progress * 100), state.contested
 
 		-- Who's here besides the owner?
 		local challenger, challengerCount, rivals = nil, 0, 0
@@ -179,9 +179,7 @@ local function Tick()
 			state.contested = false
 		end
 
-		local after = tostring(state.attacker) .. math.floor(state.progress * 100) .. tostring(state.contested)
-
-		if (before != after) then
+		if (state.attacker != oldAttacker or math.floor(state.progress * 100) != oldPercent or state.contested != oldContested) then
 			Broadcast(name, state)
 		end
 	end
