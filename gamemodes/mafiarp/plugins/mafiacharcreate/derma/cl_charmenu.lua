@@ -337,7 +337,15 @@ function SLOT:Setup(character)
 
 	self.model = CreateModelPanel(self, CARD_MODEL_FOV, CARD_LOOK_AT)
 	self.model:Dock(FILL)
-	self.model:SetModel(character:GetModel())
+
+	-- Dressed characters (mafiaoutfit) are drawn from the look the server saved on them.
+	local look = ix.outfit and character:GetData("outfitLook")
+
+	if (istable(look) and ix.outfit.DressPanel) then
+		ix.outfit.DressPanel(self.model, look)
+	else
+		self.model:SetModel(character:GetModel())
+	end
 
 	local info = self:Add("Panel")
 	info:Dock(BOTTOM)
@@ -632,7 +640,17 @@ function CREATE:SetFaction(index)
 	local models = faction:GetModels(LocalPlayer())
 
 	self.payload.faction = index
-	self:SetModelIndex(math.random(1, math.max(#models, 1)))
+
+	-- With the outfit plugin's heads registered, the arrows pick a face instead of a whole model.
+	self.bHeads = ix.outfit != nil and ix.outfit.UsesHeads(index)
+
+	if (self.bHeads) then
+		self.payload.model = nil
+		self:SetHeadIndex(math.random(1, math.max(#ix.outfit.HeadsFor(index, self.payload.gender), 1)))
+	else
+		self.payload.head = nil
+		self:SetModelIndex(math.random(1, math.max(#models, 1)))
+	end
 
 	-- some factions force a name
 	local name, bDisabled = hook.Run("GetDefaultCharacterName", LocalPlayer(), index)
@@ -661,6 +679,53 @@ function CREATE:SetModelIndex(index)
 	self.nextModel:SetVisible(count > 1)
 end
 
+-- Heads that fit the chosen faction and gender. The server checks the pick again.
+function CREATE:SetHeadIndex(index)
+	local heads = ix.outfit.HeadsFor(self.payload.faction, self.payload.gender)
+	local count = #heads
+
+	self.prevModel:SetVisible(count > 1)
+	self.nextModel:SetVisible(count > 1)
+
+	if (count < 1) then
+		self.payload.head = nil
+		self.headIndex = nil
+		self.preview:SetModel("models/error.mdl")
+		self.modelCount:SetText("No faces for this gender yet")
+		return
+	end
+
+	index = ((index - 1) % count) + 1
+
+	local head = heads[index]
+	self.headIndex = index
+	self.payload.head = head.id
+
+	ix.outfit.DressPanel(self.preview, ix.outfit.BaseLook(head))
+	self.modelCount:SetText(count > 1 and string.format("%s  ·  %d / %d", head.name, index, count) or head.name)
+end
+
+-- After the gender changes: keep the same face if it still fits, otherwise start the list over.
+function CREATE:RefreshHeads()
+	local heads = ix.outfit.HeadsFor(self.payload.faction, self.payload.gender)
+
+	for i, head in ipairs(heads) do
+		if (head.id == self.payload.head) then
+			return self:SetHeadIndex(i)
+		end
+	end
+
+	self:SetHeadIndex(1)
+end
+
+function CREATE:StepModel(delta)
+	if (self.bHeads) then
+		self:SetHeadIndex((self.headIndex or 1) + delta)
+	else
+		self:SetModelIndex(self.payload.model + delta)
+	end
+end
+
 function CREATE:Build()
 	local payload = self.payload
 
@@ -678,14 +743,14 @@ function CREATE:Build()
 	self.prevModel:SetLabel("<")
 	self.prevModel:Dock(LEFT)
 	self.prevModel.DoClick = function()
-		self:SetModelIndex(payload.model - 1)
+		self:StepModel(-1)
 	end
 
 	self.nextModel = modelBar:Add("mafiaCharButton")
 	self.nextModel:SetLabel(">")
 	self.nextModel:Dock(RIGHT)
 	self.nextModel.DoClick = function()
-		self:SetModelIndex(payload.model + 1)
+		self:StepModel(1)
 	end
 
 	self.modelCount = modelBar:Add("DLabel")
@@ -819,6 +884,10 @@ function CREATE:Build()
 		combo.OnSelect = function(this, index, value)
 			this:SetTextColor(C("text"))
 			payload[info.key] = value
+
+			if (info.key == "gender" and self.bHeads) then
+				self:RefreshHeads()
+			end
 		end
 
 		grid.cells[i] = cell

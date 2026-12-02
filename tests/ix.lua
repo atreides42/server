@@ -35,7 +35,13 @@ function ix.util.Include(file, realm)
 end
 function ix.util.StringMatches(a, b) return a:lower():find(b:lower(), 1, true) ~= nil end
 function ix.util.FindPlayer(name) for _, p in ipairs(player.list) do if p:Name():lower():find(name:lower(), 1, true) then return p end end end
-function ix.util.IncludeDir() end
+-- Helix's IncludeDir(dir, true) with a plugin path: every shared/server file in that folder.
+function ix.util.IncludeDir(dir, bFromLua)
+	if not isdir(dir) then return end
+	for _, f in ipairs(listdir(dir, "%.lua$")) do
+		if f:sub(1, 3) ~= "cl_" then RunFile(dir .. "/" .. f) end
+	end
+end
 
 CONFIG = {}
 ix.config = {stored = {}}
@@ -166,6 +172,7 @@ function ITEMMETA:GetName() return self.name end
 function ITEMMETA:GetID() return self.id end
 function ITEMMETA:GetOwner() return self.invOwner and self.invOwner.player end
 function ITEMMETA:Remove()
+	if self.inv and self.inv.items[self.id] then hook.Run("InventoryItemRemoved", self.inv, self) end
 	ix.item.instances[self.id] = nil
 	if self.inv then self.inv.items[self.id] = nil end
 	return true
@@ -201,6 +208,18 @@ function ix.item.LoadFromDir(dir)
 		end
 	end
 end
+-- ix.item.Register(uniqueID, baseID, isBaseItem, path, luaGenerated), the luaGenerated way.
+function ix.item.Register(uid, base, isBase, path, luaGenerated)
+	local item = {uniqueID = uid, functions = {}, hooks = {}, postHooks = {}}
+	if base and ix.item.base[base] then
+		for k, v in pairs(ix.item.base[base]) do if k ~= "uniqueID" then item[k] = v end end
+		item.functions = table.Copy(ix.item.base[base].functions or {})
+		item.hooks = table.Copy(ix.item.base[base].hooks or {})
+		item.base = base
+	end
+	;(isBase and ix.item.base or ix.item.list)[uid] = item
+	return item
+end
 local itemID = 0
 function ix.item.Spawn(uid, pos, cb, ang, data)
 	itemID = itemID + 1
@@ -224,7 +243,7 @@ function INV:Add(uid, qty, data)
 	local last
 	for _ = 1, qty do
 		itemID = itemID + 1
-		local inst = setmetatable({uniqueID = uid, id = itemID, data = table.Copy(data or {}), inv = self, invOwner = self.owner}, ITEMMETA)
+		local inst = setmetatable({uniqueID = uid, id = itemID, data = table.Copy(data or {}), inv = self, invOwner = self.owner, invID = self.id}, ITEMMETA)
 		ix.item.instances[itemID] = inst
 		self.items[itemID] = inst
 		last = inst
@@ -267,12 +286,15 @@ function CHARMETA:GetInventory() return self.inv end
 function CHARMETA:GetAttribute(k, d) return (self.vars.attributes or {})[k] or d or 0 end
 function CHARMETA:GetGender() return "male" end
 function CHARMETA:Save() hook.Run("CharacterPreSave", self) end
-function CHARMETA:GetModel() return "m" end
+function CHARMETA:GetModel() return self.vars.model or "m" end
+function CHARMETA:SetModel(v) self.vars.model = v if self.player then self.player:SetModel(v) end end
 local charID = 0
 function MakeCharacter(name, faction, client)
 	charID = charID + 1
 	local c = setmetatable({id = charID, player = client, vars = {name = name, faction = faction, money = 0, data = {}}}, CHARMETA)
 	c.inv = NewInventory(c)
+	c.inv.id = 500000 + charID
+	ix.item.inventories[c.inv.id] = c.inv
 	ix.char.loaded[charID] = c
 	if client then client.__team = faction end
 	return c
@@ -306,10 +328,11 @@ function LoadPlugin(dir, id)
 	PLUGIN = setmetatable({uniqueID = id, folder = dir}, PLUGINMETA)
 	ix.plugin.list[id] = PLUGIN
 	PLUGINS_ORDER[#PLUGINS_ORDER + 1] = PLUGIN
-	local main = dir .. "/sh_plugin.lua"
-	if exists(main) then RunFile(main) end
+	-- Same order as Helix: items and entities first, then sh_plugin.lua.
 	if isdir(dir .. "/items") then ix.item.LoadFromDir(dir .. "/items") end
 	LoadEntities(dir .. "/entities/entities")
+	local main = dir .. "/sh_plugin.lua"
+	if exists(main) then RunFile(main) end
 	PLUGIN = nil
 end
 
