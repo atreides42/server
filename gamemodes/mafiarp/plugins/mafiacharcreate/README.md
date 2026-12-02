@@ -10,7 +10,8 @@ A custom, minimal menu replaces Helix's default one (`derma/cl_charmenu.lua`).
 1. **Characters screen:** one card per slot (3 by default). A filled card shows the model, name,
    age, nationality and faction, with **Play** and **Delete** (delete asks to confirm). An empty card
    says **New character**.
-2. **New character screen:** one page. Model preview with arrows on the left; on the right a faction
+2. **New character screen:** one page. Model preview with arrows on the left (with the
+   `mafiaoutfit` plugin's heads registered, the arrows pick a face instead of a whole model); on the right a faction
    picker (only if there's more than one), name (first + last), description, age, the background
    dropdowns in two columns, and the stat sliders with a "points left" counter. **Create** at the bottom.
    If the server rejects something, the form stays filled in and the reason shows at the bottom.
