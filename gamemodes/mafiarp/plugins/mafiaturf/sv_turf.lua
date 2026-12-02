@@ -144,7 +144,8 @@ local function Tick()
 		local challenger, challengerCount, rivals = nil, 0, 0
 
 		for index, count in pairs(counts) do
-			if (index != state.owner) then
+			-- A family at truce with the owner is just visiting.
+			if (index != state.owner and !(ix.respect and ix.respect.AtTruce(index, state.owner))) then
 				rivals = rivals + 1
 				challenger, challengerCount = index, count
 			end
