@@ -13,7 +13,7 @@
 	     Buyers won't deal with family members or police, so the families need the street.
 	     Every sale risks an anonymous tip that puts the seller on the wanted list.
 
-	Drugs are items (items/drugs/), contraband and loot: frisks, jail, stash raids and /Rob all
+	Drugs are items (items/drugs/), contraband and loot: frisks, jail, stash raids and robbery all
 	treat them like any other hot goods. Prices live on the items so each drug is one file.
 
 	  sv_drugs.lua  SERVER  orders, deliveries, crates, buyers, saving

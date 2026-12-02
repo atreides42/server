@@ -66,7 +66,7 @@ function ix.law.Frisk(client)
 		names[#names + 1] = item:GetName()
 	end
 
-	return target:Name() .. " is carrying: " .. table.concat(names, ", ") .. ". Use /Confiscate to seize it."
+	return target:Name() .. " is carrying: " .. table.concat(names, ", ") .. ". Seize it from the C menu."
 end
 
 function ix.law.Confiscate(client)

@@ -1,8 +1,8 @@
 --[[
 	MafiaRP Phones: payphones. Drop a coin and call the police (anonymously: they hear what you
 	said and where the phone is, not who you are) or ring your family or department.
-	Police with a warrant can /Wiretap a payphone: family calls made from it are relayed to them,
-	caller's name and all. Families can /Sweep a phone for a tap and pull it out.
+	Police with a warrant can tap a payphone (C menu on it): family calls made from it are relayed to them,
+	caller's name and all. Families can check a phone for a tap and pull it out.
 	Admins place them with /PayphoneCreate. The server sends every message; the client only has
 	the little dialling window.
 ]]
@@ -34,6 +34,7 @@ if (SERVER) then
 end
 
 ix.util.Include("sv_phones.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("cl_phones.lua")
 
 ix.command.Add("PayphoneCreate", {
@@ -41,20 +42,6 @@ ix.command.Add("PayphoneCreate", {
 	adminOnly = true,
 	OnRun = function(self, client)
 		return ix.phones.Create(client)
-	end
-})
-
-ix.command.Add("Wiretap", {
-	description = "Tap the payphone you're looking at (police, needs a warrant on a family).",
-	OnRun = function(self, client)
-		return ix.phones.Wiretap(client)
-	end
-})
-
-ix.command.Add("Sweep", {
-	description = "Check the payphone you're looking at for a police tap (families).",
-	OnRun = function(self, client)
-		return ix.phones.Sweep(client)
 	end
 })
 

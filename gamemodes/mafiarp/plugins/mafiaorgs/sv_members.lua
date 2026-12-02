@@ -1,7 +1,7 @@
 --[[
 	SERVER ONLY. Joining, leaving, promotions and removals.
 	Every entry point checks the acting character's rank and permissions again, whether the
-	request came from a chat command or from a button in the menu.
+	request came from the C menu or from a button in the Department tab.
 	Offline characters (not loaded on the server) are changed straight in the database.
 ]]
 
@@ -124,26 +124,36 @@ function ix.org.Invite(client, target)
 
 	local seconds = ix.config.Get("mafiaInviteTime", 60)
 
-	ix.org.invites[character:GetID()] = {
+	local id = character:GetID()
+
+	ix.org.invites[id] = {
 		faction = faction.index,
 		inviter = actor:GetName(),
 		expires = CurTime() + seconds
 	}
 
-	net.Start("ixMafiaInvite")
-		net.WriteBool(true)
-		net.WriteUInt(faction.index, 8)
-		net.WriteString(actor:GetName())
-		net.WriteUInt(seconds, 16)
-	net.Send(target)
+	local asked, err = ix.interact.Ask(target, {
+		title = "Invitation",
+		text = actor:GetName() .. " wants you in the " .. faction.name .. ".",
+		accept = "Join",
+		decline = "Turn it down",
+		seconds = seconds
+	}, function(bAccepted, bTimedOut)
+		if (bTimedOut) then
+			ix.org.invites[id] = nil
+			NotifyOrg(faction.index, character:GetName() .. " never answered the invitation.")
+			return "The invitation ran out."
+		end
+
+		return ix.org.AnswerInvite(target, bAccepted)
+	end)
+
+	if (!asked) then
+		ix.org.invites[id] = nil
+		return err
+	end
 
 	return "You invited " .. character:GetName() .. " to the " .. faction.name .. "."
-end
-
-local function HideInvite(client)
-	net.Start("ixMafiaInvite")
-		net.WriteBool(false)
-	net.Send(client)
 end
 
 function ix.org.AnswerInvite(client, bAccept)
@@ -155,12 +165,10 @@ function ix.org.AnswerInvite(client, bAccept)
 			ix.org.invites[character:GetID()] = nil
 		end
 
-		HideInvite(client)
 		return "You have no invitation waiting."
 	end
 
 	ix.org.invites[character:GetID()] = nil
-	HideInvite(client)
 
 	local faction = ix.faction.indices[invite.faction]
 
@@ -329,7 +337,7 @@ function ix.org.Remove(client, id)
 	end
 
 	if (id == actor:GetID()) then
-		client:Notify("Use /LeaveOrg to leave.")
+		client:Notify("Use Leave in the menu to leave.")
 		return
 	end
 

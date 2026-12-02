@@ -10,6 +10,7 @@
 	  sv_properties.lua  SERVER  properties: buying, selling, saving
 	  sv_supply.lua      SERVER  supplier NPCs selling ingredients
 	  sv_cooking.lua     SERVER  stoves, cooking, quality, the cooking skill, being well fed
+	  sv_actions.lua     SERVER  the C menu lines: your cooking, your properties
 	  cl_food.lua        CLIENT  the deed, supplier and stove windows; "well fed" HUD line
 	  entities/          ix_mafia_deed (for-sale sign), ix_mafia_supplier (NPC), ix_mafia_stove
 	  items/             ingredients (base_ingredients) and meals (base_meals)
@@ -70,6 +71,7 @@ end
 ix.util.Include("sv_properties.lua")
 ix.util.Include("sv_supply.lua")
 ix.util.Include("sv_cooking.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("cl_food.lua")
 
 -- Admin setup. Look at a spot (or the thing) and run them.
@@ -134,16 +136,3 @@ ix.command.Add("CookSetXP", {
 })
 
 -- Everyone.
-ix.command.Add("Cooking", {
-	description = "Your cooking skill and the recipes you know.",
-	OnRun = function(self, client)
-		return Schema.PrintLines(client, ix.food.SkillReport(client))
-	end
-})
-
-ix.command.Add("Properties", {
-	description = "The properties you own.",
-	OnRun = function(self, client)
-		return Schema.PrintLines(client, ix.food.MyProperties(client))
-	end
-})
