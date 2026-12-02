@@ -65,6 +65,7 @@ local function SendMenu(client)
 			if (faction.isFamily) then
 				data.balance = ix.org.GetBalance(faction.uniqueID)
 				data.ledger = ix.org.GetLedger(faction.uniqueID)
+				data.holdings = ix.org.GetHoldings(faction.index)
 			end
 
 			local compressed = util.Compress(util.TableToJSON(data))
@@ -75,6 +76,32 @@ local function SendMenu(client)
 			net.Send(client)
 		end)
 	query:Execute()
+end
+
+-- What the family controls: turf, business fronts and shops paying protection. Each other
+-- plugin is optional, so look each one up only if it's loaded.
+function ix.org.GetHoldings(factionIndex)
+	local holdings = {}
+
+	for name, state in SortedPairs(ix.turf and ix.turf.state or {}) do
+		if (state.owner == factionIndex) then
+			holdings[#holdings + 1] = {"Turf", name}
+		end
+	end
+
+	for _, front in ipairs(ents.FindByClass("ix_mafia_front")) do
+		if (front:GetOwnerFaction() == factionIndex) then
+			holdings[#holdings + 1] = {"Front", front:GetFrontName()}
+		end
+	end
+
+	for _, shop in ipairs(ents.FindByClass("ix_mafia_shopkeeper")) do
+		if (shop:GetProtector() == factionIndex) then
+			holdings[#holdings + 1] = {"Protection", shop:GetShopName()}
+		end
+	end
+
+	return holdings
 end
 
 -- Re-sends the menu to members who have it open (they told us when they opened it).

@@ -20,6 +20,7 @@ gamemodes/mafiarp/
   plugins/mafiabootleg/       moonshine stills and police raids
   plugins/mafiacontracts/     contracts on people's heads, with escrow and refunds
   plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
+  plugins/mafiaracket/        protection money from shopkeepers
   plugins/mafianews/          the City Herald: automatic headlines and /Paper ads
   plugins/mafialaw/           frisking, cuffs and rope, escorting, jail and bail, wanted list
   plugins/mafiaui/            shared minimal theme, base panels, HUD, drunk effect
@@ -57,6 +58,13 @@ gamemodes/mafiarp/
   the family loses the front.
 - **Lockpicks.** A **Lockpick Set** opens locked doors or someone else's police cuffs, with a chance
   to fail and a chance to snap.
+- **Protection rackets.** Admins place shopkeepers (`/ShopkeeperCreate <name>`). A family member leans
+  on one for `mafiaRacketLeanTime` seconds and the shop starts paying that family `mafiaRacketPay` a
+  cycle into its till (up to `mafiaRacketTillCap` payments). Someone has to collect in person:
+  `mafiaRacketCollectorShare`% goes to the collector, the rest to the treasury. Another family can
+  take the shop over, but not while the protecting family has someone within
+  `mafiaRacketGuardRadius`. The shopkeeper may call the police while being leaned on, and police can
+  take a statement, which breaks the racket if the shopkeeper talks (`mafiaRacketStatementChance`).
 - **Contracts.** `/Contract <name> <amount> [note]` puts a price on someone's head. The money is held
   until the job's done. `/Contracts` opens the board (police can't see it, and nobody sees contracts
   on themselves). One person takes a job at a time and has `mafiaContractTakeMinutes` to do it. The
@@ -86,6 +94,7 @@ gamemodes/mafiarp/
 4. **Heists and fronts:** look at a spot and `/SafeCreate safe [name]` or `/SafeCreate vault [name]`;
    `/FrontCreate <price> <name>` for a business front. `/CrimeRemove` removes what you look at,
    `/FrontSetOwner <family|none>` hands a front over. These save themselves; don't make them persistent.
+   `/ShopkeeperCreate <name>` places a shopkeeper for rackets (`/ShopkeeperRemove` to remove).
    Name an area (`/AreaEdit`) around each so alarms say where they are.
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks and safecracking tools, and to buy moonshine.
 6. **Leaders:** `/PlyTransfer` someone into a family, then `/SetRank <name> 6` to make them Don. `/TreasurySet <family> <amount>` (superadmin).
@@ -103,6 +112,7 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/Wanted <name> <reason>`, `/Unwanted <name>` | police |
 | `/Escort` (police for cuffs, anyone for rope), `/Untie`, `/Bail <name>`, `/JailTime` | anyone |
 | `/JailAddSpot`, `/JailClearSpots`, `/JailSetRelease` | admins |
+| `/ShopkeeperCreate <name>`, `/ShopkeeperRemove` | admins |
 | `/SafeCreate <safe|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family|none>`, `/CrimeRemove` | admins |
 | `/TurfList` | anyone |
 | `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
@@ -110,4 +120,5 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins |
 
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),
-promote/demote/remove buttons, and the treasury with its ledger.
+promote/demote/remove buttons, the treasury with its ledger, and the family's holdings (turf, fronts,
+shops paying protection).
