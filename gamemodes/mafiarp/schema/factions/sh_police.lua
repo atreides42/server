@@ -7,10 +7,10 @@ FACTION.isPolice = true
 FACTION.paidByCity = true -- pay comes from the city, not a treasury
 
 FACTION.ranks = {
-	{name = "Patrolman", pay = 60, perms = {frisk = true, raid = true}},
-	{name = "Detective", pay = 80, perms = {frisk = true, raid = true}},
-	{name = "Sergeant", pay = 100, perms = {frisk = true, raid = true, invite = true}},
-	{name = "Lieutenant", pay = 130, perms = {frisk = true, raid = true, invite = true, kick = true, promote = true}},
+	{name = "Patrolman", pay = 60, perms = {frisk = true, raid = true, arrest = true}},
+	{name = "Detective", pay = 80, perms = {frisk = true, raid = true, arrest = true}},
+	{name = "Sergeant", pay = 100, perms = {frisk = true, raid = true, arrest = true, invite = true}},
+	{name = "Lieutenant", pay = 130, perms = {frisk = true, raid = true, arrest = true, invite = true, kick = true, promote = true}},
 	{name = "Chief", pay = 180}
 }
 

@@ -1,7 +1,8 @@
 --[[
 	Corner HUD, top right: cash, organisation and rank, and turf when you're standing in one.
 	The text is rebuilt four times a second, not every frame; painting only draws cached strings.
-	Other plugins add a line through the hook GetMafiaHUDTurf (returns text, colour, progress or nil).
+	Other plugins add a line through the hook GetMafiaHUDTurf (returns text, colour, progress or nil),
+	and any number of lines through GetMafiaHUDLines(lines, character) by appending {text, colour}.
 ]]
 
 local UI = ix.mafiaUI
@@ -45,6 +46,15 @@ local function Rebuild()
 	if (turfText) then
 		cache.lines[#cache.lines + 1] = {turfText, "mafiaUI.HUDSmall", turfColor or colors.muted}
 		cache.bar = turfProgress
+	end
+
+	-- Any plugin can append {text, color} pairs (jail time, wanted list, heists...).
+	-- Hooks must not return a value, so every plugin gets its turn.
+	local extra = {}
+	hook.Run("GetMafiaHUDLines", extra, character)
+
+	for _, line in ipairs(extra) do
+		cache.lines[#cache.lines + 1] = {line[1], "mafiaUI.HUDSmall", line[2] or colors.muted}
 	end
 end
 

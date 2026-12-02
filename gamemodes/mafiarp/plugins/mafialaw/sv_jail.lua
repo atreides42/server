@@ -1,0 +1,239 @@
+--[[
+	SERVER ONLY. Jail.
+	Admins mark cells with /JailAddSpot (stand in the cell) and the front desk with /JailSetRelease.
+	An officer jails someone they've cuffed with /Jail <minutes> [reason]: contraband is seized,
+	the cuffs come off in the cell, and they stay restricted (no weapons or items) until released.
+	The clock only runs while that character is being played, so logging off doesn't serve time.
+	Prisoners who get too far from every cell are put back. Bail is paid at the front desk.
+]]
+
+local PLUGIN = PLUGIN
+
+ix.law.jail = ix.law.jail or {spots = {}, release = nil}
+
+local function SaveJail()
+	PLUGIN:SetData({spots = ix.law.jail.spots, release = ix.law.jail.release})
+end
+
+function ix.law.LoadJail()
+	local data = PLUGIN:GetData() or {}
+
+	ix.law.jail.spots = istable(data.spots) and data.spots or {}
+	ix.law.jail.release = isvector(data.release) and data.release or nil
+end
+
+function ix.law.IsJailed(client)
+	return client:GetLocalVar("mafiaJailEnd") != nil
+end
+
+function ix.law.GetJailRemaining(client)
+	local finish = client:GetLocalVar("mafiaJailEnd")
+	return finish and math.max(finish - CurTime(), 0) or 0
+end
+
+function ix.law.GetBail(client)
+	return math.ceil(ix.law.GetJailRemaining(client) / 60) * ix.config.Get("mafiaBailPerMinute", 100)
+end
+
+local function NearestCellDistSqr(position)
+	local best = math.huge
+
+	for _, spot in ipairs(ix.law.jail.spots) do
+		best = math.min(best, spot:DistToSqr(position))
+	end
+
+	return best
+end
+
+local function SendToCell(client)
+	local spots = ix.law.jail.spots
+
+	if (#spots == 0) then
+		return
+	end
+
+	client:SetPos(spots[math.random(#spots)] + Vector(0, 0, 4))
+	client:SetLocalVelocity(vector_origin)
+end
+
+ix.law.SendToCell = SendToCell
+
+function ix.law.Jail(target, seconds, reason)
+	ix.law.StopEscort(target)
+	target:SetNetVar("mafiaRestraint", nil) -- cuffs come off in the cell
+	target.ixMafiaRestrainedAt = nil
+
+	target:SetLocalVar("mafiaJailEnd", CurTime() + seconds)
+	target:SetLocalVar("mafiaJailReason", reason)
+	target:GetCharacter():SetData("mafiaJail", math.ceil(seconds), true)
+
+	ix.law.UpdateRestriction(target)
+	SendToCell(target)
+end
+
+function ix.law.Unjail(target, message)
+	if (!ix.law.IsJailed(target)) then
+		return
+	end
+
+	target:SetLocalVar("mafiaJailEnd", nil)
+	target:SetLocalVar("mafiaJailReason", nil)
+
+	local character = target:GetCharacter()
+
+	if (character) then
+		character:SetData("mafiaJail", nil, true)
+	end
+
+	ix.law.UpdateRestriction(target)
+
+	if (ix.law.jail.release) then
+		target:SetPos(ix.law.jail.release + Vector(0, 0, 4))
+	end
+
+	if (message) then
+		target:Notify(message)
+	end
+end
+
+--[[ Commands land here ]]
+
+function ix.law.TryJail(client, minutes, reason)
+	local err = ix.law.CheckOfficer(client, "arrest")
+
+	if (err) then
+		return err
+	end
+
+	if (#ix.law.jail.spots == 0) then
+		return "There are no cells on this map yet. An admin can add them with /JailAddSpot."
+	end
+
+	local target, lookErr = ix.law.GetLookTarget(client)
+
+	if (!target) then
+		return lookErr
+	end
+
+	if (ix.law.GetRestraint(target) != "cuffs") then
+		return "Cuff " .. target:Name() .. " first."
+	end
+
+	minutes = math.Clamp(math.floor(tonumber(minutes) or 0), 1, ix.config.Get("mafiaJailMaxMinutes", 15))
+	reason = string.sub(string.Trim(reason or ""), 1, 80)
+	reason = reason != "" and reason or "No reason given"
+
+	local character = target:GetCharacter()
+	local seized = ix.law.SeizeContraband(character)
+	local wanted = ix.law.IsWanted(character)
+
+	ix.law.Jail(target, minutes * 60, reason)
+	ix.law.ClearWanted(character:GetID())
+
+	local bail = ix.law.GetBail(target)
+	target:Notify("You've been jailed for " .. minutes .. " minutes: " .. reason .. ". Bail is " .. ix.currency.Get(bail) .. ".")
+	ix.log.Add(client, "mafiaLaw", "jailed " .. target:Name() .. " for " .. minutes .. " minutes (" .. reason .. ").")
+
+	-- The city only pays for bringing in someone who was actually wanted, so friends can't
+	-- farm it by jailing each other.
+	local reward = wanted and ix.config.Get("mafiaArrestReward", 75) or 0
+
+	if (reward > 0) then
+		client:GetCharacter():GiveMoney(reward)
+	end
+
+	return "You jailed " .. target:Name() .. " for " .. minutes .. " minutes." ..
+		(seized > 0 and (" " .. seized .. " illegal items were seized.") or "") ..
+		(reward > 0 and (" The city pays " .. ix.currency.Get(reward) .. " for the arrest.") or "")
+end
+
+function ix.law.TryUnjail(client, target)
+	if (!client:IsAdmin()) then
+		local err = ix.law.CheckOfficer(client, "arrest")
+
+		if (err) then
+			return err
+		end
+	end
+
+	if (!ix.law.IsJailed(target)) then
+		return target:Name() .. " isn't in jail."
+	end
+
+	ix.law.Unjail(target, "You've been released early.")
+	ix.log.Add(client, "mafiaLaw", "released " .. target:Name() .. " from jail.")
+
+	return "You released " .. target:Name() .. "."
+end
+
+function ix.law.PayBail(client, target)
+	if (client == target) then
+		return "Someone else has to post your bail."
+	end
+
+	if (!ix.law.IsJailed(target)) then
+		return target:Name() .. " isn't in jail."
+	end
+
+	local desk = ix.law.jail.release
+
+	if (desk and client:GetPos():DistToSqr(desk) > 300 * 300) then
+		return "Bail is paid at the police station's front desk."
+	end
+
+	local character = client:GetCharacter()
+	local cost = ix.law.GetBail(target)
+
+	if (cost > 0 and !character:HasMoney(cost)) then
+		return "Bail for " .. target:Name() .. " is " .. ix.currency.Get(cost) .. ". You don't have it on you."
+	end
+
+	if (cost > 0) then
+		character:TakeMoney(cost)
+	end
+
+	ix.law.Unjail(target, character:GetName() .. " posted your bail.")
+	ix.log.Add(client, "mafiaLaw", "paid " .. ix.currency.Get(cost) .. " bail for " .. target:Name() .. ".")
+
+	return "You paid " .. ix.currency.Get(cost) .. " bail for " .. target:Name() .. "."
+end
+
+function ix.law.AddCell(client)
+	table.insert(ix.law.jail.spots, client:GetPos())
+	SaveJail()
+
+	return "Cell spot " .. #ix.law.jail.spots .. " added."
+end
+
+function ix.law.ClearCells()
+	ix.law.jail.spots = {}
+	SaveJail()
+
+	return "All cell spots removed."
+end
+
+function ix.law.SetRelease(client)
+	ix.law.jail.release = client:GetPos()
+	SaveJail()
+
+	return "Release point and bail desk set here."
+end
+
+-- Once a second: release finished sentences and put wanderers back.
+timer.Create("ixMafiaJail", 1, 0, function()
+	local radius = ix.config.Get("mafiaJailRadius", 600)
+	radius = radius * radius
+
+	for _, client in player.Iterator() do
+		if (!ix.law.IsJailed(client)) then
+			continue
+		end
+
+		if (ix.law.GetJailRemaining(client) <= 0) then
+			ix.law.Unjail(client, "You've served your time.")
+		elseif (client:Alive() and #ix.law.jail.spots > 0 and NearestCellDistSqr(client:GetPos()) > radius) then
+			SendToCell(client)
+			client:Notify("Back to your cell.")
+		end
+	end
+end)
