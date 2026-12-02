@@ -327,6 +327,7 @@ dofile("edge.lua")
 dofile("food.lua")
 dofile("menus.lua")
 dofile("outfit.lua")
+dofile("scoreboard.lua")
 dofile("bank.lua")
 print(("%d passed, %d failed"):format(pass, fail))
 for _, l in ipairs(LOG) do print("LOG", l) end
