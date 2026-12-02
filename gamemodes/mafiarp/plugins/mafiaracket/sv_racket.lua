@@ -57,8 +57,9 @@ function PLUGIN:LoadData()
 	end
 end
 
+-- Bets and draws save a moment later, so a busy numbers game isn't a disk write per slip.
 ix.racket.Save = function()
-	PLUGIN:SaveData()
+	Schema.SaveSoon(PLUGIN)
 end
 
 function ix.racket.Create(client, name)
@@ -211,7 +212,7 @@ function actions.lean(client, character, shop)
 		end
 
 		shop.nextTakeover = CurTime() + ix.config.Get("mafiaRacketTakeoverCooldown", 600)
-		PLUGIN:SaveData()
+		Schema.SaveSoon(PLUGIN)
 
 		client:Notify(shop:GetShopName() .. " pays the " .. faction.name .. " now.")
 		ix.org.NotifyOrg(faction.index, character:GetName() .. " got " .. shop:GetShopName() .. " paying us.", client)
@@ -243,7 +244,7 @@ function actions.collect(client, character, shop)
 	end
 
 	shop.till = 0
-	PLUGIN:SaveData()
+	Schema.SaveSoon(PLUGIN)
 
 	local share = math.floor(till * ix.config.Get("mafiaRacketCollectorShare", 25) / 100)
 	local added = ix.org.AddFunds(faction.uniqueID, till - share, "Collection: " .. shop:GetShopName(), client)
@@ -288,7 +289,7 @@ function actions.statement(client, character, shop)
 
 	shop:SetProtector(0)
 	shop.till = 0
-	PLUGIN:SaveData()
+	Schema.SaveSoon(PLUGIN)
 
 	if (ix.respect) then
 		ix.respect.Add(protector.index, -10, shop:GetShopName() .. " talked to the police")
@@ -352,6 +353,6 @@ timer.Create("ixMafiaRacket", math.max(ix.config.Get("mafiaRacketInterval", 600)
 	end
 
 	if (changed) then
-		PLUGIN:SaveData()
+		Schema.SaveSoon(PLUGIN)
 	end
 end)

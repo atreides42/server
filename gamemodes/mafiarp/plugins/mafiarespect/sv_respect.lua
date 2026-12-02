@@ -8,7 +8,7 @@ local KILL_COOLDOWN = 600
 ix.respect.points = ix.respect.points or {} -- [faction uniqueID] = points
 
 local function Save()
-	PLUGIN:SetData(ix.respect.points)
+	Schema.SaveSoon(PLUGIN)
 end
 
 function PLUGIN:LoadData()
@@ -22,7 +22,7 @@ function PLUGIN:LoadData()
 end
 
 function PLUGIN:SaveData()
-	Save()
+	self:SetData(ix.respect.points)
 end
 
 -- Tier index (1 = lowest) and its info for a number of points.
