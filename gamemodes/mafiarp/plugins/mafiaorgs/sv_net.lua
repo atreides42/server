@@ -63,8 +63,6 @@ local function SendMenu(client)
 			}
 
 			if (faction.isFamily) then
-				data.balance = ix.org.GetBalance(faction.uniqueID)
-				data.ledger = ix.org.GetLedger(faction.uniqueID)
 				data.holdings = ix.org.GetHoldings(faction.index)
 			end
 
@@ -128,15 +126,12 @@ local actions = {
 	promote = function(client, id) ix.org.ChangeRank(client, id, 1) end,
 	demote = function(client, id) ix.org.ChangeRank(client, id, -1) end,
 	remove = function(client, id) ix.org.Remove(client, id) end,
-	deposit = function(client, _, amount) ix.org.Reply(client, ix.org.Deposit(client, amount)) end,
-	withdraw = function(client, _, amount) ix.org.Reply(client, ix.org.Withdraw(client, amount)) end,
 	leave = function(client) ix.org.Reply(client, ix.org.Leave(client)) end
 }
 
 net.Receive("ixMafiaOrgAction", function(_, client)
 	local action = actions[net.ReadString()]
 	local id = net.ReadUInt(32)
-	local amount = net.ReadUInt(32)
 
 	if (!action or !client:GetCharacter()) then
 		return
@@ -147,89 +142,5 @@ net.Receive("ixMafiaOrgAction", function(_, client)
 		return
 	end
 
-	action(client, id, amount)
+	action(client, id)
 end)
-
---[[ Treasury deposits and withdrawals (commands and menu both land here). ]]
-
-local function GetFamily(client)
-	local character = client:GetCharacter()
-	local faction = character and ix.faction.indices[character:GetFaction()]
-
-	if (!faction or !faction.isFamily) then
-		return nil, nil, "@mafiaNotFamily"
-	end
-
-	return character, faction
-end
-
-local function CleanAmount(amount)
-	amount = tonumber(amount)
-
-	if (!amount or amount < 1 or amount != math.floor(amount) or amount > 2 ^ 31) then
-		return
-	end
-
-	return amount
-end
-
-function ix.org.Deposit(client, amount)
-	local character, faction, err = GetFamily(client)
-
-	if (err) then
-		return err
-	end
-
-	amount = CleanAmount(amount)
-
-	if (!amount) then
-		return "@mafiaInvalidAmount"
-	end
-
-	if (!character:HasMoney(amount)) then
-		return "You don't have " .. ix.currency.Get(amount) .. "."
-	end
-
-	-- Take first, then refund whatever the treasury cap didn't accept.
-	character:TakeMoney(amount)
-
-	local added = ix.org.AddFunds(faction.uniqueID, amount, "Deposit by " .. character:GetName(), client)
-
-	if (added < amount) then
-		character:GiveMoney(amount - added)
-	end
-
-	if (added <= 0) then
-		return "The treasury is full."
-	end
-
-	ix.org.RefreshMenus(faction.index)
-	return "You put " .. ix.currency.Get(added) .. " into the treasury."
-end
-
-function ix.org.Withdraw(client, amount)
-	local character, faction, err = GetFamily(client)
-
-	if (err) then
-		return err
-	end
-
-	if (!ix.org.HasPerm(character, "treasury")) then
-		return "@mafiaNoPerm"
-	end
-
-	amount = CleanAmount(amount)
-
-	if (!amount) then
-		return "@mafiaInvalidAmount"
-	end
-
-	if (!ix.org.TakeFunds(faction.uniqueID, amount, "Withdrawn by " .. character:GetName(), client)) then
-		return "The treasury doesn't have " .. ix.currency.Get(amount) .. "."
-	end
-
-	character:GiveMoney(amount)
-	ix.org.RefreshMenus(faction.index)
-
-	return "You took " .. ix.currency.Get(amount) .. " from the treasury."
-end

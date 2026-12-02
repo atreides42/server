@@ -4,7 +4,7 @@ FACTION.description = "The city's police. Underpaid, outgunned and, sometimes, h
 FACTION.color = Color(80, 105, 140)
 FACTION.isDefault = false
 FACTION.isPolice = true
-FACTION.paidByCity = true -- pay comes from the city, not a treasury
+FACTION.paidByCity = true -- pay comes from the city
 FACTION.publicDoors = true -- everyone sees which doors are police doors (plugins/mafiadoors)
 
 FACTION.ranks = {

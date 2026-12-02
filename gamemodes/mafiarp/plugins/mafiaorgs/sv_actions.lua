@@ -128,36 +128,3 @@ ix.interact.Add("orgLeave", {
 		return !asked and err or nil
 	end
 })
-
---[[ The family fund. Also in the Family tab; here so it's a press away. ]]
-
-local function InFamily(client)
-	local character = client:GetCharacter()
-	return character != nil and ix.org.IsFamily(character:GetFaction())
-end
-
-ix.interact.Add("familyDeposit", {
-	target = "self",
-	section = "Family",
-	order = 10,
-	label = "Put money in the family fund",
-	fields = {{key = "amount", type = "number", label = "Amount", min = 1}},
-	Show = InFamily,
-	Run = function(client, _, values)
-		return ix.org.Deposit(client, values.amount)
-	end
-})
-
-ix.interact.Add("familyWithdraw", {
-	target = "self",
-	section = "Family",
-	order = 20,
-	label = "Take money from the family fund",
-	fields = {{key = "amount", type = "number", label = "Amount", min = 1}},
-	Show = function(client)
-		return InFamily(client) and ix.org.HasPerm(client:GetCharacter(), "treasury")
-	end,
-	Run = function(client, _, values)
-		return ix.org.Withdraw(client, values.amount)
-	end
-})

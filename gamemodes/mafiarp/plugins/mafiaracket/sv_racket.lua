@@ -238,14 +238,11 @@ function actions.collect(client, character, shop)
 	shop.till = 0
 	Schema.SaveSoon(PLUGIN)
 
-	local share = math.floor(till * ix.config.Get("mafiaRacketCollectorShare", 25) / 100)
-	local added = ix.org.AddFunds(faction.uniqueID, till - share, "Collection: " .. shop:GetShopName(), client)
-
-	-- A full treasury can't take it all; the collector keeps the rest.
-	character:GiveMoney(share + (till - share - added))
+	-- Whoever walks in and picks it up keeps it.
+	character:GiveMoney(till)
 	ix.log.Add(client, "mafiaRacket", "collected " .. till .. " from " .. shop:GetShopName() .. ".")
 
-	return "Collected " .. ix.currency.Get(till) .. ". " .. ix.currency.Get(added) .. " went to the family, you keep the rest."
+	return "Collected " .. ix.currency.Get(till) .. "."
 end
 
 function actions.statement(client, character, shop)

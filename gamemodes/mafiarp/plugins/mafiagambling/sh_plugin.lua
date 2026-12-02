@@ -6,9 +6,9 @@
 	point and you keep throwing until you make it again (win) or throw a 7 (lose). Wins pay even money.
 
 	The house is whichever family holds the turf the table stands on. Lost bets go into the
-	table's float and are paid into that family's treasury every so often; wins are paid out of the
-	float first, then the treasury, so a hot streak can cost a family real money. A table on nobody's
-	turf is run by the city. Members can't play their own family's table.
+	table's float, which is split between that family's online members every so often; wins are
+	paid out of the float first (the city covers the rest), so a hot streak eats the family's
+	takings. A table on nobody's turf is run by the city. Members can't play their own family's table.
 
 	  sv_dice.lua SERVER  placing, saving, rolling, settling the float
 	  sv_actions.lua SERVER  the C menu line on a table: roll
@@ -35,7 +35,7 @@ end
 Config("mafiaDiceMinBet", 10, "Smallest bet at a dice table.", 1, 100000)
 Config("mafiaDiceMaxBet", 500, "Largest bet at a dice table.", 1, 1000000)
 Config("mafiaDiceCooldown", 4, "Seconds between one player's rolls.", 1, 60)
-Config("mafiaDiceSettleInterval", 600, "Seconds between paying each table's float into its family's treasury.", 60, 7200)
+Config("mafiaDiceSettleInterval", 600, "Seconds between splitting each table's float between its family's online members.", 60, 7200)
 
 ix.util.Include("sv_dice.lua")
 ix.util.Include("sv_actions.lua")
