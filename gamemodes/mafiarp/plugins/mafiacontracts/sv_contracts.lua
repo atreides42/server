@@ -299,6 +299,10 @@ function PLUGIN:PlayerDeath(victim, inflictor, attacker)
 			killerChar:GiveMoney(contract.amount)
 			attacker:Notify("Job done. " .. ix.currency.Get(contract.amount) .. ".")
 
+			if (ix.respect) then
+				ix.respect.Add(killerChar:GetFaction(), 5, "finished a contract")
+			end
+
 			local placer = FindPlayer(contract.placer)
 
 			if (placer) then
