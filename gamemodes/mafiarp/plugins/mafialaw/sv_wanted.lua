@@ -68,6 +68,16 @@ function ix.law.AddWanted(id, name, reason, by)
 	for _, officer in ipairs(PoliceOnline()) do
 		officer:Notify("Wanted: " .. name .. ", " .. reason .. ".")
 	end
+
+	-- Word gets around, a little later.
+	timer.Simple(math.random(30, 90), function()
+		local character = ix.char.loaded[id]
+		local client = character and character:GetPlayer()
+
+		if (IsValid(client) and client:GetCharacter() == character and ix.law.IsWanted(character)) then
+			client:Notify("Word on the street: the cops are looking for you.")
+		end
+	end)
 end
 
 function ix.law.SetWanted(client, target, reason)
