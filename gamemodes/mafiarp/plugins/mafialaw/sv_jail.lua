@@ -59,6 +59,12 @@ end
 ix.law.SendToCell = SendToCell
 
 function ix.law.Jail(target, seconds, reason)
+	-- The cell comes with a doctor: nobody bleeds out in jail.
+	if (ix.wounds and ix.wounds.IsDowned(target)) then
+		ix.wounds.Clear(target)
+		target:SetHealth(math.max(target:Health(), ix.config.Get("mafiaReviveHealth", 25)))
+	end
+
 	ix.law.StopEscort(target)
 	target:SetNetVar("mafiaRestraint", nil) -- cuffs come off in the cell
 	target.ixMafiaRestrainedAt = nil
@@ -129,6 +135,7 @@ function ix.law.TryJail(client, minutes, reason)
 
 	ix.law.Jail(target, minutes * 60, reason)
 	ix.law.ClearWanted(character:GetID())
+	ix.law.AddRecord(character, reason, minutes, client:GetCharacter():GetName())
 
 	local bail = ix.law.GetBail(target)
 	target:Notify("You've been jailed for " .. minutes .. " minutes: " .. reason .. ". Bail is " .. ix.currency.Get(bail) .. ".")
@@ -241,3 +248,54 @@ timer.Create("ixMafiaJail", 1, 0, function()
 		end
 	end
 end)
+
+--[[ Criminal records: the last few arrests, kept on the character. ]]
+
+local RECORD_SIZE = 15
+
+function ix.law.AddRecord(character, reason, minutes, officer)
+	local record = character:GetData("mafiaRecord", {})
+	table.insert(record, 1, {t = os.time(), r = reason, m = minutes, o = officer})
+
+	for i = #record, RECORD_SIZE + 1, -1 do
+		record[i] = nil
+	end
+
+	character:SetData("mafiaRecord", record, true)
+end
+
+function ix.law.ShowRecord(client, target)
+	local err = ix.law.CheckOfficer(client)
+
+	if (err) then
+		return err
+	end
+
+	local character = target and target:GetCharacter()
+
+	if (!character) then
+		local looked, lookErr = ix.law.GetLookTarget(client)
+
+		if (!looked) then
+			return lookErr
+		end
+
+		character = looked:GetCharacter()
+	end
+
+	local record = character:GetData("mafiaRecord", {})
+	local wanted = ix.law.IsWanted(character) and ("  (WANTED: " .. ix.law.wanted[character:GetID()].reason .. ")") or ""
+
+	if (#record == 0) then
+		return character:GetName() .. " has no record." .. wanted
+	end
+
+	local lines = {character:GetName() .. ": " .. #record .. (#record == 1 and " arrest" or " arrests") .. wanted}
+
+	for _, entry in ipairs(record) do
+		lines[#lines + 1] = os.date("%d %b %H:%M", entry.t) .. "  " .. entry.r .. ", " .. entry.m .. " min" ..
+			(entry.o and (" (" .. entry.o .. ")") or "")
+	end
+
+	return table.concat(lines, "\n")
+end
