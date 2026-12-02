@@ -105,6 +105,24 @@ function ix.law.SetWanted(client, target, reason)
 	return nil
 end
 
+-- An officer taking a name off the list by hand.
+function ix.law.ClearWantedBy(client, id)
+	local err = ix.law.CheckOfficer(client, "arrest")
+
+	if (err) then
+		return err
+	end
+
+	local entry = id and ix.law.wanted[id]
+
+	if (!entry or !ix.law.ClearWanted(id)) then
+		return "They aren't wanted."
+	end
+
+	ix.log.Add(client, "mafiaLaw", "took " .. entry.name .. " off the wanted list.")
+	return entry.name .. " is off the wanted list."
+end
+
 function ix.law.ClearWanted(id)
 	if (ix.law.wanted[id]) then
 		ix.law.wanted[id] = nil

@@ -6,9 +6,9 @@
 	  sv_members.lua   SERVER  invites, promotions, removals (online and offline characters)
 	  sv_payroll.lua   SERVER  one shared payroll timer for everyone
 	  sv_net.lua       SERVER  answers the family menu and checks every request it sends
-	  sh_commands.lua  SHARED  chat commands (shared so the client gets autocomplete; they run on the server)
+	  sv_actions.lua   SERVER  the C menu lines: invite, promote, demote, remove, leave, the family fund
+	  sh_commands.lua  SHARED  admin commands (/SetRank, /TreasurySet)
 	  cl_menu.lua      CLIENT  the "Family" / "Department" tab, draws what the server sends
-	  cl_invite.lua    CLIENT  the small invitation card
 
 	Rank tables live on each faction file (schema/factions). Read-only helpers are in schema/sh_orgs.lua.
 ]]
@@ -62,13 +62,12 @@ if (SERVER) then
 	util.AddNetworkString("ixMafiaOrgRequest") -- client -> server: "send me the menu data"
 	util.AddNetworkString("ixMafiaOrgData")    -- server -> client: roster, ledger, balance
 	util.AddNetworkString("ixMafiaOrgAction")  -- client -> server: a button press, checked like a command
-	util.AddNetworkString("ixMafiaInvite")     -- server -> client: show / hide the invitation card
 end
 
 ix.util.Include("sv_treasury.lua")
 ix.util.Include("sv_members.lua")
 ix.util.Include("sv_payroll.lua")
 ix.util.Include("sv_net.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("sh_commands.lua")
 ix.util.Include("cl_menu.lua")
-ix.util.Include("cl_invite.lua")

@@ -7,7 +7,8 @@
 	  sv_jail.lua     SERVER  jail cells, sentences, bail, keeping prisoners inside
 	  sv_wanted.lua   SERVER  the wanted list, sent to police only
 	  sv_hooks.lua    SERVER  every Helix hook this plugin uses
-	  sh_commands.lua SHARED  chat commands (run on the server)
+	  sv_actions.lua  SERVER  the C menu lines: frisk, cuff, jail, bail, deals, the wanted list...
+	  sh_commands.lua SHARED  admin commands for placing cells and the bail desk
 	  cl_law.lua      CLIENT  HUD lines: restrained, time left in jail, wanted list for police
 
 	Restrained players use Helix's own "restricted" state, so Helix already stops them using
@@ -120,6 +121,7 @@ ix.util.Include("sv_restrain.lua")
 ix.util.Include("sv_jail.lua")
 ix.util.Include("sv_wanted.lua")
 ix.util.Include("sv_hooks.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("sh_commands.lua")
 ix.util.Include("cl_law.lua")
 

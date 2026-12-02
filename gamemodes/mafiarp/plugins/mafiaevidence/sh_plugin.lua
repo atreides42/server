@@ -3,11 +3,12 @@
 
 	Gunfire drops shell casings where the shooter stood. Cracking a safe or picking a lock leaves
 	fingerprints on it, unless the thief carries gloves. Police bag casings (E) and dust for
-	prints (/Dust). Each piece is filed against whoever left it, without a name, until enough
+	prints (C menu). Each piece is filed against whoever left it, without a name, until enough
 	pieces point at the same person: then the lab names them and they go on the wanted list.
 	Anyone else can pick a casing up to get rid of it, so cleaning up after a job matters.
 
 	  sv_evidence.lua SERVER  casings, prints, bagging, cases, expiry
+	  sv_actions.lua  SERVER  the C menu lines: dust for prints, case files
 	  entities/       ix_mafia_evidence (draws a faint label for police close by)
 ]]
 
@@ -38,23 +39,10 @@ Config("mafiaEvidenceBagTime", 2, "Seconds to bag or pick up a casing.", 0, 30)
 Config("mafiaEvidenceDustTime", 4, "Seconds to dust something for prints.", 0, 30)
 
 ix.util.Include("sv_evidence.lua")
+ix.util.Include("sv_actions.lua")
 
 if (SERVER) then
 	ix.log.AddType("mafiaEvidence", function(client, text)
 		return string.format("%s %s", IsValid(client) and client:Name() or "The server", text)
 	end)
 end
-
-ix.command.Add("Dust", {
-	description = "Dust the door, safe or object you're looking at for fingerprints (police).",
-	OnRun = function(self, client)
-		return ix.evidence.Dust(client)
-	end
-})
-
-ix.command.Add("Evidence", {
-	description = "List the open case files (police).",
-	OnRun = function(self, client)
-		return ix.evidence.ListCases(client)
-	end
-})

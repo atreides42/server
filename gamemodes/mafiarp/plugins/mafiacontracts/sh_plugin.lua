@@ -2,11 +2,12 @@
 	MafiaRP Contracts: put a price on someone's head.
 	The money is taken when the contract is placed and held until the job is done, the contract
 	is cancelled, or it expires (then it's refunded, even to someone who's offline).
-	Anyone but the police can see the board (/Contracts), except the contracts on themselves.
+	Anyone but the police can see the board (C menu), except the contracts on themselves.
 	One person takes a job at a time and has a while to finish it, or it goes back on the board.
 	The killer gets paid only if they took the contract and it's still theirs.
 
 	  sv_contracts.lua  SERVER  everything: placing, taking, paying, expiry, refunds, saving
+	  sv_actions.lua    SERVER  the C menu lines: the board, putting a contract out
 	  cl_contracts.lua  CLIENT  the board window
 ]]
 
@@ -55,19 +56,5 @@ if (SERVER) then
 end
 
 ix.util.Include("sv_contracts.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("cl_contracts.lua")
-
-ix.command.Add("Contract", {
-	description = "Put a price on someone's head. The money is held until the job's done.",
-	arguments = {ix.type.player, ix.type.number, bit.bor(ix.type.text, ix.type.optional)},
-	OnRun = function(self, client, target, amount, note)
-		return ix.contracts.Place(client, target, amount, note)
-	end
-})
-
-ix.command.Add("Contracts", {
-	description = "See the contracts on the board.",
-	OnRun = function(self, client)
-		return ix.contracts.OpenBoard(client)
-	end
-})

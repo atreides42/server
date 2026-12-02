@@ -37,6 +37,6 @@ function PLUGIN:GetMafiaHUDLines(lines, character)
 
 	if (finish) then
 		local seconds = math.max(math.ceil(finish - CurTime()), 0)
-		lines[#lines + 1] = {"Bleeding out  ·  " .. seconds .. "s  ·  /GiveUp", ix.mafiaUI.colors.danger}
+		lines[#lines + 1] = {"Bleeding out  ·  " .. seconds .. "s  ·  C to give up", ix.mafiaUI.colors.danger}
 	end
 end

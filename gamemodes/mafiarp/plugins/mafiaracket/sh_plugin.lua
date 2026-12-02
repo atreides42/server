@@ -9,6 +9,7 @@
 
 	  sv_racket.lua  SERVER  everything: saving, leaning, collecting, statements, payments
 	  sv_numbers.lua SERVER  the numbers game, played at any shopkeeper
+	  sv_actions.lua SERVER  the C menu line on a shopkeeper: play the numbers
 	  cl_racket.lua  CLIENT  the shopkeeper's window
 	  entities/      ix_mafia_shopkeeper
 ]]
@@ -59,6 +60,7 @@ Config("mafiaNumbersHouseCut", 10, "Percent of every bet that goes to the family
 
 ix.util.Include("sv_racket.lua")
 ix.util.Include("sv_numbers.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("cl_racket.lua")
 
 ix.command.Add("ShopkeeperCreate", {
@@ -67,14 +69,6 @@ ix.command.Add("ShopkeeperCreate", {
 	arguments = ix.type.text,
 	OnRun = function(self, client, name)
 		return ix.racket.Create(client, name)
-	end
-})
-
-ix.command.Add("Numbers", {
-	description = "Play the numbers at a shopkeeper: pick three digits and a bet.",
-	arguments = {ix.type.string, bit.bor(ix.type.number, ix.type.optional)},
-	OnRun = function(self, client, number, bet)
-		return ix.racket.PlaceBet(client, number, bet)
 	end
 })
 

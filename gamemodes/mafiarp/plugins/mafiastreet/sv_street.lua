@@ -37,7 +37,7 @@ function ix.street.Rob(client)
 	end
 
 	if (ix.org.IsPolice(character:GetFaction())) then
-		return "Police /Frisk and /Confiscate. They don't rob people."
+		return "Police frisk and seize. They don't rob people."
 	end
 
 	local target, err = ix.law.GetLookTarget(client)
@@ -132,8 +132,28 @@ function ix.street.Bribe(client, amount)
 		expires = CurTime() + ix.config.Get("mafiaBribeWindow", 30)
 	}
 
-	officer:Notify(character:GetName() .. " holds out an envelope with " .. ix.currency.Get(amount) ..
-		" in it. /TakeBribe to take it, or ignore it.")
+	local asked, askErr = ix.interact.Ask(officer, {
+		title = "An envelope",
+		text = character:GetName() .. " holds out an envelope with " .. ix.currency.Get(amount) .. " in it.",
+		accept = "Take it",
+		decline = "Wave it off",
+		seconds = ix.config.Get("mafiaBribeWindow", 30)
+	}, function(bAccepted, bTimedOut)
+		if (bAccepted) then
+			return ix.street.TakeBribe(officer)
+		end
+
+		officer.ixMafiaBribe = nil
+
+		if (IsValid(client) and client:GetCharacter() == character) then
+			client:Notify(bTimedOut and "They never reach for it. You put the envelope away." or "They wave the envelope off.")
+		end
+	end)
+
+	if (!asked) then
+		officer.ixMafiaBribe = nil
+		return askErr
+	end
 
 	return "You hold out " .. ix.currency.Get(amount) .. "."
 end

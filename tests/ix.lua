@@ -82,6 +82,42 @@ function Cmd(client, name, ...)
 	return r
 end
 
+-- The C menu as the client sees it: what pressing C now would list for client.
+function Menu(client)
+	SimNet("ixMafiaInteractOpen", client, {})
+	client.ixMafiaNextInteract = nil
+	local sent = assert(LastNet("ixMafiaInteractMenu"), "no menu sent")
+	return sent.data[2], sent.data[1]
+end
+function Listed(client, id)
+	for _, line in ipairs(Menu(client).lines) do if line.id == id then return line end end
+end
+-- Opens the menu and picks a line, as the client would, through the real net messages.
+-- Field values are given in order. Returns what the line answered, or "NOTLISTED".
+function Act(client, id, ...)
+	if not Listed(client, id) then return "NOTLISTED" end
+	local n, raw = select("#", ...), {}
+	for i = 1, n do local v = select(i, ...) raw[i] = v == nil and "" or tostring(v) end
+	local values = {id, n}
+	for i = 1, n do values[#values + 1] = raw[i] end
+	client.ixMafiaNextInteractRun = nil
+	local run, result = ix.interact.Run
+	ix.interact.Run = function(...) result = run(...) return result end
+	SimNet("ixMafiaInteractRun", client, values)
+	ix.interact.Run = run
+	return result
+end
+-- Answers the accept / decline card in front of client.
+function Answer(client, bAccept)
+	local prompt = ix.interact.prompts[client]
+	if not prompt then return "NOPROMPT" end
+	local reply, result = ix.interact.Reply
+	ix.interact.Reply = function(to, message) if to == client and result == nil then result = message end return reply(to, message) end
+	SimNet("ixMafiaPromptAnswer", client, {prompt.id, bAccept})
+	ix.interact.Reply = reply
+	return result
+end
+
 ix.currency = {}
 function ix.currency.Set(sym) ix.currency.symbol = sym end
 function ix.currency.Get(n) return "$" .. tostring(n) end
