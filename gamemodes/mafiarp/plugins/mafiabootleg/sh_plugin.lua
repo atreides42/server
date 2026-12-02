@@ -41,4 +41,9 @@ ix.config.Add("mafiaRaidReward", 150, "Money an officer is paid by the city for 
 	category = category
 })
 
+ix.config.Add("mafiaRaidMinAge", 180, "Seconds a still must have been running before smashing it pays a bounty (stops officers planting their own).", nil, {
+	data = {min = 0, max = 3600},
+	category = category
+})
+
 ix.util.Include("sv_bootleg.lua")

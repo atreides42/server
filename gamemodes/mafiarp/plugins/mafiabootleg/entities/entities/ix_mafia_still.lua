@@ -25,6 +25,7 @@ if (SERVER) then
 		self:SetSolid(SOLID_VPHYSICS)
 		self:SetUseType(SIMPLE_USE)
 		self.health = 150
+		self.placedAt = CurTime()
 
 		local physics = self:GetPhysicsObject()
 
@@ -113,6 +114,13 @@ if (SERVER) then
 			end
 
 			local reward = ix.config.Get("mafiaRaidReward", 150)
+
+			-- No bounty for a still the officer set up (on any of their characters), or one
+			-- that only just went down: otherwise buying and smashing stills is free money.
+			if (self.ownerSteamID == client:SteamID64() or
+				CurTime() - (self.placedAt or 0) < ix.config.Get("mafiaRaidMinAge", 180)) then
+				reward = 0
+			end
 
 			if (reward > 0) then
 				character:GiveMoney(reward)

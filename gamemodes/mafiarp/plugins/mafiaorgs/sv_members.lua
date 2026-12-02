@@ -22,6 +22,14 @@ function PLUGIN:CharacterVarChanged(character, key, oldValue, value)
 	if (key == "faction" and oldValue != value) then
 		character:SetRank(1)
 		ix.org.invites[character:GetID()] = nil
+
+		-- New family members need the balance for the HUD and menu straight away.
+		local client = character:GetPlayer()
+		local faction = ix.faction.indices[value]
+
+		if (IsValid(client) and faction and faction.isFamily and ix.org.SendBalanceTo) then
+			ix.org.SendBalanceTo(client, faction.uniqueID)
+		end
 	end
 end
 
@@ -309,7 +317,7 @@ function ix.org.Remove(client, id)
 	end
 
 	if (id == actor:GetID()) then
-		client:Notify("Use /Leave to leave.")
+		client:Notify("Use /LeaveOrg to leave.")
 		return
 	end
 
