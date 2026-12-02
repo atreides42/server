@@ -38,6 +38,8 @@ gamemodes/mafiarp/
   seconds with no defenders, rivals or police present. Owned turf pays its `income` into the treasury.
 - **Bootlegging.** The Copper Still brews moonshine (contraband) over time, faster on your family's turf.
   Anyone can take the jars, the owner packs it up with Alt+E, and police smash it for a bounty.
+  Stills survive server restarts. The bounty isn't paid for a still the officer set up themselves
+  (any of their characters) or one younger than `mafiaRaidMinAge` seconds.
 - **Law.** Police `/Frisk` and `/Confiscate` contraband from the person they look at, for a share of its value.
 
 ## Admin setup

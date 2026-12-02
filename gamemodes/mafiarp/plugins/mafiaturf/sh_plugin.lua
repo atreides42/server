@@ -62,8 +62,15 @@ function ix.turf.FindAt(position)
 	end
 
 	for name, area in pairs(ix.area.stored) do
-		if (area.type == "turf" and position:WithinAABox(area.startPosition, area.endPosition)) then
-			return name
+		if (area.type == "turf") then
+			-- The client keeps the corners in the order they were drawn, so sort them here.
+			local a, b = area.startPosition, area.endPosition
+
+			if (position.x >= math.min(a.x, b.x) and position.x <= math.max(a.x, b.x)
+				and position.y >= math.min(a.y, b.y) and position.y <= math.max(a.y, b.y)
+				and position.z >= math.min(a.z, b.z) and position.z <= math.max(a.z, b.z)) then
+				return name
+			end
 		end
 	end
 end

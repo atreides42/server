@@ -56,9 +56,12 @@ local function GetContraband(character)
 	return found
 end
 
-ix.log.AddType("mafiaLaw", function(client, text)
-	return string.format("%s %s", client:Name(), text)
-end)
+-- ix.log only exists on the server.
+if (SERVER) then
+	ix.log.AddType("mafiaLaw", function(client, text)
+		return string.format("%s %s", client:Name(), text)
+	end)
+end
 
 ix.command.Add("Frisk", {
 	description = "Pat down the person you're looking at for contraband.",
