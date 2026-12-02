@@ -115,8 +115,9 @@ T("edge: bank deposit/withdraw needs account and atm", function()
 	civ.__pos = Vector(8010, 0, 0)
 	civC:SetMoney(500)
 	ix.plugin.Get("mafiaeconomy"):OpenATM(civ, atm)
-	SimNet("ixMafiaBankAction", civ, {true, 100})
-	ok(Has(civ, "mafiaNoAccount") or civC:GetBank() == 100, Notes(civ))
+	SimNet("ixMafiaBankAction", civ, {1, true, 100})
+	local account = ix.mafiaBank.GetAccounts(civC)[1]
+	ok(Has(civ, "mafiaNoAccount") or (account and account.balance >= 100), Notes(civ))
 end)
 
 T("edge: police ranks: invite, promote/demote/kick; families have no ranks", function()

@@ -1,10 +1,15 @@
 --[[
 	SERVER ONLY. Accounts, money and the item bank. The client only asks.
-	  * An account exists once the character has a safe deposit box: char data "mafiaBankBox"
-	    holds its inventory ID. Accounts are opened at a banker NPC.
-	  * Every ATM request is accepted only from a player standing at the ATM they opened.
-	  * The box is a normal Helix inventory, opened with ix.storage, so Helix itself checks
-	    every item moved in or out, and closes it if the player walks away.
+	  * A character's accounts are a list in char data "mafiaAccounts" (see sh_plugin.lua). Each
+	    has its own balance and its own safe deposit box, a Helix inventory with owner 0.
+	    Accounts are opened at a banker NPC, up to mafiaAccountMax.
+	  * Characters from before multiple accounts had one balance (char var "bank") and one box
+	    (char data "mafiaBankBox"). The first time they're touched those become account 1,
+	    balance and items included, and the old box keeps its old 30 slots.
+	  * Every ATM request is accepted only from a player standing at the ATM they opened, and
+	    names an account by its number, which is checked against the character's own list.
+	  * Boxes open with ix.storage, so Helix itself checks every item moved in or out, and
+	    closes the box if the player walks away.
 ]]
 
 local PLUGIN = PLUGIN
@@ -14,11 +19,44 @@ ix.log.AddType("mafiaBank", function(client, action, amount)
 	return string.format("%s %s %s at the bank.", client:Name(), action, amount)
 end)
 
+-- Reads the account list, moving an old single account into it the first time.
+local function Accounts(character)
+	if (!character) then
+		return {}
+	end
+
+	local accounts = character:GetData("mafiaAccounts")
+
+	if (accounts) then
+		return accounts
+	end
+
+	accounts = {}
+
+	local oldBox = character:GetData("mafiaBankBox")
+
+	if (oldBox) then
+		accounts[1] = {box = oldBox, balance = math.max(character:GetBank(), 0), w = 6, h = 5}
+		character:SetBank(0)
+		character:SetData("mafiaBankBox", nil)
+		character:SetData("mafiaAccounts", accounts)
+		character:Save()
+	end
+
+	return accounts
+end
+
+-- Writes the list back so the owner's client gets the new balances right away.
+local function Store(character, accounts)
+	character:SetData("mafiaAccounts", accounts)
+end
+
 local function HasAccount(character)
-	return character != nil and character:GetData("mafiaBankBox") != nil
+	return #Accounts(character) > 0
 end
 
 ix.mafiaBank.HasAccount = HasAccount
+ix.mafiaBank.Accounts = Accounts
 
 local function IsNear(client, entity)
 	return IsValid(entity) and client:Alive() and client:GetPos():DistToSqr(entity:GetPos()) <= USE_DISTANCE
@@ -32,17 +70,24 @@ local function Throttle(client)
 	client.ixMafiaNextBank = CurTime() + 0.3
 end
 
+-- Old accounts are moved over as soon as the character loads, so the menus see the new list.
+function PLUGIN:PlayerLoadedCharacter(client, character)
+	Accounts(character)
+end
+
 --[[ Banker: opening accounts ]]
 
 function PLUGIN:OpenBanker(client, banker)
 	client.ixMafiaBanker = banker
 
-	local character = client:GetCharacter()
+	local count = #Accounts(client:GetCharacter())
+	local max = ix.config.Get("mafiaAccountMax", 2)
 
 	net.Start("ixMafiaBankerOpen")
 		net.WriteEntity(banker)
-		net.WriteBool(HasAccount(character))
-		net.WriteUInt(ix.config.Get("mafiaAccountFee", 50), 32)
+		net.WriteUInt(math.min(count, 15), 4)
+		net.WriteUInt(math.min(max, 15), 4)
+		net.WriteUInt(ix.mafiaBank.NextFee(count), 32)
 	net.Send(client)
 end
 
@@ -58,15 +103,21 @@ net.Receive("ixMafiaBankerAccount", function(_, client)
 		return
 	end
 
-	if (HasAccount(character) or character.ixMafiaOpeningAccount) then
-		client:Notify("You already have an account.")
+	if (character.ixMafiaOpeningAccount) then
 		return
 	end
 
-	local fee = ix.config.Get("mafiaAccountFee", 50)
+	local count = #Accounts(character)
+
+	if (count >= ix.config.Get("mafiaAccountMax", 2)) then
+		client:Notify("You already have as many accounts as the bank will open for you.")
+		return
+	end
+
+	local fee = ix.mafiaBank.NextFee(count)
 
 	if (fee > 0 and !character:HasMoney(fee)) then
-		client:Notify("Opening an account costs " .. ix.currency.Get(fee) .. ".")
+		client:Notify("Opening this account costs " .. ix.currency.Get(fee) .. ".")
 		return
 	end
 
@@ -78,23 +129,26 @@ net.Receive("ixMafiaBankerAccount", function(_, client)
 	end
 
 	-- Owner 0: the box isn't loaded with the character's own inventories, only when opened.
-	ix.inventory.New(0, "mafia:bankbox", function(inventory)
+	ix.inventory.New(0, "mafia:account", function(inventory)
 		character.ixMafiaOpeningAccount = nil
 		inventory.vars.isBag = true -- keeps bags out of the box, like Helix containers
 
-		character:SetData("mafiaBankBox", inventory:GetID())
+		local accounts = Accounts(character)
+		local starting = #accounts == 0 and ix.config.Get("mafiaStartingBank", 0) or 0
 
-		local starting = ix.config.Get("mafiaStartingBank", 500)
+		accounts[#accounts + 1] = {
+			box = inventory:GetID(),
+			balance = math.max(starting, 0),
+			w = ix.mafiaBank.boxWidth,
+			h = ix.mafiaBank.boxHeight
+		}
 
-		if (starting > 0) then
-			character:SetBank(character:GetBank() + starting)
-		end
-
+		Store(character, accounts)
 		character:Save()
 
 		if (IsValid(client) and client:GetCharacter() == character) then
-			ix.log.Add(client, "mafiaBank", "opened an account for", ix.currency.Get(fee))
-			client:Notify("Your account is open. Use any ATM to reach your money and your safe deposit box.")
+			ix.log.Add(client, "mafiaBank", "opened account #" .. #accounts .. " for", ix.currency.Get(fee))
+			client:Notify("Account #" .. #accounts .. " is open. Use any ATM to reach its money and its safe deposit box.")
 
 			if (IsValid(client.ixMafiaBanker)) then
 				PLUGIN:OpenBanker(client, client.ixMafiaBanker)
@@ -118,16 +172,11 @@ function PLUGIN:OpenATM(client, atm)
 	net.Send(client)
 end
 
-net.Receive("ixMafiaBankAction", function(_, client)
-	local bDeposit = net.ReadBool()
-	local amount = net.ReadUInt(32)
-	local character = client:GetCharacter()
+-- The account a request names, if it's one of this character's and they're at their ATM.
+local function RequestedAccount(client, character, index)
+	local accounts = Accounts(character)
 
-	if (!character or Throttle(client)) then
-		return
-	end
-
-	if (!HasAccount(character)) then
+	if (#accounts == 0) then
 		client:NotifyLocalized("mafiaNoAccount")
 		return
 	end
@@ -137,18 +186,44 @@ net.Receive("ixMafiaBankAction", function(_, client)
 		return
 	end
 
+	local account = accounts[index]
+
+	if (!account) then
+		return
+	end
+
+	return account, accounts
+end
+
+net.Receive("ixMafiaBankAction", function(_, client)
+	local index = net.ReadUInt(4)
+	local bDeposit = net.ReadBool()
+	local amount = net.ReadUInt(32)
+	local character = client:GetCharacter()
+
+	if (!character or Throttle(client)) then
+		return
+	end
+
+	local account, accounts = RequestedAccount(client, character, index)
+
+	if (!account) then
+		return
+	end
+
 	if (amount < 1) then
 		client:NotifyLocalized("mafiaInvalidAmount")
 		return
 	end
 
-	local bank = character:GetBank()
+	local bank = account.balance or 0
+	local label = "account #" .. index
 
 	if (bDeposit) then
 		amount = math.min(amount, ix.config.Get("mafiaBankMax", 5000000) - bank)
 
 		if (amount <= 0) then
-			client:Notify("Your account is full.")
+			client:Notify("Account #" .. index .. " is full.")
 			return
 		end
 
@@ -158,25 +233,27 @@ net.Receive("ixMafiaBankAction", function(_, client)
 		end
 
 		character:TakeMoney(amount)
-		character:SetBank(bank + amount)
-		ix.log.Add(client, "mafiaBank", "deposited", ix.currency.Get(amount))
+		account.balance = bank + amount
+		Store(character, accounts)
+		ix.log.Add(client, "mafiaBank", "deposited into " .. label, ix.currency.Get(amount))
 	else
 		if (bank < amount) then
-			client:Notify("Your account doesn't have " .. ix.currency.Get(amount) .. ".")
+			client:Notify("Account #" .. index .. " doesn't have " .. ix.currency.Get(amount) .. ".")
 			return
 		end
 
-		character:SetBank(bank - amount)
+		account.balance = bank - amount
+		Store(character, accounts)
 		character:GiveMoney(amount)
-		ix.log.Add(client, "mafiaBank", "withdrew", ix.currency.Get(amount))
+		ix.log.Add(client, "mafiaBank", "withdrew from " .. label, ix.currency.Get(amount))
 	end
 
 	client:EmitSound("ambient/levels/labs/coinslot1.wav", 55)
 end)
 
---[[ ATM: safe deposit box ]]
+--[[ ATM: safe deposit boxes ]]
 
-local function OpenBox(client, atm, inventory)
+local function OpenBox(client, atm, inventory, index)
 	-- The storage context remembers which entity it's attached to. Drop any old one so
 	-- the box is tied to the ATM the player is using now.
 	if (inventory.storageInfo and !ix.storage.InUse(inventory)) then
@@ -184,7 +261,7 @@ local function OpenBox(client, atm, inventory)
 	end
 
 	ix.storage.Open(client, inventory, {
-		name = "Safe Deposit Box",
+		name = "Safe Deposit Box #" .. index,
 		entity = atm,
 		bMultipleUsers = false,
 		searchTime = 0.5,
@@ -193,38 +270,36 @@ local function OpenBox(client, atm, inventory)
 end
 
 net.Receive("ixMafiaBankBox", function(_, client)
+	local index = net.ReadUInt(4)
 	local character = client:GetCharacter()
 
 	if (!character or Throttle(client)) then
 		return
 	end
 
-	local boxID = character:GetData("mafiaBankBox")
+	local account = RequestedAccount(client, character, index)
+
+	if (!account) then
+		return
+	end
+
 	local atm = client.ixMafiaATM
-
-	if (!boxID) then
-		client:NotifyLocalized("mafiaNoAccount")
-		return
-	end
-
-	if (!IsNear(client, atm)) then
-		client:NotifyLocalized("mafiaTooFar")
-		return
-	end
-
-	local inventory = ix.item.inventories[boxID]
+	local inventory = ix.item.inventories[account.box]
 
 	if (inventory) then
-		OpenBox(client, atm, inventory)
+		OpenBox(client, atm, inventory, index)
 		return
 	end
 
 	-- First use since the server started: load it from the database.
-	ix.inventory.Restore(boxID, ix.mafiaBank.boxWidth, ix.mafiaBank.boxHeight, function(restored)
+	local w = account.w or ix.mafiaBank.boxWidth
+	local h = account.h or ix.mafiaBank.boxHeight
+
+	ix.inventory.Restore(account.box, w, h, function(restored)
 		restored.vars.isBag = true
 
 		if (IsValid(client) and client:GetCharacter() == character and IsNear(client, atm)) then
-			OpenBox(client, atm, restored)
+			OpenBox(client, atm, restored, index)
 		end
 	end)
 end)
