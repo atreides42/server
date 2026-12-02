@@ -1,9 +1,7 @@
 --[[
 	Character vars. Helix needs these registered on both server and client so that
 	character:GetGender() etc. work everywhere. Only names, defaults and menu order live here.
-	All checks are in sv_validation.lua and all drawing is in cl_menu.lua.
-
-	Helix sorts creation fields by "index": name is 1, description is 2, model is 3.
+	All checks are in sv_validation.lua and all drawing is in derma/cl_charmenu.lua.
 ]]
 
 -- Dropdown fields, in menu order (two columns, left to right).
@@ -27,7 +25,8 @@ ix.char.RegisterVar("age", {
 	fieldType = ix.type.number,
 	default = 30,
 	index = 2.1,
-	category = "description"
+	category = "description",
+	bNoDisplay = true -- drawn by the custom menu, not Helix's
 })
 
 for i, info in ipairs(ix.mafiaChar.choiceFields) do
@@ -37,15 +36,6 @@ for i, info in ipairs(ix.mafiaChar.choiceFields) do
 		default = "",
 		index = 2.2 + i * 0.01,
 		category = "description",
-		bNoDisplay = true -- drawn together in one grid by cl_menu.lua
+		bNoDisplay = true -- drawn by the custom menu, not Helix's
 	})
 end
-
--- Display-only entry that holds the dropdown grid. Stores nothing.
-ix.char.RegisterVar("mafiaBackground", {
-	default = "",
-	index = 2.2,
-	category = "description",
-	bNoNetworking = true,
-	bNotModifiable = true
-})
