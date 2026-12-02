@@ -28,6 +28,7 @@ gamemodes/mafiarp/
   plugins/mafialaw/           frisking, cuffs and rope, escorting, jail and bail, wanted list
   plugins/mafiawounds/        downed state: bleed out, revive, finish off
   plugins/mafiaui/            shared minimal theme, base panels, HUD, drunk effect, the C menu and accept cards
+  plugins/mafiascoreboard/    Tab scoreboard: names and faces only of people you know, police always shown
 ```
 
 1. **Turf:** `/AreaEdit`, draw a box, set the type to **Turf** and its income. `/TurfSetOwner <turf> <family|none>`; anyone sees who holds what in the C menu.

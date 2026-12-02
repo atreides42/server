@@ -4,6 +4,7 @@ FACTION.description = "The city's police. Underpaid, outgunned and, sometimes, h
 FACTION.color = Color(80, 105, 140)
 FACTION.isDefault = false
 FACTION.isPolice = true
+FACTION.isGloballyRecognized = true -- everyone knows a cop: name and face on the scoreboard, name in chat
 FACTION.paidByCity = true -- pay comes from the city, not a treasury
 
 FACTION.ranks = {
