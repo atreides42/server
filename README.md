@@ -19,6 +19,7 @@ gamemodes/mafiarp/
   plugins/mafiaevidence/      shell casings, fingerprints, detective case files
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
   plugins/mafiarespect/       family standing: tiers, perks, /Families
+  plugins/mafiastash/         family stashes, break-ins, police raids with a warrant
   plugins/mafiastreet/        robbing the helpless, bribing police, Internal Affairs
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
   plugins/mafiabootleg/       moonshine stills, liquor runs to speakeasies, police raids
@@ -121,6 +122,12 @@ gamemodes/mafiarp/
   Known (50), Respected (150), Feared (400), Untouchable (1000). Each tier above the first makes
   protected shops pay `mafiaRespectRacketBonus`% more and shopkeepers `mafiaRespectSilence` points less
   likely to talk. `/Families` shows the standings; the Family tab shows your own.
+- **Stashes.** Admins place one per family (`/StashCreate <family>`). Members open it with E: shared
+  storage for guns, marked bills and liquor. Rival crews can work the padlock with a Lockpick Set
+  (`mafiaStashPickTime` seconds, and the owners are told the moment it starts); if it opens they have
+  `mafiaStashLootTime` seconds to take what they can. Police need a **warrant** on the family to raid it,
+  and get one for an hour when an informant talks or an evidence case names a family member. A raid
+  seizes every piece of contraband inside, pays the usual seizure share and makes the paper.
 - **Payphones.** Admins place them (`/PayphoneCreate`). For `mafiaPhoneCost` you can call the police
   (they get what you said and a marker on the phone, but not who you are; staff logs do show it) or
   ring everyone online in your family or department.
@@ -157,6 +164,7 @@ gamemodes/mafiarp/
    `/PayphoneCreate` on a wall or floor for payphones.
    `/ShopkeeperCreate <name>` places a shopkeeper for rackets (`/ShopkeeperRemove` to remove).
    `/DiceTableCreate` places a dice table; put it inside a turf so a family can run it.
+   `/StashCreate <family>` places a family's stash somewhere out of the way.
    Name an area (`/AreaEdit`) around each so alarms say where they are.
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks, gloves and safecracking tools, and to buy moonshine.
 6. **Leaders:** `/PlyTransfer` someone into a family, then `/SetRank <name> 6` to make them Don. `/TreasurySet <family> <amount>` (superadmin).
@@ -181,7 +189,7 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/PayphoneCreate`, `/PayphoneRemove` | admins |
 | `/Escort` (police for cuffs, anyone for rope), `/Untie`, `/Bail <name>`, `/JailTime` | anyone |
 | `/JailAddSpot`, `/JailClearSpots`, `/JailSetRelease` | admins |
-| `/ShopkeeperCreate <name>`, `/ShopkeeperRemove`, `/DiceTableCreate`, `/DiceTableRemove` | admins |
+| `/ShopkeeperCreate <name>`, `/ShopkeeperRemove`, `/DiceTableCreate`, `/DiceTableRemove`, `/StashCreate <family>`, `/StashRemove` | admins |
 | `/Roll <bet>` | anyone, at a dice table |
 | `/SafeCreate <safe\|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family\|none>`, `/CrimeRemove` | admins |
 | `/TurfList`, `/Families` | anyone |
@@ -380,6 +388,15 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaRespectRacketBonus` | 10 | Extra percent protected shops pay for each tier above the first. |
 | `mafiaRespectSilence` | 5 | Points off a shopkeeper's chance to talk to police for each tier above the first. |
 | `mafiaRespectKill` | 3 | Respect for killing a member of a rival family (once per victim per 10 minutes). |
+
+**MafiaRP Stash**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaStashPickTime` | 20 | Seconds to pick another family's stash padlock. The owners are told when it starts. |
+| `mafiaStashLootTime` | 60 | Seconds thieves have to take things after the padlock opens. |
+| `mafiaStashRaidTime` | 8 | Seconds police spend searching a stash. |
+| `mafiaStashRaidCooldown` | 1800 | Seconds after a raid before the same stash can be raided again. |
 
 **MafiaRP Street**
 
