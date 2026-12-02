@@ -10,7 +10,12 @@
 	shopkeepers less willing to talk to the police. A new tier makes the paper.
 	/Families shows everyone the standings. Members see their own in the Family tab's holdings.
 
+	Truces: an Underboss or Don offers one with /Truce <family> and the other side's takes it with
+	/AcceptTruce <family>. While it lasts neither family can take the other's turf or shops, and a
+	member killing one of theirs breaks it at a heavy cost in respect.
+
 	  sv_respect.lua SERVER  points, tiers, decay, saving, kills between families
+	  sv_truce.lua   SERVER  truces: offers, acceptance, breaking them
 	Other plugins call ix.respect.Add(factionIndex, amount, reason) if this plugin is loaded.
 ]]
 
@@ -43,15 +48,34 @@ end
 Config("mafiaRespectDecay", 3, "Percent of each family's respect that cools off every hour.", 0, 100)
 Config("mafiaRespectRacketBonus", 10, "Extra percent protected shops pay for each tier above the first.", 0, 100)
 Config("mafiaRespectSilence", 5, "Points off a shopkeeper's chance to talk to police for each tier above the first.", 0, 50)
+Config("mafiaTruceTime", 3600, "Seconds a truce between two families lasts.", 300, 86400)
+Config("mafiaTruceBreakPenalty", 30, "Respect a family loses for killing someone from a family they're at truce with.", 0, 1000)
 Config("mafiaRespectKill", 3, "Respect for killing a member of a rival family (once per victim per 10 minutes).", 0, 100)
 
 ix.util.Include("sv_respect.lua")
+ix.util.Include("sv_truce.lua")
 
 if (SERVER) then
 	ix.log.AddType("mafiaRespect", function(client, text)
 		return text
 	end)
 end
+
+ix.command.Add("Truce", {
+	description = "Offer another family a truce (Underboss or Don).",
+	arguments = ix.type.text,
+	OnRun = function(self, client, family)
+		return ix.respect.OfferTruce(client, family)
+	end
+})
+
+ix.command.Add("AcceptTruce", {
+	description = "Accept the truce another family offered (Underboss or Don).",
+	arguments = ix.type.text,
+	OnRun = function(self, client, family)
+		return ix.respect.AcceptTruce(client, family)
+	end
+})
 
 ix.command.Add("Families", {
 	description = "Who runs this city: every family's standing on the street.",

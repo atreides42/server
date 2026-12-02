@@ -235,6 +235,10 @@ function ix.stash.CanBreakIn(client, entity)
 	if (character:GetFaction() == entity:GetFamily()) then
 		return "It's yours. Just open it."
 	end
+
+	if (ix.respect and ix.respect.AtTruce(character:GetFaction(), entity:GetFamily())) then
+		return "Not while there's a truce."
+	end
 end
 
 function ix.stash.WarnOwners(entity)

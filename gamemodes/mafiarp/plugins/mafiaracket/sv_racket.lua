@@ -161,6 +161,10 @@ function actions.lean(client, character, shop)
 		return "They already pay us."
 	end
 
+	if (ix.respect and ix.respect.AtTruce(faction.index, shop:GetProtector())) then
+		return "We have a truce with the " .. ix.faction.indices[shop:GetProtector()].name .. ". Not their shops."
+	end
+
 	if ((shop.nextTakeover or 0) > CurTime()) then
 		return "They're still shaken from the last visit. Give it a few minutes."
 	end

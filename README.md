@@ -122,6 +122,10 @@ gamemodes/mafiarp/
   Known (50), Respected (150), Feared (400), Untouchable (1000). Each tier above the first makes
   protected shops pay `mafiaRespectRacketBonus`% more and shopkeepers `mafiaRespectSilence` points less
   likely to talk. `/Families` shows the standings; the Family tab shows your own.
+- **Truces.** An Underboss or Don offers another family a truce (`/Truce <family>`); their Underboss or
+  Don has two minutes to `/AcceptTruce <family>`. For `mafiaTruceTime` seconds neither family can take
+  the other's turf, shops or stash. Killing one of their members breaks it: the killer's family loses
+  `mafiaTruceBreakPenalty` respect and the Herald prints who broke their word.
 - **Stashes.** Admins place one per family (`/StashCreate <family>`). Members open it with E: shared
   storage for guns, marked bills and liquor. Rival crews can work the padlock with a Lockpick Set
   (`mafiaStashPickTime` seconds, and the owners are told the moment it starts); if it opens they have
@@ -199,6 +203,7 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/Roll <bet>` | anyone, at a dice table |
 | `/SafeCreate <safe\|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family\|none>`, `/CrimeRemove` | admins |
 | `/TurfList`, `/Families`, `/Guide` | anyone |
+| `/Truce <family>`, `/AcceptTruce <family>` | Underboss and Don |
 | `/r`, `/Wiretap` | police |
 | `/Sweep` | family members |
 | `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
@@ -396,6 +401,8 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaRespectDecay` | 3 | Percent of each family's respect that cools off every hour. |
 | `mafiaRespectRacketBonus` | 10 | Extra percent protected shops pay for each tier above the first. |
 | `mafiaRespectSilence` | 5 | Points off a shopkeeper's chance to talk to police for each tier above the first. |
+| `mafiaTruceTime` | 3600 | Seconds a truce between two families lasts. |
+| `mafiaTruceBreakPenalty` | 30 | Respect a family loses for killing someone from a family they're at truce with. |
 | `mafiaRespectKill` | 3 | Respect for killing a member of a rival family (once per victim per 10 minutes). |
 
 **MafiaRP Stash**

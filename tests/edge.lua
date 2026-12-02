@@ -455,3 +455,36 @@ T("tie-ins: wiretap and sweep, holdings list stash and dice, radio, guide", func
 	ok(Has(cop, "chat:Police") and Has(don, "chat:Family") and Has(civ, "chat:Civilian"))
 	ok(not Has(cop, "Off the books"), "police don't get the crook lines")
 end)
+
+T("truces: offer, accept, protects shops and turf, broken by a kill", function()
+	reset()
+	ix.respect.points = {moretti = 100, vitale = 100}
+	local g2, g2C = Join("Boss", F.vitale, {pos = Vector(0, 0, 0)})
+	g2C:SetRank(#ix.faction.indices[F.vitale].ranks)
+	local r = Cmd(goon, "Truce", "moretti")
+	goonC:SetRank(1)
+	r = Cmd(goon, "Truce", "moretti")
+	ok(r:find("Underboss"), r)
+	r = Cmd(g2, "Truce", "moretti")
+	ok(Has(don, "AcceptTruce"), Notes(don))
+	Cmd(don, "AcceptTruce", "vitale")
+	ok(ix.respect.AtTruce(F.moretti, F.vitale), "truce on")
+	Cmd(civ, "Families")
+	ok(Has(civ, "truce with the"), Notes(civ))
+	-- shop
+	local shop = ents.FindByClass("ix_mafia_shopkeeper")[1]
+	shop:SetProtector(F.moretti) shop.nextTakeover = 0
+	goon.__pos = shop:GetPos() don.__pos = Vector(99999, 0, 0)
+	ix.racket.Open(goon, shop)
+	Advance(1)
+	SimNet("ixMafiaShopAction", goon, {"lean"})
+	eq(shop:GetProtector(), F.moretti, "truce protects shop")
+	ok(Has(goon, "truce"), Notes(goon))
+	-- kill breaks it
+	local d = DamageInfo() d:SetDamage(1000) d:SetAttacker(goon)
+	don.ixMafiaRespectUntil = nil
+	don:TakeDamageInfo(d) don:TakeDamageInfo(d)
+	ok(not ix.respect.AtTruce(F.moretti, F.vitale), "broken")
+	eq(ix.respect.Get(F.vitale), 70, "penalty")
+	don:Spawn()
+end)
