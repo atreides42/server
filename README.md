@@ -10,6 +10,7 @@ gamemodes/mafiarp/
                               family and the template for adding more: sh_family.lua)
   schema/items/               weapons, ammo, consumables (base_consumables), tools
   plugins/mafiacharcreate/    character creation (see its README)
+  plugins/mafiaoutfit/        heads and clothing: pick a face, buy clothes, mix and match (see its README)
   plugins/mafiaorgs/          police ranks and invites, the family fund, payroll, the Family menu tab
   plugins/mafiagambling/      dice tables run by whoever holds the turf
   plugins/mafiaevidence/      shell casings, fingerprints, detective case files
@@ -39,6 +40,7 @@ gamemodes/mafiarp/
    and stand at each drop-off spot for `/DrugDropAdd <name>` (`/DrugDropClear` removes them all).
    `/PayphoneCreate` on a wall or floor for payphones.
    `/ShopkeeperCreate <name>` places a shopkeeper for rackets (`/ShopkeeperRemove` to remove).
+   `/ClothierCreate <name> [line]` places a clothing store clerk (`/ClothierRemove` to remove).
    `/DiceTableCreate` places a dice table; put it inside a turf so a family can run it.
    `/StashCreate <family>` places a family's stash somewhere out of the way.
    Properties: stand by the front door and `/PropertyCreate <price> <name>` for its deed sign, then
@@ -50,6 +52,8 @@ gamemodes/mafiarp/
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, rope, lockpicks, gloves, safecracking tools and liquor.
 6. **Members:** `/PlyWhitelist <player> <family>` lets someone make a family character; `/PlyTransfer` moves one in or out. `/TreasurySet <family> <amount>` (superadmin).
 7. All numbers are in the Helix config menu under the *MafiaRP* categories.
+
+Heads and clothing: build the rigs and parts with `tools/outfit` (see `tools/outfit/README.md`).
 
 Testing: `tests/run.sh` (python3 + luajit) syntax-checks everything and plays out every system in a mock server. See `tests/README.md`.
 
@@ -261,6 +265,13 @@ Drug prices live on each item in `plugins/mafiadrugs/items/drugs/` (add a drug b
 | `mafiaInviteTime` | 60 | Seconds a player has to accept an invitation. |
 | `mafiaLeaveCooldown` | 900 | Seconds before a character who left or was removed can be invited again. |
 | `mafiaTreasuryMax` | 1000000 | Most a family treasury can hold. |
+
+**MafiaRP Outfits**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaOutfitCorpseTime` | 120 | Seconds a dressed body stays on the ground after death. |
+| `mafiaClothierPricePercent` | 100 | Percent of each clothing item's price that clothing stores charge. |
 
 **MafiaRP Phones**
 
