@@ -38,6 +38,9 @@ gamemodes/mafiarp/
   police by whitelist or invitation. Each faction file has a `FACTION.ranks` table (lowest first) with
   pay and permissions: `invite`, `kick`, `promote`, `treasury`, `frisk`, `raid`. The top rank has all of them.
   You can only manage people below your rank and only promote them to below your own.
+  A family Associate has to **make their bones** before anyone can promote them: kill a member of a
+  rival family or finish a contract (`mafiaMadeRequired`). The family is told when they do. Being made
+  doesn't carry over to another family. Admins can still `/SetRank` anyone.
 - **Money.** Payroll runs for everyone at once every `mafiaPayInterval` seconds. Civilians and police are
   paid by the city; family members are paid from the family treasury, top ranks first. Treasuries fill from
   deposits and turf income and keep a 30-line ledger. A share of cash on hand (`mafiaDeathDropPercent`)
@@ -363,6 +366,7 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaPayInterval` | 600 | Seconds between paychecks. |
 | `mafiaInviteTime` | 60 | Seconds a player has to accept an invitation. |
 | `mafiaLeaveCooldown` | 900 | Seconds before a character who left or was removed can be invited again. |
+| `mafiaMadeRequired` | true | Families can only promote an Associate who has made their bones (killed a rival or finished a contract). |
 | `mafiaTreasuryMax` | 1000000 | Most a family treasury can hold. |
 
 **MafiaRP Phones**
