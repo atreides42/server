@@ -256,6 +256,16 @@ function ix.stash.BrokenInto(client, entity)
 	Open(client, entity, "Someone else's stash")
 end
 
+-- Members see their stash in the Family tab, and an informant gives it up with the rest.
+function PLUGIN:GetMafiaHoldings(factionIndex, holdings)
+	for _, entity in ipairs(ents.FindByClass("ix_mafia_stash")) do
+		if (entity:GetFamily() == factionIndex) then
+			local place = ix.crime and ix.crime.PlaceName and ix.crime.PlaceName(entity:GetPos())
+			holdings[#holdings + 1] = {"Stash", place or "somewhere quiet"}
+		end
+	end
+end
+
 --[[ E on a stash ]]
 
 function ix.stash.Use(client, entity)

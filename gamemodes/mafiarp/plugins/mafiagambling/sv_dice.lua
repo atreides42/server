@@ -208,8 +208,26 @@ function ix.gambling.Roll(client, bet)
 	entity:EmitSound("physics/wood/wood_box_impact_soft" .. math.random(1, 3) .. ".wav", 60)
 	Announce(entity, character:GetName() .. " puts down " .. ix.currency.Get(bet) .. " and throws " .. throws .. ". " ..
 		(won and "Winner!" or "The house takes it."))
+	-- A house family losing a maximum bet makes the paper.
+	if (won and house and bet >= maximum and ix.news) then
+		ix.news.Publish("HIGH ROLLER BEATS THE HOUSE", "Somebody walked away from a " .. house.name .. " dice game " ..
+			ix.currency.Get(bet) .. " richer. The house is not amused.")
+	end
+
 	ix.log.Add(client, "mafiaGambling", (won and "won " or "lost ") .. ix.currency.Get(bet) .. " at dice" ..
 		(house and (" (house: " .. house.name .. ")") or "") .. ".")
+end
+
+-- Members see the tables on their turf in the Family tab (mafiaorgs).
+function PLUGIN:GetMafiaHoldings(factionIndex, holdings)
+	for _, entity in ipairs(ents.FindByClass("ix_mafia_dicetable")) do
+		local house = House(entity)
+
+		if (house and house.index == factionIndex) then
+			local place = ix.crime and ix.crime.PlaceName and ix.crime.PlaceName(entity:GetPos())
+			holdings[#holdings + 1] = {"Dice", place or "a dice table"}
+		end
+	end
 end
 
 -- Pay each table's float to whoever holds its turf now, and save what's left.

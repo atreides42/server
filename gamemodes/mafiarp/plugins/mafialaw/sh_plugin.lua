@@ -112,6 +112,7 @@ function ix.law.GetRestraint(client)
 	return client:GetNetVar("mafiaRestraint")
 end
 
+ix.util.Include("sh_radio.lua")
 ix.util.Include("sv_law.lua")
 ix.util.Include("sv_informants.lua")
 ix.util.Include("sv_frisk.lua")
