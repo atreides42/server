@@ -15,6 +15,7 @@ gamemodes/mafiarp/
   schema/items/               weapons, ammo, consumables (base_consumables), the still
   plugins/mafiacharcreate/    character creation (see its README)
   plugins/mafiaorgs/          ranks, invites, family treasury, payroll, the Family menu tab
+  plugins/mafiagambling/      dice tables run by whoever holds the turf
   plugins/mafiaevidence/      shell casings, fingerprints, detective case files
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
   plugins/mafiastreet/        robbing the helpless, bribing police, Internal Affairs
@@ -104,6 +105,13 @@ gamemodes/mafiarp/
 - **Bribes.** `/Bribe <amount>` while looking at an officer; they have `mafiaBribeWindow` seconds to
   `/TakeBribe`. Paying off an officer takes your name off the wanted list. `mafiaBribeRisk`% of taken
   bribes reach Internal Affairs a few minutes later: the officer is fined, loses a rank and makes the paper.
+- **Dice.** Admins place dice tables (`/DiceTableCreate`). `/Roll <bet>` plays the house: 7 or 11
+  on the first throw wins, 2, 3 or 12 loses, anything else is your point and you throw until you make
+  it again or hit a 7. Even money, announced to everyone at the table. The house is the family that
+  holds the turf the table is on: losses go into the table's float and reach their treasury every
+  `mafiaDiceSettleInterval` seconds, wins come out of the float and then the treasury. If the house
+  can't cover a bet it's refused, and members can't play their own family's table. Tables off
+  anyone's turf are run by the city. Take the turf, take the table.
 - **Payphones.** Admins place them (`/PayphoneCreate`). For `mafiaPhoneCost` you can call the police
   (they get what you said and a marker on the phone, but not who you are; staff logs do show it) or
   ring everyone online in your family or department.
@@ -131,6 +139,7 @@ gamemodes/mafiarp/
    Liquor runs: stand at each warehouse, `/RunAddPickup <name>`; at each speakeasy, `/RunAddDrop <name>`.
    `/PayphoneCreate` on a wall or floor for payphones.
    `/ShopkeeperCreate <name>` places a shopkeeper for rackets (`/ShopkeeperRemove` to remove).
+   `/DiceTableCreate` places a dice table; put it inside a turf so a family can run it.
    Name an area (`/AreaEdit`) around each so alarms say where they are.
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks, gloves and safecracking tools, and to buy moonshine.
 6. **Leaders:** `/PlyTransfer` someone into a family, then `/SetRank <name> 6` to make them Don. `/TreasurySet <family> <amount>` (superadmin).
@@ -154,7 +163,8 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/PayphoneCreate`, `/PayphoneRemove` | admins |
 | `/Escort` (police for cuffs, anyone for rope), `/Untie`, `/Bail <name>`, `/JailTime` | anyone |
 | `/JailAddSpot`, `/JailClearSpots`, `/JailSetRelease` | admins |
-| `/ShopkeeperCreate <name>`, `/ShopkeeperRemove` | admins |
+| `/ShopkeeperCreate <name>`, `/ShopkeeperRemove`, `/DiceTableCreate`, `/DiceTableRemove` | admins |
+| `/Roll <bet>` | anyone, at a dice table |
 | `/SafeCreate <safe\|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family\|none>`, `/CrimeRemove` | admins |
 | `/TurfList` | anyone |
 | `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
@@ -270,6 +280,15 @@ All in the Helix config menu (F1 > Config), grouped by category.
 | `mafiaEvidenceReward` | 100 | Paid by the city to the officer whose evidence names a suspect. |
 | `mafiaEvidenceBagTime` | 2 | Seconds to bag or pick up a casing. |
 | `mafiaEvidenceDustTime` | 4 | Seconds to dust something for prints. |
+
+**MafiaRP Gambling**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mafiaDiceMinBet` | 10 | Smallest bet at a dice table. |
+| `mafiaDiceMaxBet` | 500 | Largest bet at a dice table. |
+| `mafiaDiceCooldown` | 4 | Seconds between one player's rolls. |
+| `mafiaDiceSettleInterval` | 600 | Seconds between paying each table's float into its family's treasury. |
 
 **MafiaRP Law**
 
