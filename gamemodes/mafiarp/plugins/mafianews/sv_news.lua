@@ -1,6 +1,6 @@
 --[[
 	SERVER ONLY. Headlines go out one at a time, a few seconds apart, so a busy minute doesn't
-	stack cards on top of each other. The last few are kept for /News.
+	stack cards on top of each other. The last few are kept for the C menu's "Read the paper".
 ]]
 
 local GAP = 9 -- seconds between cards (each shows for about 8)

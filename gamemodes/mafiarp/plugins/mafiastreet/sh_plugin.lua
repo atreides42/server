@@ -1,14 +1,15 @@
 --[[
 	MafiaRP Street: robbing people and bribing police.
 
-	Rob:   /Rob someone tied up, cuffed or downed. After a few seconds you take part of the cash
+	Rob:   rob someone tied up, cuffed or downed (C menu on them). After a few seconds you take part of the cash
 	       they carry and any loot (marked bills, drugs). Nobody can be robbed
 	       twice in a row inside mafiaRobCooldown.
-	Bribe: /Bribe <amount> while looking at an officer. They have a short while to /TakeBribe.
+	Bribe: offer an officer an envelope (C menu on them). They get a card to take it or wave it off.
 	       Paying off an officer takes your name off the wanted list. Internal Affairs sometimes
 	       finds out: the officer is fined, loses a rank and makes the paper.
 
-	  sv_street.lua SERVER  everything
+	  sv_street.lua  SERVER  everything
+	  sv_actions.lua SERVER  the C menu lines
 ]]
 
 local PLUGIN = PLUGIN
@@ -38,31 +39,10 @@ Config("mafiaBribeRisk", 15, "Percent chance Internal Affairs finds out about a 
 Config("mafiaBribeFine", 200, "Percent of a discovered bribe the officer is fined (from cash on hand).", 0, 1000)
 
 ix.util.Include("sv_street.lua")
+ix.util.Include("sv_actions.lua")
 
 if (SERVER) then
 	ix.log.AddType("mafiaStreet", function(client, text)
 		return string.format("%s %s", IsValid(client) and client:Name() or "The server", text)
 	end)
 end
-
-ix.command.Add("Rob", {
-	description = "Go through the pockets of the tied up, cuffed or downed person you're looking at.",
-	OnRun = function(self, client)
-		return ix.street.Rob(client)
-	end
-})
-
-ix.command.Add("Bribe", {
-	description = "Hold out cash to the officer you're looking at.",
-	arguments = ix.type.number,
-	OnRun = function(self, client, amount)
-		return ix.street.Bribe(client, amount)
-	end
-})
-
-ix.command.Add("TakeBribe", {
-	description = "Take the cash someone is holding out to you (police).",
-	OnRun = function(self, client)
-		return ix.street.TakeBribe(client)
-	end
-})

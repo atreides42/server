@@ -1,11 +1,12 @@
 --[[
 	MafiaRP Wounds: a lethal hit puts you down instead of killing you outright.
 	While downed you're on the ground bleeding out for mafiaBleedTime seconds: you can't use
-	weapons or items and can only crawl. Anyone can /Revive you, police can cuff you, and any
+	weapons or items and can only crawl. Anyone can revive you (C menu), police can cuff you, and any
 	more damage finishes you. If you bleed out, the death counts for whoever put you down (so
-	contracts still pay). /GiveUp ends it early.
+	contracts still pay). Giving up (C menu) ends it early.
 
 	  sv_wounds.lua  SERVER  damage, bleeding out, reviving
+	  sv_actions.lua SERVER  the C menu lines: revive someone, give up
 	  cl_wounds.lua  CLIENT  the screen effect and HUD line
 	Movement while downed is shared below so the client predicts it.
 ]]
@@ -44,21 +45,8 @@ function ix.wounds.IsDowned(client)
 end
 
 ix.util.Include("sv_wounds.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("cl_wounds.lua")
-
-ix.command.Add("Revive", {
-	description = "Get the downed person you're looking at back on their feet.",
-	OnRun = function(self, client)
-		return ix.wounds.TryRevive(client)
-	end
-})
-
-ix.command.Add("GiveUp", {
-	description = "Stop fighting it while you're bleeding out.",
-	OnRun = function(self, client)
-		return ix.wounds.GiveUp(client)
-	end
-})
 
 -- Downed: forced crouch, a slow crawl, no jumping or sprinting.
 local CRAWL_SPEED = 40

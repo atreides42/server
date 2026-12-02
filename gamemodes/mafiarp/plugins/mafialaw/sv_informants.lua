@@ -1,6 +1,6 @@
 --[[
 	SERVER ONLY. Informants.
-	An officer /Interrogates a family member in their cuffs. The suspect has a minute to /Talk:
+	An officer offers a cuffed family member a deal (C menu). The suspect has a minute to take it:
 	they give up what their family runs (police online hear every turf, front and shop), the
 	family's fronts heat up and its shopkeepers are likelier to talk for an hour. In return the suspect's next sentence is halved. A few minutes later the
 	family hears that somebody talked, but not who.
@@ -66,9 +66,31 @@ function ix.law.Interrogate(client)
 		return "They already talked. They've got nothing new."
 	end
 
+	local officerName = client:GetCharacter():GetName()
 	target.ixMafiaDealOffer = {officer = client, expires = CurTime() + OFFER_TIME}
-	target:Notify(client:GetCharacter():GetName() .. " leans in: \"Tell me who you work for and what they run, " ..
-		"and the judge goes easy.\" /Talk to take the deal. Say nothing and it goes away.")
+
+	local asked, err = ix.interact.Ask(target, {
+		title = "A deal",
+		text = officerName .. " leans in: \"Tell me who you work for and what they run, and the judge goes easy.\"",
+		accept = "Talk",
+		decline = "Say nothing",
+		seconds = OFFER_TIME
+	}, function(bAccepted)
+		if (bAccepted) then
+			return ix.law.Talk(target)
+		end
+
+		target.ixMafiaDealOffer = nil
+
+		if (IsValid(client)) then
+			client:Notify(target:Name() .. " keeps their mouth shut.")
+		end
+	end)
+
+	if (!asked) then
+		target.ixMafiaDealOffer = nil
+		return err
+	end
 
 	return "You offer " .. target:Name() .. " a deal. They have a minute."
 end

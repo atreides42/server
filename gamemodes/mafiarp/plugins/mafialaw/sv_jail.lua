@@ -1,7 +1,7 @@
 --[[
 	SERVER ONLY. Jail.
 	Admins mark cells with /JailAddSpot (stand in the cell) and the front desk with /JailSetRelease.
-	An officer jails someone they've cuffed with /Jail <minutes> [reason]: contraband is seized,
+	An officer books someone they've cuffed into jail from the C menu: contraband is seized,
 	the cuffs come off in the cell, and they stay restricted (no weapons or items) until released.
 	The clock only runs while that character is being played, so logging off doesn't serve time.
 	Prisoners who get too far from every cell are put back. Bail is paid at the front desk.

@@ -81,7 +81,7 @@ end)
 T("food: only the owner uses the property", function()
 	reset()
 	civ.__pos = base
-	Cmd(civ, "Properties")
+	Act(civ, "foodProperties")
 	ok(Has(civ, "Vito's Pizzeria"), Notes(civ))
 	ok(not ix.food.HasAnyProperty(goonC), "goon owns nothing")
 end)
@@ -139,7 +139,7 @@ T("food: cooking, quality, burning and skill", function()
 	SimNet("ixMafiaStoveAction", civ, {"cook", "gravy"})
 	CONFIG.mafiaCookBurnChance = nil
 	ok(Count(civC, "sunday_gravy") >= 4, "gravy: " .. Notes(civ))
-	Cmd(civ, "Cooking")
+	Act(civ, "foodSkill")
 	ok(Has(civ, "Chef") and Has(civ, "Sunday Gravy"), Notes(civ))
 	-- grades cover every score
 	eq(ix.food.GradeFor(-500), 1) eq(ix.food.GradeFor(500), #ix.food.grades)

@@ -1,8 +1,8 @@
 --[[
 	SERVER ONLY. Restraints.
-	  Cuffs: police only (/Cuff). Only police take them off (/Uncuff), or a lockpick.
-	  Rope:  anyone with a Rope item. Anyone else can untie (/Untie).
-	Restrained players can be escorted (/Escort). Restraints come off on death, on switching
+	  Cuffs: police only. Only police take them off, or a lockpick.
+	  Rope:  anyone with a Rope item. Anyone else can untie.
+	Restrained players can be led around. All of it is in the C menu (sv_actions.lua). Restraints come off on death, on switching
 	character, and after mafiaRestrainMaxTime. Disconnecting in police cuffs earns jail time.
 ]]
 
@@ -35,7 +35,7 @@ function ix.law.Release(target)
 	ix.law.UpdateRestriction(target)
 end
 
--- Police: /Cuff on the person you're looking at.
+-- Police: cuff the person you're looking at.
 function ix.law.TryCuff(client)
 	local err = ix.law.CheckOfficer(client, "arrest")
 
@@ -149,7 +149,7 @@ function ix.law.TryUntie(client)
 	end)
 end
 
--- /Escort toggles leading a restrained person around. Police lead cuffed people; anyone
+-- Toggles leading a restrained person around. Police lead cuffed people; anyone
 -- can lead someone tied with rope.
 function ix.law.ToggleEscort(client)
 	if (client:IsRestricted()) then
@@ -186,7 +186,7 @@ function ix.law.ToggleEscort(client)
 	target:SetNetVar("mafiaEscort", client)
 	client.ixMafiaEscorting = target
 
-	return "You take hold of " .. target:Name() .. ". /Escort again to let go."
+	return "You take hold of " .. target:Name() .. ". Let go from the C menu."
 end
 
 -- Breaks escorts that stretch too far, and times out forgotten restraints.

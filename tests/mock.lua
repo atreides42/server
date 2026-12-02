@@ -252,6 +252,7 @@ for k, v in pairs(ENTMETA) do if type(v) == "function" then PLY[k] = v end end
 PLY.__index = function(self, k) return PLY[k] end
 function PLY:IsPlayer() return true end
 function PLY:IsBot() return false end
+function PLY:UserID() return self.__id end
 function PLY:Name() return self.__name end
 function PLY:SteamName() return self.__name end
 function PLY:SteamID64() return self.__steam end

@@ -8,6 +8,7 @@
 	pauses the capture. Walking away lets the progress fade.
 
 	  sv_turf.lua   SERVER  presence counting, capture, payouts, saving, networking
+	  sv_actions.lua SERVER  the C menu line: who holds which turf
 	  cl_turf.lua   CLIENT  keeps the networked state and feeds the HUD line
 ]]
 
@@ -109,27 +110,11 @@ ix.command.Add("TurfSetOwner", {
 	end
 })
 
-ix.command.Add("TurfList", {
-	description = "List every turf and who holds it.",
-	OnRun = function(self, client)
-		local lines = {}
-
-		for name, area in SortedPairs(ix.area and ix.area.stored or {}) do
-			if (area.type == "turf") then
-				local owner = ix.faction.indices[ix.turf.GetOwner(name) or 0]
-				lines[#lines + 1] = name .. ": " .. (owner and owner.name or "unclaimed") ..
-					" (" .. ix.currency.Get(area.properties.income or 0) .. ")"
-			end
-		end
-
-		return Schema.PrintLines(client, #lines > 0 and table.concat(lines, "\n") or "There's no turf on this map yet.")
-	end
-})
-
 if (SERVER) then
 	util.AddNetworkString("ixMafiaTurfSync")
 	util.AddNetworkString("ixMafiaTurfUpdate")
 end
 
 ix.util.Include("sv_turf.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("cl_turf.lua")

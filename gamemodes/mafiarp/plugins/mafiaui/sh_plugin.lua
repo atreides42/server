@@ -6,6 +6,7 @@
 	  cl_panels.lua  base panels: ixMafiaFrame, ixMafiaButton, ixMafiaEntry, ixMafiaScroll
 	  cl_hud.lua     the corner HUD: cash, organisation and rank, turf
 	  cl_effects.lua screen effects (drinking)
+  cl_interact.lua the C menu and the accept / decline card (the server decides what's in them)
 
 	Other MafiaRP plugins load before this one (alphabetical order), so they only touch
 	ix.mafiaUI inside functions that run later, never at file load.
@@ -31,3 +32,4 @@ ix.util.Include("cl_theme.lua")
 ix.util.Include("cl_panels.lua")
 ix.util.Include("cl_hud.lua")
 ix.util.Include("cl_effects.lua")
+ix.util.Include("cl_interact.lua")

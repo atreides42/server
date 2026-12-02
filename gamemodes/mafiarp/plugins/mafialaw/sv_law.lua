@@ -5,8 +5,20 @@
 local REACH = 96
 
 -- The player `client` is looking at, if close enough. Returns player or nil, error message.
+-- While a line from the interaction menu runs, the person that menu was opened on counts.
 function ix.law.GetLookTarget(client, reach)
 	reach = reach or REACH
+
+	local chosen = client.ixInteractTarget
+
+	if (IsValid(chosen) and chosen:IsPlayer()) then
+		if (!chosen:GetCharacter() or !chosen:Alive() or
+			client:GetPos():DistToSqr(chosen:GetPos()) > (reach + 48) * (reach + 48)) then
+			return nil, "@mafiaLookAtPerson"
+		end
+
+		return chosen
+	end
 
 	local trace = util.TraceLine({
 		start = client:GetShootPos(),
