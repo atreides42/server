@@ -8,6 +8,7 @@
 	if the shopkeeper is brave enough to talk.
 
 	  sv_racket.lua  SERVER  everything: saving, leaning, collecting, statements, payments
+	  sv_numbers.lua SERVER  the numbers game, played at any shopkeeper
 	  cl_racket.lua  CLIENT  the shopkeeper's window
 	  entities/      ix_mafia_shopkeeper
 ]]
@@ -49,7 +50,15 @@ if (SERVER) then
 	end)
 end
 
+Config("mafiaNumbersInterval", 1800, "Seconds between draws of the numbers game.", 300, 86400)
+Config("mafiaNumbersMinBet", 10, "Smallest bet on the numbers.", 1, 10000)
+Config("mafiaNumbersMaxBet", 200, "Largest bet on the numbers.", 1, 100000)
+Config("mafiaNumbersOdds", 500, "A straight hit (all three digits) pays this many times the bet.", 1, 5000)
+Config("mafiaNumbersTwoOdds", 40, "Matching the last two digits pays this many times the bet.", 0, 500)
+Config("mafiaNumbersHouseCut", 10, "Percent of every bet that goes to the family protecting the shop it was placed at.", 0, 100)
+
 ix.util.Include("sv_racket.lua")
+ix.util.Include("sv_numbers.lua")
 ix.util.Include("cl_racket.lua")
 
 ix.command.Add("ShopkeeperCreate", {
@@ -58,6 +67,14 @@ ix.command.Add("ShopkeeperCreate", {
 	arguments = ix.type.text,
 	OnRun = function(self, client, name)
 		return ix.racket.Create(client, name)
+	end
+})
+
+ix.command.Add("Numbers", {
+	description = "Play the numbers at a shopkeeper: pick three digits and a bet.",
+	arguments = {ix.type.string, bit.bor(ix.type.number, ix.type.optional)},
+	OnRun = function(self, client, number, bet)
+		return ix.racket.PlaceBet(client, number, bet)
 	end
 })
 

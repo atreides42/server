@@ -41,13 +41,24 @@ function PLUGIN:SaveData()
 		}
 	end
 
-	self:SetData(data)
+	self:SetData({shops = data, numbers = ix.racket.SaveNumbers and ix.racket.SaveNumbers()})
 end
 
 function PLUGIN:LoadData()
-	for _, info in ipairs(self:GetData() or {}) do
+	local stored = self:GetData() or {}
+	local shops = stored.shops or (stored[1] and stored) or {} -- older saves were just the list of shops
+
+	for _, info in ipairs(shops) do
 		Spawn(info)
 	end
+
+	if (ix.racket.LoadNumbers) then
+		ix.racket.LoadNumbers(stored.numbers)
+	end
+end
+
+ix.racket.Save = function()
+	PLUGIN:SaveData()
 end
 
 function ix.racket.Create(client, name)

@@ -17,10 +17,10 @@ gamemodes/mafiarp/
   plugins/mafiaorgs/          ranks, invites, family treasury, payroll, the Family menu tab
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
-  plugins/mafiabootleg/       moonshine stills and police raids
+  plugins/mafiabootleg/       moonshine stills, liquor runs to speakeasies, police raids
   plugins/mafiacontracts/     contracts on people's heads, with escrow and refunds
   plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
-  plugins/mafiaracket/        protection money from shopkeepers
+  plugins/mafiaracket/        protection money from shopkeepers, the numbers game
   plugins/mafianews/          the City Herald: automatic headlines and /Paper ads
   plugins/mafialaw/           frisking, cuffs and rope, escorting, jail and bail, wanted list
   plugins/mafiaui/            shared minimal theme, base panels, HUD, drunk effect
@@ -42,6 +42,11 @@ gamemodes/mafiarp/
   seconds with no defenders, rivals or police present. Owned turf pays its `income` into the treasury.
 - **Bootlegging.** The Copper Still brews moonshine (contraband) over time, faster on your family's turf.
   Anyone can take the jars, the owner packs it up with Alt+E, and police smash it for a bounty.
+  Liquor runs: at a warehouse, a family member buys a **Crate of Liquor** (`/PickupCrate`,
+  `mafiaRunCost`) addressed to a random speakeasy, shown on their HUD with a marker. "Deliver" it
+  there for `mafiaRunPayout`: `mafiaRunTreasuryShare`% to the deliverer's family, the rest to them.
+  Whoever holds the crate gets paid, so it can be hijacked; police may get a tip at pickup and can
+  seize it as contraband.
   Stills survive server restarts. The bounty isn't paid for a still the officer set up themselves
   (any of their characters) or one younger than `mafiaRaidMinAge` seconds.
 - **Heists.** Admins place shop safes and bank vaults (`/SafeCreate`). With **Safecracking Tools** you
@@ -65,6 +70,10 @@ gamemodes/mafiarp/
   take the shop over, but not while the protecting family has someone within
   `mafiaRacketGuardRadius`. The shopkeeper may call the police while being leaned on, and police can
   take a statement, which breaks the racket if the shopkeeper talks (`mafiaRacketStatementChance`).
+- **The numbers.** `/Numbers <three digits> [bet]` at any shopkeeper. The number is drawn every
+  `mafiaNumbersInterval` seconds and printed in the paper. All three digits pay `mafiaNumbersOdds`x,
+  the last two pay `mafiaNumbersTwoOdds`x. The family protecting that shop takes
+  `mafiaNumbersHouseCut`% of every bet. Defaults return about 86% to players on average.
 - **Contracts.** `/Contract <name> <amount> [note]` puts a price on someone's head. The money is held
   until the job's done. `/Contracts` opens the board (police can't see it, and nobody sees contracts
   on themselves). One person takes a job at a time and has `mafiaContractTakeMinutes` to do it. The
@@ -94,6 +103,7 @@ gamemodes/mafiarp/
 4. **Heists and fronts:** look at a spot and `/SafeCreate safe [name]` or `/SafeCreate vault [name]`;
    `/FrontCreate <price> <name>` for a business front. `/CrimeRemove` removes what you look at,
    `/FrontSetOwner <family|none>` hands a front over. These save themselves; don't make them persistent.
+   Liquor runs: stand at each warehouse, `/RunAddPickup <name>`; at each speakeasy, `/RunAddDrop <name>`.
    `/ShopkeeperCreate <name>` places a shopkeeper for rackets (`/ShopkeeperRemove` to remove).
    Name an area (`/AreaEdit`) around each so alarms say where they are.
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, stills, rope, lockpicks and safecracking tools, and to buy moonshine.
@@ -116,7 +126,9 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 | `/SafeCreate <safe|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family|none>`, `/CrimeRemove` | admins |
 | `/TurfList` | anyone |
 | `/Contract <name> <amount> [note]`, `/Contracts` | anyone (the board is hidden from police) |
-| `/Paper <text>`, `/News` | anyone |
+| `/Paper <text>`, `/News`, `/Numbers <digits> [bet]` | anyone |
+| `/PickupCrate` | family members, at a warehouse |
+| `/RunAddPickup <name>`, `/RunAddDrop <name>`, `/RunClearPoints` | admins |
 | `/SetRank`, `/TurfSetOwner`, `/TreasurySet` | admins |
 
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),
