@@ -1,0 +1,8 @@
+"mafiarp"
+{
+	"base"		"helix"
+	"title"		"MafiaRP"
+	"author"	"Nick"
+	"category"	"rp"
+	"menusystem"	"1"
+}
