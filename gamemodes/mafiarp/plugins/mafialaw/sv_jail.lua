@@ -138,8 +138,8 @@ function ix.law.TryJail(client, minutes, reason)
 	ix.law.AddRecord(character, reason, minutes, client:GetCharacter():GetName())
 
 	local bail = ix.law.GetBail(target)
-	target:Notify("You've been jailed for " .. minutes .. " minutes: " .. reason .. ". Bail is " .. ix.currency.Get(bail) .. ".")
-	ix.log.Add(client, "mafiaLaw", "jailed " .. target:Name() .. " for " .. minutes .. " minutes (" .. reason .. ").")
+	target:Notify("You've been jailed for " .. Schema.Count(minutes, "minute") .. ": " .. reason .. ". Bail is " .. ix.currency.Get(bail) .. ".")
+	ix.log.Add(client, "mafiaLaw", "jailed " .. target:Name() .. " for " .. Schema.Count(minutes, "minute") .. " (" .. reason .. ").")
 
 	-- The city only pays for bringing in someone who was actually wanted, so friends can't
 	-- farm it by jailing each other.
@@ -153,8 +153,8 @@ function ix.law.TryJail(client, minutes, reason)
 		client:GetCharacter():GiveMoney(reward)
 	end
 
-	return "You jailed " .. target:Name() .. " for " .. minutes .. " minutes." ..
-		(seized > 0 and (" " .. seized .. " illegal items were seized.") or "") ..
+	return "You jailed " .. target:Name() .. " for " .. Schema.Count(minutes, "minute") .. "." ..
+		(seized > 0 and (" " .. Schema.Count(seized, "illegal item") .. (seized == 1 and " was" or " were") .. " seized.") or "") ..
 		(reward > 0 and (" The city pays " .. ix.currency.Get(reward) .. " for the arrest.") or "")
 end
 

@@ -84,7 +84,7 @@ function PLUGIN:PlayerLoadedCharacter(client, character)
 	if (remaining > 0) then
 		if (#ix.law.jail.spots > 0) then
 			ix.law.Jail(client, remaining, "Serving the rest of your sentence")
-			client:Notify("You still have " .. math.ceil(remaining / 60) .. " minutes to serve.")
+			client:Notify("You still have " .. Schema.Count(math.ceil(remaining / 60), "minute") .. " to serve.")
 		else
 			character:SetData("mafiaJail", nil, true)
 		end
@@ -111,7 +111,7 @@ function PLUGIN:OnCharacterDisconnect(client, character)
 
 		if (minutes > 0) then
 			character:SetData("mafiaJail", math.max(tonumber(character:GetData("mafiaJail", 0)) or 0, minutes * 60), true)
-			ix.log.Add(client, "mafiaLaw", "disconnected in cuffs and will serve " .. minutes .. " minutes.")
+			ix.log.Add(client, "mafiaLaw", "disconnected in cuffs and will serve " .. Schema.Count(minutes, "minute") .. ".")
 		end
 	end
 
