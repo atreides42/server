@@ -1,6 +1,7 @@
 --[[
-	CLIENT ONLY. The teller window. Shows your balances (sent by Helix to you alone) and sends
-	deposit or withdrawal requests. The server checks distance, amounts and balances.
+	CLIENT ONLY. The banker and ATM windows. They show your balances (sent by Helix to you
+	alone) and send requests. The server checks accounts, distance, amounts and balances.
+	The safe deposit box itself opens in Helix's normal storage window.
 ]]
 
 local function Send(bDeposit, amount)
@@ -17,7 +18,7 @@ local function Send(bDeposit, amount)
 end
 
 net.Receive("ixMafiaBankOpen", function()
-	local teller = net.ReadEntity()
+	local atm = net.ReadEntity()
 	local UI = ix.mafiaUI
 
 	if (!UI or IsValid(ix.gui.mafiaBank)) then
@@ -25,18 +26,18 @@ net.Receive("ixMafiaBankOpen", function()
 	end
 
 	local frame = vgui.Create("ixMafiaFrame")
-	frame:SetTitle("Bank", "City Savings & Trust")
-	frame:SetSize(UI.Scale(420), UI.Scale(330))
+	frame:SetTitle("ATM", "City Savings & Trust")
+	frame:SetSize(UI.Scale(420), UI.Scale(380))
 	frame:Center()
 	frame:MakePopup()
 	ix.gui.mafiaBank = frame
 
-	-- Close if we walk away from the counter.
+	-- Close if we walk away from the machine.
 	local baseThink = frame.Think
 	frame.Think = function(this)
 		baseThink(this)
 
-		if (!IsValid(teller) or LocalPlayer():GetPos():DistToSqr(teller:GetPos()) > 160 * 160) then
+		if (!IsValid(atm) or LocalPlayer():GetPos():DistToSqr(atm:GetPos()) > 160 * 160) then
 			this:Close()
 		end
 	end
@@ -109,5 +110,91 @@ net.Receive("ixMafiaBankOpen", function()
 		if (character) then
 			Send(true, character:GetMoney())
 		end
+	end
+
+	local box = frame:Add("ixMafiaButton")
+	box:SetLabel("Open safe deposit box")
+	box:Dock(BOTTOM)
+	box.DoClick = function()
+		net.Start("ixMafiaBankBox")
+		net.SendToServer()
+		frame:Close()
+	end
+end)
+
+-- Banker: open an account, or a reminder of what the account gives you.
+net.Receive("ixMafiaBankerOpen", function()
+	local banker = net.ReadEntity()
+	local hasAccount = net.ReadBool()
+	local fee = net.ReadUInt(32)
+	local UI = ix.mafiaUI
+
+	if (!UI) then
+		return
+	end
+
+	if (IsValid(ix.gui.mafiaBanker)) then
+		ix.gui.mafiaBanker:Remove()
+	end
+
+	local frame = vgui.Create("ixMafiaFrame")
+	frame:SetTitle("Banker", "City Savings & Trust")
+	frame:SetSize(UI.Scale(440), UI.Scale(hasAccount and 250 or 290))
+	frame:Center()
+	frame:MakePopup()
+	ix.gui.mafiaBanker = frame
+
+	local baseThink = frame.Think
+	frame.Think = function(this)
+		baseThink(this)
+
+		if (!IsValid(banker) or LocalPlayer():GetPos():DistToSqr(banker:GetPos()) > 160 * 160) then
+			this:Close()
+		end
+	end
+
+	local text = frame:Add("DLabel")
+	text:Dock(TOP)
+	text:SetFont("mafiaUI.Body")
+	text:SetTextColor(UI.colors.text)
+	text:SetWrap(true)
+	text:SetAutoStretchVertical(true)
+
+	if (hasAccount) then
+		text:SetText("Your account is in good order. Any ATM in the city will let you deposit and withdraw cash, and open your safe deposit box.")
+
+		local balance = frame:Add("Panel")
+		balance:Dock(TOP)
+		balance:DockMargin(0, UI.Scale(16), 0, 0)
+		balance:SetTall(UI.Scale(50))
+		balance.Paint = function(this, w, h)
+			local character = LocalPlayer():GetCharacter()
+
+			if (character) then
+				draw.SimpleText("IN THE BANK", "mafiaUI.Label", 0, 0, UI.colors.muted)
+				draw.SimpleText(UI.Money(character:GetBank()), "mafiaUI.Title", 0, UI.Scale(16), UI.colors.accent)
+			end
+		end
+
+		return
+	end
+
+	text:SetText("Good day. An account keeps your money safe from the street, and comes with a safe deposit box for your valuables. You can use it at any ATM.")
+
+	local cost = frame:Add("DLabel")
+	cost:Dock(TOP)
+	cost:DockMargin(0, UI.Scale(14), 0, 0)
+	cost:SetFont("mafiaUI.Small")
+	cost:SetTextColor(UI.colors.muted)
+	cost:SetText(fee > 0 and ("Opening fee: " .. UI.Money(fee)) or "Opening an account is free.")
+	cost:SizeToContents()
+
+	local open = frame:Add("ixMafiaButton")
+	open:SetLabel("Open an account")
+	open:Dock(BOTTOM)
+	open.DoClick = function()
+		net.Start("ixMafiaBankerAccount")
+		net.SendToServer()
+		frame:Close()
 	end
 end)
