@@ -79,6 +79,12 @@ local function Capture(name, state)
 	end
 
 	ix.turf.SetOwner(name, winner.index)
+
+	if (ix.news) then
+		ix.news.Publish("NEW FACES RUNNING " .. name:utf8upper(),
+			loser and ("Word is the " .. loser.name .. " have been pushed out by the " .. winner.name .. ".")
+			or ("Shopkeepers say the " .. winner.name .. " are collecting now."))
+	end
 end
 
 local function Tick()

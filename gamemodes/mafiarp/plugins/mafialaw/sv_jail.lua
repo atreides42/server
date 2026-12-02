@@ -138,6 +138,10 @@ function ix.law.TryJail(client, minutes, reason)
 	-- farm it by jailing each other.
 	local reward = wanted and ix.config.Get("mafiaArrestReward", 75) or 0
 
+	if (wanted and ix.news) then
+		ix.news.Publish(character:GetName():utf8upper() .. " BEHIND BARS", "Booked for " .. reason:lower() .. ".")
+	end
+
 	if (reward > 0) then
 		client:GetCharacter():GiveMoney(reward)
 	end

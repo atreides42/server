@@ -213,6 +213,11 @@ function actions.investigate(client, character, front)
 	ix.org.RefreshMenus(owner.index)
 	ix.log.Add(client, "mafiaCrime", "shut down " .. front:GetFrontName() .. " (" .. owner.name .. ").")
 
+	if (ix.news) then
+		ix.news.Publish("POLICE PADLOCK " .. front:GetFrontName():utf8upper(),
+			"Detectives say the books \"didn't add up\". The owners could not be reached.")
+	end
+
 	return "The books don't add up. You shut " .. front:GetFrontName() .. " down." ..
 		(reward > 0 and (" The city pays " .. ix.currency.Get(reward) .. ".") or "")
 end
