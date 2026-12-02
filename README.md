@@ -62,7 +62,7 @@ Needs Helix's bundled **area**, **stamina**, **strength**, **vendor** and **pers
 ## Menus
 Players don't type commands. **C** opens a small menu for whatever you're looking at; the server
 decides what's on it and checks everything again when you pick a line. Offers that need an answer
-(invites, envelopes, deals) show the other person a card to accept (**F3**) or decline (**F4**).
+(invites, envelopes, deals) show the other person a card to accept (**F3**) or decline (**F2**).
 With the physgun or toolgun out, C is sandbox's context menu as usual.
 
 | Look at | Lines (only the ones you're allowed show up) |
@@ -95,7 +95,7 @@ fronts, shops paying protection, dice tables, the stash). An informant gives all
 
 ## Guesses to check in play
 Nothing here has been run on a live server yet. These were picked without play-testing:
-- **Keys:** C for the menu, F3 / F4 to answer a card. Check they don't clash with binds players already use.
+- **Keys:** C for the interaction menu, F1 for the main menu (inventory, character), F4 for third person, F3 / F2 to accept / decline a card. Check they don't clash with binds players already use.
 - **Every number below.** They're starting points for balance, all editable in the Helix config menu.
 - **Names:** the placeholder family, the police rank titles, the City Herald, and shop/front names you give them.
 - **Models:** stock HL2 placeholders for the ATM, safes, vaults, dealers, buyers, drug packages and drugs, rope, lockpicks, marked
