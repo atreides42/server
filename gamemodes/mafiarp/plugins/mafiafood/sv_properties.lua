@@ -1,13 +1,11 @@
 --[[
-	SERVER ONLY. Properties: a deed sign, the doors behind it and the stoves inside.
-	  Setup:   an admin places a deed sign (/PropertyCreate <price> <name>), then looks at each door
-	           and stove spot and links them (/PropertyAddDoor, /StoveCreate): each links to the
-	           nearest deed sign.
+	SERVER ONLY. Properties: a deed sign and the stoves inside.
+	  Setup:   an admin places a deed sign (/PropertyCreate <price> <name>), then each stove
+	           (/StoveCreate), which links to the nearest deed sign.
 	  Buying:  E on the deed sign. One character owns it, paid from cash on hand. Up to
 	           mafiaPropertyLimit per character. Selling gives back mafiaPropertySellPercent.
-	  Keys:    the owner gives keys to people standing nearby, and takes them back from the window.
-	           Owner and key holders lock and unlock the doors with Helix's keys, cook at the stoves
-	           and buy from suppliers.
+	           Only the owner cooks at its stoves and buys from suppliers. There are no keys or
+	           door locks here; a lock system can ask ix.food.IsOwner later.
 	  Upkeep:  none. An owner who doesn't play that character for mafiaPropertyInactiveDays loses
 	           the property back to the city (no refund), so nobody sits on one forever.
 	Properties save in this plugin's data by character ID, so they survive restarts and the owner
@@ -17,9 +15,8 @@
 local PLUGIN = PLUGIN
 local DAY = 86400
 local USE_DISTANCE = 128 * 128
-local KEY_DISTANCE = 200 * 200
 
-PLUGIN.properties = PLUGIN.properties or {} -- [id] = {name, price, doors = {[mapID] = true}, deed = {pos, ang}, stoves = {{pos, ang}}, owner, ownerName, keys = {[charID] = name}, lastSeen}
+PLUGIN.properties = PLUGIN.properties or {} -- [id] = {name, price, deed = {pos, ang}, stoves = {{pos, ang}}, owner, ownerName, lastSeen}
 PLUGIN.nextPropertyID = PLUGIN.nextPropertyID or 1
 
 local function Save()
@@ -34,16 +31,11 @@ function ix.food.IsOwner(character, property)
 	return character != nil and property != nil and property.owner == character:GetID()
 end
 
--- Owner or key holder.
 function ix.food.CanUse(character, property)
-	if (!character or !property or !property.owner) then
-		return false
-	end
-
-	return property.owner == character:GetID() or property.keys[character:GetID()] != nil
+	return ix.food.IsOwner(character, property)
 end
 
--- Does this character own or hold keys to any property? Suppliers ask this.
+-- Does this character own any property? Suppliers ask this.
 function ix.food.HasAnyProperty(character)
 	for _, property in pairs(PLUGIN.properties) do
 		if (ix.food.CanUse(character, property)) then
@@ -91,47 +83,10 @@ local function SetOwner(id, character)
 
 	property.owner = character and character:GetID() or nil
 	property.ownerName = character and character:GetName() or nil
-	property.keys = {}
 	property.lastSeen = os.time()
 
 	RefreshDeed(id)
 	Save()
-end
-
---[[ Doors ]]
-
-local function DoorProperty(door)
-	if (!IsValid(door) or !door.MapCreationID) then
-		return
-	end
-
-	local mapID = door:MapCreationID()
-
-	for id, property in pairs(PLUGIN.properties) do
-		if (property.doors[mapID]) then
-			return id, property
-		end
-	end
-end
-
--- Helix's doors plugin asks this before its own checks. Owners and key holders get guest-level
--- access, which is what its keys need to lock and unlock. Higher levels (Helix's own door menu)
--- stay with Helix, which doesn't know about these doors.
-function PLUGIN:CanPlayerAccessDoor(client, door, access)
-	if ((access or 1) > (DOOR_GUEST or 1)) then
-		return
-	end
-
-	local character = client:GetCharacter()
-	local _, property = DoorProperty(door)
-
-	if (!property and door.GetDoorPartner) then
-		_, property = DoorProperty(door:GetDoorPartner())
-	end
-
-	if (property and ix.food.CanUse(character, property)) then
-		return true
-	end
 end
 
 --[[ Placement (admins) ]]
@@ -205,56 +160,15 @@ function ix.food.CreateProperty(client, price, name)
 	PLUGIN.properties[id] = {
 		name = name,
 		price = price,
-		doors = {},
 		deed = {pos = position, ang = angles},
 		stoves = {},
-		keys = {},
 		lastSeen = os.time()
 	}
 
 	SpawnDeed(id)
 	Save()
 
-	return "Placed the deed for " .. name .. ". Now look at its doors and use /PropertyAddDoor, and /StoveCreate for its kitchen."
-end
-
-function ix.food.AddDoor(client)
-	local door = client:GetEyeTraceNoCursor().Entity
-
-	if (!IsValid(door) or !door:IsDoor()) then
-		return "Look at a door."
-	end
-
-	local existing, existingProperty = DoorProperty(door)
-
-	if (existing) then
-		return "That door already belongs to " .. existingProperty.name .. "."
-	end
-
-	local id = ix.food.NearestProperty(door:GetPos())
-
-	if (!id) then
-		return "No deed sign close enough. Place one with /PropertyCreate first."
-	end
-
-	local property = PLUGIN.properties[id]
-	property.doors[door:MapCreationID()] = true
-	Save()
-
-	return "Linked the door to " .. property.name .. " (" .. Schema.Count(table.Count(property.doors), "door") .. ")."
-end
-
-function ix.food.RemoveDoor(client)
-	local id, property = DoorProperty(client:GetEyeTraceNoCursor().Entity)
-
-	if (!id) then
-		return "That door isn't part of a property."
-	end
-
-	property.doors[client:GetEyeTraceNoCursor().Entity:MapCreationID()] = nil
-	Save()
-
-	return "Took the door off " .. property.name .. "."
+	return "Placed the deed for " .. name .. ". Now /StoveCreate for its kitchen."
 end
 
 function ix.food.CreateStove(client)
@@ -304,7 +218,7 @@ function ix.food.RemoveThing(client)
 		entity:Remove()
 		Save()
 
-		return "Removed " .. (property and property.name or "the property") .. ", its doors and stoves."
+		return "Removed " .. (property and property.name or "the property") .. " and its stoves."
 	elseif (class == "ix_mafia_stove") then
 		local property = PLUGIN.properties[entity:GetPropertyID()]
 
@@ -376,10 +290,8 @@ function ix.food.ListProperties()
 	local lines = {}
 
 	for id, property in SortedPairs(PLUGIN.properties) do
-		lines[#lines + 1] = string.format("#%d %s, %s: %s, %s, %s, %s", id, property.name, ix.currency.Get(property.price),
-			property.owner and (property.ownerName or "?") or "for sale",
-			Schema.Count(table.Count(property.doors), "door"), Schema.Count(#property.stoves, "stove"),
-			Schema.Count(table.Count(property.keys), "key holder"))
+		lines[#lines + 1] = string.format("#%d %s, %s: %s, %s", id, property.name, ix.currency.Get(property.price),
+			property.owner and (property.ownerName or "?") or "for sale", Schema.Count(#property.stoves, "stove"))
 	end
 
 	return #lines > 0 and table.concat(lines, "\n") or "There are no properties. /PropertyCreate <price> <name> makes one."
@@ -395,29 +307,14 @@ function ix.food.MyProperties(client)
 
 	for _, property in SortedPairs(PLUGIN.properties) do
 		if (ix.food.IsOwner(character, property)) then
-			lines[#lines + 1] = property.name .. ": yours, " .. Schema.Count(table.Count(property.keys), "key holder") .. "."
-		elseif (ix.food.CanUse(character, property)) then
-			lines[#lines + 1] = property.name .. ": you have a key (" .. (property.ownerName or "?") .. "'s place)."
+			lines[#lines + 1] = property.name .. ", " .. Schema.Count(#property.stoves, "stove") .. "."
 		end
 	end
 
-	return #lines > 0 and table.concat(lines, "\n") or "You don't own or have keys to anywhere."
+	return #lines > 0 and table.concat(lines, "\n") or "You don't own anywhere."
 end
 
 --[[ The deed window ]]
-
-local function NearbyPeople(client, deed)
-	local people = {}
-
-	for _, other in ipairs(player.GetAll()) do
-		if (other != client and other:GetCharacter() and other:Alive()
-			and other:GetPos():DistToSqr(deed:GetPos()) <= KEY_DISTANCE) then
-			people[#people + 1] = other
-		end
-	end
-
-	return people
-end
 
 function ix.food.OpenDeed(client, deed)
 	local character = client:GetCharacter()
@@ -430,46 +327,11 @@ function ix.food.OpenDeed(client, deed)
 
 	client.ixMafiaDeed = deed
 
-	local isOwner = ix.food.IsOwner(character, property)
-
 	net.Start("ixMafiaDeedOpen")
 		net.WriteEntity(deed)
-		net.WriteBool(isOwner)
-		net.WriteBool(property.owner != nil and property.keys[character:GetID()] != nil)
+		net.WriteBool(ix.food.IsOwner(character, property))
 		net.WriteUInt(math.floor(property.price * ix.config.Get("mafiaPropertySellPercent", 60) / 100), 32)
-		net.WriteUInt(table.Count(property.doors), 8)
 		net.WriteUInt(#property.stoves, 8)
-
-		-- The owner sees who has keys and who's close enough to be given one.
-		if (isOwner) then
-			local holders = {}
-
-			for charID, name in SortedPairs(property.keys) do
-				holders[#holders + 1] = {charID, name}
-			end
-
-			net.WriteUInt(#holders, 8)
-
-			for _, holder in ipairs(holders) do
-				net.WriteUInt(holder[1], 32)
-				net.WriteString(holder[2])
-			end
-
-			local people = {}
-
-			for _, other in ipairs(NearbyPeople(client, deed)) do
-				if (!property.keys[other:GetCharacter():GetID()]) then
-					people[#people + 1] = other
-				end
-			end
-
-			net.WriteUInt(#people, 8)
-
-			for _, other in ipairs(people) do
-				net.WriteEntity(other)
-				net.WriteString(other:GetCharacter():GetName())
-			end
-		end
 	net.Send(client)
 end
 
@@ -492,7 +354,7 @@ function actions.buy(client, character, id, property)
 	SetOwner(id, character)
 	ix.log.Add(client, "mafiaFood", "bought " .. property.name .. " for " .. property.price .. ".")
 
-	return "The keys to " .. property.name .. " are yours."
+	return property.name .. " is yours."
 end
 
 function actions.sell(client, character, id, property)
@@ -510,64 +372,7 @@ function actions.sell(client, character, id, property)
 
 	ix.log.Add(client, "mafiaFood", "sold " .. property.name .. " back for " .. value .. ".")
 
-	return "You sold " .. property.name .. " for " .. ix.currency.Get(value) .. ". The locks get changed tonight."
-end
-
-function actions.givekey(client, character, id, property)
-	local target = net.ReadEntity()
-
-	if (!ix.food.IsOwner(character, property)) then
-		return "It isn't yours."
-	end
-
-	local deed = client.ixMafiaDeed
-
-	if (!IsValid(target) or !target:IsPlayer() or !target:GetCharacter() or target == client
-		or target:GetPos():DistToSqr(deed:GetPos()) > KEY_DISTANCE) then
-		return "They need to be standing here."
-	end
-
-	if (table.Count(property.keys) >= ix.config.Get("mafiaPropertyKeyLimit", 6)) then
-		return "That's as many keys as you can cut."
-	end
-
-	local targetCharacter = target:GetCharacter()
-
-	property.keys[targetCharacter:GetID()] = targetCharacter:GetName()
-	Save()
-
-	target:Notify(character:GetName() .. " gave you a key to " .. property.name .. ".")
-	ix.log.Add(client, "mafiaFood", "gave " .. targetCharacter:GetName() .. " a key to " .. property.name .. ".")
-
-	return "You gave " .. targetCharacter:GetName() .. " a key."
-end
-
-function actions.takekey(client, character, id, property)
-	local charID = net.ReadUInt(32)
-
-	if (!ix.food.IsOwner(character, property)) then
-		return "It isn't yours."
-	end
-
-	local name = property.keys[charID]
-
-	if (!name) then
-		return
-	end
-
-	property.keys[charID] = nil
-	Save()
-
-	local holder = ix.char.loaded[charID]
-	local holderClient = holder and holder:GetPlayer()
-
-	if (IsValid(holderClient) and holderClient:GetCharacter() == holder) then
-		holderClient:Notify(character:GetName() .. " took back your key to " .. property.name .. ".")
-	end
-
-	ix.log.Add(client, "mafiaFood", "took " .. name .. "'s key to " .. property.name .. ".")
-
-	return "You took " .. name .. "'s key back."
+	return "You sold " .. property.name .. " for " .. ix.currency.Get(value) .. "."
 end
 
 net.Receive("ixMafiaDeedAction", function(_, client)
@@ -662,28 +467,14 @@ function PLUGIN:SaveData()
 	local properties = {}
 
 	for id, property in pairs(self.properties) do
-		local doors = {}
-
-		for mapID in pairs(property.doors) do
-			doors[#doors + 1] = mapID
-		end
-
-		local keys = {}
-
-		for charID, name in pairs(property.keys) do
-			keys[#keys + 1] = {charID, name}
-		end
-
 		properties[#properties + 1] = {
 			id = id,
 			name = property.name,
 			price = property.price,
-			doors = doors,
 			deed = property.deed,
 			stoves = property.stoves,
 			owner = property.owner,
 			ownerName = property.ownerName,
-			keys = keys,
 			lastSeen = property.lastSeen
 		}
 	end
@@ -702,25 +493,13 @@ function PLUGIN:LoadData()
 	self.nextPropertyID = tonumber(data.nextID) or 1
 
 	for _, info in ipairs(data.properties or {}) do
-		local doors, keys = {}, {}
-
-		for _, mapID in ipairs(info.doors or {}) do
-			doors[mapID] = true
-		end
-
-		for _, entry in ipairs(info.keys or {}) do
-			keys[entry[1]] = entry[2]
-		end
-
 		self.properties[info.id] = {
 			name = info.name,
 			price = info.price or 0,
-			doors = doors,
 			deed = info.deed,
 			stoves = info.stoves or {},
 			owner = info.owner,
 			ownerName = info.ownerName,
-			keys = keys,
 			lastSeen = info.lastSeen or os.time()
 		}
 

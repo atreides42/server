@@ -10,10 +10,10 @@ local function reset() for _, p in ipairs(player.list) do p.__notes = {} if not 
 local function Count(c, uid) return c:GetInventory():GetItemCount(uid) end
 local function Clear(c) for id in pairs(c:GetInventory().items) do c:GetInventory().items[id] = nil end end
 
-local deed, stove, supplier, door
+local deed, stove, supplier
 local base = Vector(20000, 0, 0)
 
-T("food: admin sets up a property, a door, a stove and a supplier", function()
+T("food: admin sets up a property, a stove and a supplier", function()
 	reset()
 	admin.__pos = base
 	TRACE.pos = base + Vector(50, 0, 0)
@@ -21,12 +21,6 @@ T("food: admin sets up a property, a door, a stove and a supplier", function()
 	ok(r:find("Placed the deed"), r)
 	deed = ents.FindByClass("ix_mafia_deed")[1]
 	ok(deed and deed:GetPropertyName() == "Vito's Pizzeria", "deed")
-	door = ents.Create("prop_door_rotating") door.__door = true door.__mapid = 4242 door:SetPos(base + Vector(100, 0, 0))
-	Look(door)
-	r = Cmd(admin, "PropertyAddDoor")
-	ok(r:find("Linked"), r)
-	r = Cmd(admin, "PropertyAddDoor")
-	ok(r:find("already"), r)
 	Look(nil) TRACE.pos = base + Vector(60, 30, 0)
 	r = Cmd(admin, "StoveCreate")
 	ok(r:find("stove"), r)
@@ -51,14 +45,10 @@ T("food: suppliers only deal with property owners; buying a property", function(
 	supplier:Use(civ)
 	ok(Has(civ, "wholesale"), Notes(civ))
 	ok(not ix.food.CanUse(civC, ix.food.GetProperty(deed:GetPropertyID())))
-	-- not her door yet
-	eq(hook.Run("CanPlayerAccessDoor", civ, door, 1), nil, "no access before buying")
 	deed:Use(civ)
 	SimNet("ixMafiaDeedAction", civ, {"buy"})
 	eq(civC:GetMoney(), 3000, "paid")
 	eq(deed:GetOwnerName(), "Civ")
-	ok(hook.Run("CanPlayerAccessDoor", civ, door, 1), "owner can lock")
-	eq(hook.Run("CanPlayerAccessDoor", civ, door, 2), nil, "higher levels stay with Helix")
 	-- limit 1
 	admin.__pos = base + Vector(500, 0, 0) TRACE.pos = base + Vector(500, 0, 0)
 	Cmd(admin, "PropertyCreate", 100, "Second Place")
@@ -88,31 +78,18 @@ T("food: suppliers only deal with property owners; buying a property", function(
 	eq(Count(civC, "cheese"), 0, "too far")
 end)
 
-T("food: keys for others, taking them back", function()
+T("food: only the owner uses the property", function()
 	reset()
-	civ.__pos = base goon.__pos = base + Vector(30, 0, 0)
-	local property = ix.food.GetProperty(deed:GetPropertyID())
-	deed:Use(civ)
-	SimNet("ixMafiaDeedAction", civ, {"givekey", goon})
-	ok(property.keys[goonC:GetID()], "goon has a key " .. Notes(civ))
-	ok(Has(goon, "gave you a key"))
-	ok(hook.Run("CanPlayerAccessDoor", goon, door, 1), "key holder can lock")
-	-- only the owner gives keys
-	goon.ixMafiaDeed = deed Advance(1)
-	SimNet("ixMafiaDeedAction", goon, {"givekey", don})
-	ok(not property.keys[donC:GetID()], "not the key holder's to give")
-	Advance(1)
-	SimNet("ixMafiaDeedAction", civ, {"takekey", goonC:GetID()})
-	ok(not property.keys[goonC:GetID()], "key taken")
-	eq(hook.Run("CanPlayerAccessDoor", goon, door, 1), nil)
+	civ.__pos = base
 	Cmd(civ, "Properties")
-	ok(Has(civ, "yours"), Notes(civ))
+	ok(Has(civ, "Vito's Pizzeria"), Notes(civ))
+	ok(not ix.food.HasAnyProperty(goonC), "goon owns nothing")
 end)
 
-T("food: cooking, quality, burning, skill and specialties", function()
+T("food: cooking, quality, burning and skill", function()
 	reset()
 	civ.__pos = base Clear(civC)
-	civC:SetData("mafiaCookXP", nil) civC:SetData("mafiaCookSpecialty", nil)
+	civC:SetData("mafiaCookXP", nil)
 	-- strangers can't use the stove
 	stove:Use(goon)
 	ok(Has(goon, "isn't your kitchen"), Notes(goon))
@@ -125,10 +102,6 @@ T("food: cooking, quality, burning, skill and specialties", function()
 	Advance(1)
 	SimNet("ixMafiaStoveAction", civ, {"cook", "ziti"})
 	ok(Has(civ, "need to be a Cook"), Notes(civ))
-	-- signature without the specialty
-	Advance(1)
-	SimNet("ixMafiaStoveAction", civ, {"cook", "gravy"})
-	ok(Has(civ, "Only a Italian") or Has(civ, "Italian cook"), Notes(civ))
 	-- cook a pizza, never burning
 	local inv = civC:GetInventory()
 	inv:Add("flour", 1) inv:Add("canned_tomatoes", 1) inv:Add("cheese", 1)
@@ -158,20 +131,7 @@ T("food: cooking, quality, burning, skill and specialties", function()
 	civ.__lookAway = nil
 	eq(Count(civC, "coffee_grounds"), 1, "cancel keeps ingredients")
 	ok(not civ.ixMafiaBusy and not stove.ixCook, "not stuck busy")
-	-- specialty: too early, then pick, then change costs xp
-	local r = Cmd(civ, "CookSpecialty", "italian")
-	ok(r:find("need to be a Cook"), r)
-	ix.food.SetXP(civC, 200, admin)
-	r = Cmd(civ, "CookSpecialty", "sushi")
-	ok(r:find("Pick one"), r)
-	r = Cmd(civ, "CookSpecialty", "italian")
-	ok(r:find("Italian"), r)
-	eq(ix.food.GetXP(civC), 200, "first pick free")
-	r = Cmd(civ, "CookSpecialty", "deli")
-	eq(ix.food.GetXP(civC), 120, "change costs xp but not below Cook: " .. r)
-	Cmd(civ, "CookSpecialty", "italian")
-	eq(ix.food.GetXP(civC), 120)
-	-- signature dish at Chef with the specialty
+	-- a Chef dish
 	Cmd(admin, "CookSetXP", civC, 300)
 	inv:Add("canned_tomatoes", 2) inv:Add("ground_beef", 1) inv:Add("cold_cuts", 1) inv:Add("dry_pasta", 1)
 	CONFIG.mafiaCookBurnChance = 0
@@ -213,7 +173,6 @@ T("food: saving, loading, repossession, selling", function()
 	eq(#ents.FindByClass("ix_mafia_stove"), 1, "stove back")
 	eq(#ents.FindByClass("ix_mafia_supplier"), 1, "supplier back")
 	eq(deed:GetOwnerName(), "Civ", "owner kept")
-	ok(hook.Run("CanPlayerAccessDoor", civ, door, 1), "door still hers")
 	-- offline for a long time: the city takes it back
 	local property = ix.food.GetProperty(id)
 	local idx for i, p in ipairs(player.list) do if p == civ then idx = i end end

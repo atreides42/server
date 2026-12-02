@@ -1,8 +1,8 @@
 --[[
 	SERVER ONLY. Supplier NPCs (wholesalers, the produce guy, the butcher) placed by admins with
 	/SupplierCreate <name>. E opens their price list; everything here is checked again on buying.
-	With mafiaSupplierOwnersOnly on, only people who own or hold keys to a property can buy, so
-	ingredients go through the people running a kitchen.
+	With mafiaSupplierOwnersOnly on, only people who own a property can buy, so ingredients go
+	through the people running a kitchen.
 ]]
 
 local USE_DISTANCE = 128 * 128

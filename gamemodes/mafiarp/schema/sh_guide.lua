@@ -11,9 +11,9 @@ local COMMON = {
 
 -- Everyone, police included.
 local LEGIT = {
-	"Legit work: buy a property at its deed sign (E) and hand out keys there. Owners and key holders",
-	"  buy ingredients from suppliers (E) and cook at the property's stove (E). Sell the food however",
-	"  you like. Cooking gets better with practice; /Cooking shows your skill, /Properties your places.",
+	"Legit work: buy a property at its deed sign (E). Owners buy ingredients from suppliers (E) and",
+	"  cook at the property's stove (E). Sell the food however you like. Cooking gets better with",
+	"  practice; /Cooking shows your skill, /Properties your places.",
 }
 
 local ROLES = {
