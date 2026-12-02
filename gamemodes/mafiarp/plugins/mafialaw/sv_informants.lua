@@ -2,8 +2,7 @@
 	SERVER ONLY. Informants.
 	An officer /Interrogates a family member in their cuffs. The suspect has a minute to /Talk:
 	they give up what their family runs (police online hear every turf, front and shop), the
-	family's fronts heat up, its shopkeepers are likelier to talk for an hour, and the family
-	loses respect. In return the suspect's next sentence is halved. A few minutes later the
+	family's fronts heat up and its shopkeepers are likelier to talk for an hour. In return the suspect's next sentence is halved. A few minutes later the
 	family hears that somebody talked, but not who.
 ]]
 
@@ -123,10 +122,6 @@ function ix.law.Talk(client)
 
 	for _, officer in ipairs(ix.law.PoliceOnline()) do
 		officer:Notify(text)
-	end
-
-	if (ix.respect) then
-		ix.respect.Add(faction.index, -10, "someone talked to the police")
 	end
 
 	ix.law.GrantWarrant(faction.index, "an informant")

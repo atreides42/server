@@ -175,7 +175,7 @@ function ix.phones.Open(client, phone)
 
 	net.Start("ixMafiaPhoneOpen")
 		net.WriteEntity(phone)
-		net.WriteBool(ix.org.IsOrg(character:GetFaction()))
+		net.WriteBool(ix.org.IsOrg(character:GetFaction()) or ix.org.IsFamily(character:GetFaction()))
 		net.WriteUInt(ix.config.Get("mafiaPhoneCost", 1), 16)
 	net.Send(client)
 end
@@ -238,7 +238,7 @@ net.Receive("ixMafiaPhoneCall", function(_, client)
 	else
 		local faction = ix.faction.indices[character:GetFaction()]
 
-		if (!faction or !ix.org.IsOrg(faction.index)) then
+		if (!faction or !(ix.org.IsOrg(faction.index) or faction.isFamily)) then
 			return
 		end
 
