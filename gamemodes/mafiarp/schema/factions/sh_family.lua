@@ -2,9 +2,10 @@
 	PLACEHOLDER FAMILY, and the template for making more.
 
 	Families are whitelisted factions. Nobody starts in one, and there are no invites or ranks:
-	an admin whitelists a player (/PlyWhitelist <player> <faction>), and that player can then
-	make a character in the family from the character menu. /PlyTransfer moves an existing
-	character in or out.
+	an admin whitelists a player (/PlyWhitelist <player> <faction>) and the character they're
+	playing joins the family on the spot. They can also make new characters in it from the
+	character menu. /PlyUnwhitelist makes all of that player's characters in the family civilians
+	again. /PlyTransfer moves one character in or out (the player has to be whitelisted to go in).
 
 	What being a family gets you (all of it keys off FACTION.isFamily):
 	  - turf, fronts, the numbers cut and dice tables pay the members who are online
@@ -19,6 +20,8 @@
 	  3. Change the FACTION_... global at the bottom to match, or delete that line if no code
 	     needs to look the faction up.
 	  4. Restart the server, then whitelist people with /PlyWhitelist.
+	Optional: define FACTION:OnTransferred(character) here to run something whenever a character
+	is moved into this faction (a whitelist or /PlyTransfer).
 	Delete or rename this placeholder once you have real families, but /PlyTransfer anyone
 	in it to another faction first: Helix can't load a character whose faction file is gone.
 ]]

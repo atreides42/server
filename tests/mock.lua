@@ -269,6 +269,19 @@ for k, v in pairs(ENTMETA) do if type(v) == "function" then PLY[k] = v end end
 PLY.__index = function(self, k) return PLY[k] end
 function PLY:IsPlayer() return true end
 function PLY:IsBot() return false end
+-- Helix's whitelist, per player. __whitelist nil means every faction (most test players).
+function PLY:HasWhitelist(index)
+	local f = ix.faction.indices[index]
+	if f and f.isDefault then return true end
+	return self.__whitelist == nil or self.__whitelist[index] == true
+end
+function PLY:SetWhitelisted(index, bOn)
+	if not ix.faction.indices[index] then return false end
+	self.__whitelist = self.__whitelist or {}
+	self.__whitelist[index] = bOn and true or nil
+	return true
+end
+function FindMetaTable(name) if name == "Player" then return PLY end end
 function PLY:UserID() return self.__id end
 function PLY:Name() return self.__name end
 function PLY:SteamName() return self.__name end
