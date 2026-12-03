@@ -1,6 +1,6 @@
 --[[
 	SERVER ONLY. Stoves, cooking and the cooking skill.
-	  Who:      the owner of the property a stove belongs to.
+	  Who:      members of the faction that owns the property a stove belongs to.
 	  Cooking:  pick a recipe at the stove, have its ingredients on you, and stay at the stove for
 	            its time. Ingredients are used up whether it comes out well or burnt.
 	  Skill:    each character has cooking experience (char data mafiaCookXP) that sets their level

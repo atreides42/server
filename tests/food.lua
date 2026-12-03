@@ -10,64 +10,48 @@ local function reset() for _, p in ipairs(player.list) do p.__notes = {} if not 
 local function Count(c, uid) return c:GetInventory():GetItemCount(uid) end
 local function Clear(c) for id in pairs(c:GetInventory().items) do c:GetInventory().items[id] = nil end end
 
-local deed, stove, supplier
+local stove, supplier, kitchen
 local base = Vector(20000, 0, 0)
 
-T("food: admin sets up a property, a stove and a supplier", function()
+T("food: admin places a stove in a faction's property and a supplier", function()
 	reset()
 	admin.__pos = base
-	TRACE.pos = base + Vector(50, 0, 0)
-	local r = Cmd(admin, "PropertyCreate", 2000, "Vito's Pizzeria")
-	ok(r:find("Placed the deed"), r)
-	deed = ents.FindByClass("ix_mafia_deed")[1]
-	ok(deed and deed:GetPropertyName() == "Vito's Pizzeria", "deed")
-	Look(nil) TRACE.pos = base + Vector(60, 30, 0)
+	-- no property yet: the stove has nothing to link to
+	TRACE.pos = base + Vector(60, 30, 0)
+	local r = Cmd(admin, "StoveCreate")
+	ok(r:find("No property"), r)
+	local door = NewEntityPublic("prop_door_rotating")
+	door.__door, door.__mapID, door.__pos = true, 7001, base + Vector(40, 0, 0)
+	kitchen = ix.mafiaDoors.Set(nil, "Vito's Pizzeria", "citizen", {[7001] = true})
 	r = Cmd(admin, "StoveCreate")
-	ok(r:find("stove"), r)
+	ok(r:find("Vito's Pizzeria"), r)
 	stove = ents.FindByClass("ix_mafia_stove")[1]
-	ok(stove, "stove")
+	ok(stove and stove:GetPropertyID() == kitchen.id, "stove linked")
 	TRACE.pos = base + Vector(-60, 0, 0)
 	r = Cmd(admin, "SupplierCreate", "Jersey Produce Co.")
 	supplier = ents.FindByClass("ix_mafia_supplier")[1]
 	ok(supplier and supplier:GetSupplierName() == "Jersey Produce Co.", r)
-	-- far from any deed: no link
+	-- far from any property door: no link
 	TRACE.pos = Vector(-90000, 0, 0) admin.__pos = Vector(-90000, 0, 0)
 	r = Cmd(admin, "StoveCreate")
-	ok(r:find("No deed"), r)
+	ok(r:find("No property"), r)
 	TRACE.pos = nil
-	Cmd(admin, "PropertyList")
-	ok(Has(admin, "Vito's Pizzeria"), Notes(admin))
 end)
 
-T("food: suppliers only deal with property owners; buying a property", function()
+T("food: suppliers only deal with factions that own a property", function()
 	reset()
 	civ.__pos = base civC:SetMoney(5000) Clear(civC)
-	supplier:Use(civ)
-	ok(Has(civ, "wholesale"), Notes(civ))
-	ok(not ix.food.CanUse(civC, ix.food.GetProperty(deed:GetPropertyID())))
-	deed:Use(civ)
-	SimNet("ixMafiaDeedAction", civ, {"buy"})
-	eq(civC:GetMoney(), 3000, "paid")
-	eq(deed:GetOwnerName(), "Civ")
-	-- limit 1
-	admin.__pos = base + Vector(500, 0, 0) TRACE.pos = base + Vector(500, 0, 0)
-	Cmd(admin, "PropertyCreate", 100, "Second Place")
-	TRACE.pos = nil
-	local second
-	for _, d in ipairs(ents.FindByClass("ix_mafia_deed")) do if d:GetPropertyName() == "Second Place" then second = d end end
-	civ.__pos = second:GetPos()
-	second:Use(civ) Advance(1)
-	SimNet("ixMafiaDeedAction", civ, {"buy"})
-	ok(Has(civ, "can't own any more"), Notes(civ))
-	Look(second) Cmd(admin, "FoodRemove") Look(nil)
-	-- now the supplier deals
-	civ.__pos = base
+	goon.__pos = base
+	supplier:Use(goon)
+	ok(Has(goon, "wholesale"), Notes(goon))
+	ok(not ix.food.CanUse(goonC, kitchen))
+	ok(ix.food.CanUse(civC, kitchen), "member of the owning faction")
 	supplier:Use(civ)
 	local open = LastNet("ixMafiaSupplierOpen")
 	ok(open and open.to == civ, "supplier window")
 	SimNet("ixMafiaSupplierBuy", civ, {"flour", 2})
 	eq(Count(civC, "flour"), 2, "bought flour")
-	eq(civC:GetMoney(), 3000 - 8, "flour price")
+	eq(civC:GetMoney(), 5000 - 8, "flour price")
 	Advance(1)
 	SimNet("ixMafiaSupplierBuy", civ, {"plutonium", 1}) Advance(1)
 	SimNet("ixMafiaSupplierBuy", civ, {"canned_tomatoes", 200}) -- clamped to 10
@@ -76,14 +60,11 @@ T("food: suppliers only deal with property owners; buying a property", function(
 	civ.__pos = Vector(-99999, 0, 0)
 	SimNet("ixMafiaSupplierBuy", civ, {"cheese", 1})
 	eq(Count(civC, "cheese"), 0, "too far")
-end)
-
-T("food: only the owner uses the property", function()
-	reset()
-	civ.__pos = base
-	Act(civ, "foodProperties")
-	ok(Has(civ, "Vito's Pizzeria"), Notes(civ))
-	ok(not ix.food.HasAnyProperty(goonC), "goon owns nothing")
+	-- sharing the doors doesn't share the kitchen
+	ix.mafiaDoors.SetShared(kitchen, ix.faction.teams.rivals, true)
+	ok(not ix.food.CanUse(goonC, kitchen), "guests don't cook")
+	ok(not ix.food.HasAnyProperty(goonC), "or buy wholesale")
+	ix.mafiaDoors.SetShared(kitchen, ix.faction.teams.rivals, false)
 end)
 
 T("food: cooking, quality, burning and skill", function()
@@ -162,37 +143,35 @@ T("food: eating a meal heals and keeps you fed", function()
 	eq(civ:GetLocalVar("mafiaFed"), nil, "wears off")
 end)
 
-T("food: saving, loading, repossession, selling", function()
+T("food: saving, loading, a sold kitchen, deleting the property", function()
 	reset()
 	local plugin = ix.plugin.Get("mafiafood")
 	plugin:SaveData()
-	local id = deed:GetPropertyID()
-	for _, class in ipairs({"ix_mafia_deed", "ix_mafia_stove", "ix_mafia_supplier"}) do for _, e in ipairs(ents.FindByClass(class)) do e:Remove() end end
+	for _, class in ipairs({"ix_mafia_stove", "ix_mafia_supplier"}) do for _, e in ipairs(ents.FindByClass(class)) do e:Remove() end end
 	plugin:LoadData()
-	deed = ents.FindByClass("ix_mafia_deed")[1]
+	stove = ents.FindByClass("ix_mafia_stove")[1]
 	eq(#ents.FindByClass("ix_mafia_stove"), 1, "stove back")
 	eq(#ents.FindByClass("ix_mafia_supplier"), 1, "supplier back")
-	eq(deed:GetOwnerName(), "Civ", "owner kept")
-	-- offline for a long time: the city takes it back
-	local property = ix.food.GetProperty(id)
-	local idx for i, p in ipairs(player.list) do if p == civ then idx = i end end
-	table.remove(player.list, idx)
-	property.lastSeen = os.time() - 30 * 86400
-	ix.food.Repossess()
-	ok(not property.owner, "repossessed")
-	eq(deed:GetOwnerName(), "")
-	table.insert(player.list, idx, civ)
-	-- admin hands it back, she sells
-	Look(deed) Cmd(admin, "PropertySetOwner", "Civ") Look(nil)
-	eq(property.owner, civC:GetID())
-	hook.Run("PlayerLoadedCharacter", civ, civC)
-	civ.__pos = deed:GetPos() civC:SetMoney(0)
-	deed:Use(civ) Advance(1)
-	SimNet("ixMafiaDeedAction", civ, {"sell"})
-	eq(civC:GetMoney(), 1200, "sell refund")
-	ok(not property.owner)
-	-- removing the deed takes the stove too
-	Look(deed) Cmd(admin, "FoodRemove") Look(nil)
-	eq(#ents.FindByClass("ix_mafia_stove"), 0)
-	eq(ix.food.GetProperty(id), nil)
+	eq(stove:GetPropertyID(), kitchen.id, "still linked")
+	-- the property changes hands: the new owners cook, the old ones don't
+	ix.mafiaDoors.SetFaction(kitchen, ix.faction.teams.rivals)
+	civ.__pos = base goon.__pos = base
+	stove:Use(civ)
+	ok(Has(civ, "isn't your kitchen"), Notes(civ))
+	stove:Use(goon)
+	eq(LastNet("ixMafiaStoveOpen").to, goon, "new owners cook")
+	-- removing a stove, then deleting the property takes the rest
+	TRACE.pos = base + Vector(70, 0, 0) admin.__pos = base
+	Cmd(admin, "StoveCreate") TRACE.pos = nil
+	eq(#ents.FindByClass("ix_mafia_stove"), 2)
+	Look(stove) eq(Cmd(admin, "FoodRemove"), "Removed the stove.") Look(nil)
+	eq(#ents.FindByClass("ix_mafia_stove"), 1)
+	ix.mafiaDoors.Remove(kitchen)
+	eq(#ents.FindByClass("ix_mafia_stove"), 0, "stoves go with the property")
+	eq(#plugin.stoves, 0)
+	-- old saves (stoves on deed signs) load without their stoves
+	DATA.mafiafood = {properties = {{id = 1, name = "Old", stoves = {{pos = base, ang = Angle()}}}}, suppliers = {}}
+	for _, e in ipairs(ents.FindByClass("ix_mafia_supplier")) do e:Remove() end
+	plugin:LoadData()
+	eq(#ents.FindByClass("ix_mafia_stove"), 0, "old stoves dropped")
 end)

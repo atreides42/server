@@ -1,5 +1,5 @@
 --[[
-	CLIENT ONLY. The deed, supplier and stove windows, and a "well fed" HUD line.
+	CLIENT ONLY. The supplier and stove windows, and a "well fed" HUD line.
 	They only show what the server sent; every button sends a request the server checks again.
 ]]
 
@@ -75,55 +75,6 @@ local function Row(parent, text, subtext, buttonLabel, onClick, variant)
 
 	return row
 end
-
---[[ Deed ]]
-
-local function DeedAction(action)
-	net.Start("ixMafiaDeedAction")
-		net.WriteString(action)
-	net.SendToServer()
-end
-
-net.Receive("ixMafiaDeedOpen", function()
-	local deed = net.ReadEntity()
-	local isOwner = net.ReadBool()
-	local sellValue = net.ReadUInt(32)
-	local stoves = net.ReadUInt(8)
-	local UI = ix.mafiaUI
-
-	if (!UI or !IsValid(deed)) then
-		return
-	end
-
-	local owner = deed:GetOwnerName()
-	local frame = Frame("mafiaDeed", deed:GetPropertyName(), owner != "" and owner or "For sale", 460, 280, deed)
-
-	Note(frame, stoves > 0 and ("A kitchen with " .. Schema.Count(stoves, "stove") .. ".") or "No kitchen.")
-
-	if (isOwner) then
-		Note(frame, "You cook here and the suppliers will deal with you.")
-
-		local sell = frame:Add("ixMafiaButton")
-		sell:SetLabel("Sell to the city  ·  " .. UI.Money(sellValue))
-		sell:SetVariant("danger")
-		sell:Dock(BOTTOM)
-		sell.DoClick = function()
-			Derma_Query("Sell " .. deed:GetPropertyName() .. " for " .. UI.Money(sellValue) .. "?", "Sell",
-				"Sell", function() DeedAction("sell") end, "Keep it")
-		end
-	elseif (owner == "") then
-		Note(frame, "Buy it and it's yours: the kitchen, and the suppliers will deal with you.")
-
-		local buy = frame:Add("ixMafiaButton")
-		buy:SetLabel("Buy  ·  " .. UI.Money(deed:GetPrice()))
-		buy:Dock(BOTTOM)
-		buy.DoClick = function()
-			DeedAction("buy")
-		end
-	else
-		Note(frame, "It's not for sale.")
-	end
-end)
 
 --[[ Supplier ]]
 

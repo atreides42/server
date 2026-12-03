@@ -1,5 +1,5 @@
 -- A stove in a property's kitchen. Placed with /StoveCreate and saved by the food plugin.
--- E opens the recipe window for the owner and key holders; cooking happens in sv_cooking.lua.
+-- E opens the recipe window for members of the owning faction; cooking happens in sv_cooking.lua.
 AddCSLuaFile()
 
 ENT.Type = "anim"
