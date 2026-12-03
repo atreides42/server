@@ -17,19 +17,11 @@ local function DefaultFaction()
 	return ix.faction.indices[FACTION_CITIZEN]
 end
 
--- Faction changed by anything (us, /PlyTransfer, plugins): start at the bottom rank.
+-- Faction changed by anything (us, a whitelist, /PlyTransfer, plugins): start at the bottom rank.
 function PLUGIN:CharacterVarChanged(character, key, oldValue, value)
 	if (key == "faction" and oldValue != value) then
 		character:SetRank(1)
 		ix.org.invites[character:GetID()] = nil
-
-		-- New family members need the balance for the HUD and menu straight away.
-		local client = character:GetPlayer()
-		local faction = ix.faction.indices[value]
-
-		if (IsValid(client) and faction and faction.isFamily and ix.org.SendBalanceTo) then
-			ix.org.SendBalanceTo(client, faction.uniqueID)
-		end
 	end
 end
 

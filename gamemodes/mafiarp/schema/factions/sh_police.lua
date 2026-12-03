@@ -1,4 +1,5 @@
--- Whitelisted. Admins whitelist players for it, and the Chief can also bring people in.
+-- Whitelisted. /PlyWhitelist moves the player's current character in on the spot (and lets
+-- them make police characters); Sergeants and up can also invite civilians from the C menu.
 FACTION.name = "Police Department"
 FACTION.description = "The city's police. Underpaid, outgunned and, sometimes, honest."
 FACTION.color = Color(80, 105, 140)

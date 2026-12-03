@@ -330,6 +330,7 @@ dofile("outfit.lua")
 dofile("doors.lua")
 dofile("scoreboard.lua")
 dofile("bank.lua")
+dofile("whitelist.lua")
 print(("%d passed, %d failed"):format(pass, fail))
 for _, l in ipairs(LOG) do print("LOG", l) end
 if fail > 0 then os.exit(1) end

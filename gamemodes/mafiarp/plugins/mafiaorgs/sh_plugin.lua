@@ -4,10 +4,11 @@
 	File layout (server-heavy by design):
 	  sv_familypay.lua SERVER  splits family income between online members
 	  sv_members.lua   SERVER  invites, promotions, removals (online and offline characters)
+	  sv_whitelist.lua SERVER  whitelisting moves the active character in; unwhitelisting moves them out
 	  sv_payroll.lua   SERVER  one shared payroll timer for everyone
 	  sv_net.lua       SERVER  answers the family menu and checks every request it sends
 	  sv_actions.lua   SERVER  the C menu lines: invite, promote, demote, remove, leave
-	  sh_commands.lua  SHARED  admin commands (/SetRank)
+	  sh_commands.lua  SHARED  admin commands (/SetRank, /PlyTransfer)
 	  cl_menu.lua      CLIENT  the "Family" / "Department" tab, draws what the server sends
 
 	Rank tables live on each faction file (schema/factions). Read-only helpers are in schema/sh_orgs.lua.
@@ -59,6 +60,7 @@ end
 
 ix.util.Include("sv_familypay.lua")
 ix.util.Include("sv_members.lua")
+ix.util.Include("sv_whitelist.lua")
 ix.util.Include("sv_payroll.lua")
 ix.util.Include("sv_net.lua")
 ix.util.Include("sv_actions.lua")
