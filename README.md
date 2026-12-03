@@ -14,12 +14,12 @@ gamemodes/mafiarp/
   plugins/mafiaorgs/          police ranks and invites, family income split, payroll, the Family menu tab
   plugins/mafiagambling/      dice tables run by whoever holds the turf
   plugins/mafiaevidence/      shell casings, fingerprints, detective case files
-  plugins/mafiafood/          properties, ingredient suppliers, stoves, recipes, the cooking skill (see its README)
+  plugins/mafiafood/          ingredient suppliers, stoves, recipes, the cooking skill (see its README)
   plugins/mafiaeconomy/       banker NPC, ATMs, bank accounts with an item bank, cash dropped on death
   plugins/mafiastash/         family stashes, break-ins, police raids with a warrant
   plugins/mafiastreet/        robbing the helpless, bribing police, Internal Affairs
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
-  plugins/mafiadoors/         faction doors: members see their own, everyone sees police doors
+  plugins/mafiadoors/         properties: door groups a faction owns, shares or sells; door labels
   plugins/mafiacontracts/     contracts on people's heads, with escrow and refunds
   plugins/mafiadrugs/         drug dealers, delayed crate drops, street buyers per drug
   plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
@@ -45,14 +45,18 @@ gamemodes/mafiarp/
    `/ClothierCreate <name> [line]` places a clothing store clerk (`/ClothierRemove` to remove).
    `/DiceTableCreate` places a dice table; put it inside a turf so a family can run it.
    `/StashCreate <family>` places a family's stash somewhere out of the way.
-   Properties: stand by the front door and `/PropertyCreate <price> <name>` for its deed sign, then
-   look at each kitchen spot and `/StoveCreate`. Stoves link to the nearest deed sign within
-   `mafiaPropertyLinkRange`. `/SupplierCreate <name>` places an ingredient supplier.
-   `/FoodRemove` removes the deed (with its whole property), stove or supplier you look at;
-   `/PropertySetOwner <name|none>` and `/PropertyList` for staff.
+   Kitchens: set the property up first (step 6), then look at each kitchen spot and `/StoveCreate`.
+   Stoves link to the property with the nearest door within `mafiaPropertyLinkRange`.
+   `/SupplierCreate <name>` places an ingredient supplier. `/FoodRemove` removes the stove or supplier you look at.
    Name an area (`/AreaEdit`) around each so alarms say where they are.
 5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, rope, lockpicks, gloves, safecracking tools and liquor.
-6. **Faction doors:** look at a door and `/DoorSetFaction <faction>` (no name clears it). Members see their faction's doors when they look at them; police doors show to everyone.
+6. **Properties:** with the physgun out, press R on each door of a building to select it (selected doors glow),
+   then Shift+R to name the property and pick the faction that owns it. Shift+R on a door of an existing property
+   (nothing selected) opens it to rename, change owner, add or drop doors, or delete. `/DoorSetFaction <faction>`
+   on one door still works; `/PropertyList` lists them all. Families have no ranks, so make someone the family's
+   head with `/FactionSetHead <character>`: heads can share a property with another faction or sell it to one
+   from the C menu (the police's top rank already can). Members see their faction's doors when they look at
+   them, guests see the ones shared with them, police doors show to everyone.
 7. **Members:** `/PlyWhitelist <player> <family>` lets someone make a family character; `/PlyTransfer` moves one in or out.
 8. All numbers are in the Helix config menu under the *MafiaRP* categories.
 
@@ -75,9 +79,9 @@ With the physgun or toolgun out, C is sandbox's context menu as usual.
 | a dice table | roll against the house |
 | a shopkeeper | play the numbers |
 | anything else (police) | dust for prints |
-| nothing | your own: give up (while downed), let go, jail time, post bail (at the front desk), leaving the department, the contract board and putting out a contract, the paper and classified ads, police lookups by name (record, wanted list, release, case files), your cooking and properties, turf, "What can I do here?" |
+| nothing | your own: give up (while downed), let go, jail time, post bail (at the front desk), leaving the department, the contract board and putting out a contract, the paper and classified ads, police lookups by name (record, wanted list, release, case files), your cooking, your faction's properties (heads: share, stop sharing, sell to another faction), turf, "What can I do here?" |
 
-E still opens deeds, suppliers, stoves, shopkeepers' windows, stashes, safes and phones.
+E still opens suppliers, stoves, shopkeepers' windows, stashes, safes and phones.
 Plugins add lines with `ix.interact.Add` (see `schema/sh_interact.lua`).
 
 ## Admin commands
@@ -89,7 +93,8 @@ Plugins add lines with `ix.interact.Add` (see `schema/sh_interact.lua`).
 | `/SafeCreate <safe\|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family\|none>`, `/CrimeRemove` | admins |
 | `/DealerCreate`, `/DrugBuyerCreate <drug>`, `/DrugNPCRemove`, `/DrugDropAdd <name>`, `/DrugDropClear` | admins |
 | `/SetRank`, `/TurfSetOwner` | admins |
-| `/PropertyCreate <price> <name>`, `/PropertySetOwner <name\|none>`, `/PropertyList`, `/StoveCreate`, `/SupplierCreate <name>`, `/FoodRemove`, `/CookSetXP <character> <xp>` | admins |
+| `/DoorSetFaction [faction]`, `/PropertyList`, `/FactionSetHead <character>` (plus the physgun tool: R / Shift+R on doors) | admins |
+| `/StoveCreate`, `/SupplierCreate <name>`, `/FoodRemove`, `/CookSetXP <character> <xp>` | admins |
 | `/r` | police (radio chat) |
 
 The F1 menu has a **Family** (or **Department**) tab with the roster (including offline members),
@@ -107,7 +112,7 @@ Nothing here has been run on a live server yet. These were picked without play-t
   bills, safecracking tools and the cigar. Swap them for proper props when you have a content pack.
 - **Food:** the 1990s Jersey menu, ingredient prices (`ITEM.price` in `plugins/mafiafood/items/ingredients`),
   recipe yields, times and experience, skill thresholds and quality grades (`sh_recipes.lua`), and how
-  much each meal heals (`items/meals`). Models for the deed sign, stove, supplier and food are HL2 stand-ins.
+  much each meal heals (`items/meals`). Models for the stove, supplier and food are HL2 stand-ins.
 - **Weapons:** HL2 weapons stand in for the real guns (the MAC-10 is the HL2 SMG) (see `schema/items/weapons`).
 - **Economy flow:** heists pay marked bills that must be washed at a front, so heists feed fronts.
   Payouts that print money (pay, turf, fronts, rackets, drug sales, bounties) versus sinks (bail, ads,
@@ -216,11 +221,8 @@ Drug prices live on each item in `plugins/mafiadrugs/items/drugs/` (add a drug b
 
 | Setting | Default | What it does |
 |---|---|---|
-| `mafiaPropertyLimit` | 1 | Properties one character can own at once. |
-| `mafiaPropertySellPercent` | 60 | Percent of the price an owner gets back selling a property. |
-| `mafiaPropertyInactiveDays` | 14 | Days an owner can go without playing that character before the city takes the property back. 0 never. |
-| `mafiaPropertyLinkRange` | 1500 | How far a stove can be from a deed sign to be linked to it. |
-| `mafiaSupplierOwnersOnly` | true | Only property owners can buy from suppliers. |
+| `mafiaPropertyLinkRange` | 1500 | How far a stove can be from a property's nearest door to be linked to it. |
+| `mafiaSupplierOwnersOnly` | true | Only members of a faction that owns a property can buy from suppliers. |
 | `mafiaSupplierPricePercent` | 100 | Percent of each ingredient's listed price suppliers charge. |
 | `mafiaCookBurnChance` | 25 | Percent chance a Novice burns a dish. Each skill level takes mafiaCookBurnPerLevel off. |
 | `mafiaCookBurnPerLevel` | 5 | Percent less chance of burning a dish per skill level. |

@@ -1,25 +1,37 @@
 --[[
-	Faction doors: look at a door and see which faction it belongs to, if you're allowed to know.
+	Properties: groups of map doors that a faction owns, and can share with other factions or
+	sell to them. Looking at a door shows its owner to those allowed to know.
 
-	  sv_doors.lua  SERVER  who owns which door, saving, access, and what each player is told
-	  cl_doors.lua  CLIENT  a quiet label under the crosshair, from what the server sent
+	  sv_doors.lua    SERVER  properties, who owns and shares them, saving, access, what each player is told
+	  sv_tool.lua     SERVER  the admin physgun tool and admin commands
+	  sv_actions.lua  SERVER  the C menu lines for faction heads: share, stop sharing, sell
+	  cl_doors.lua    CLIENT  the door label, the tool's glow and hint, the property window
 
-	Who sees what (decided on the server; a client is only ever sent the doors it may see):
-	  - members of a faction see their own faction's doors
-	  - doors of a faction with FACTION.publicDoors = true (the police, a government faction when
-	    there is one) are shown to everyone
-	  - everyone else sees nothing on that door
+	Setting up (admins, physgun out): R on each door to select it, Shift+R to open the property
+	window, name it, pick the owning faction, Save. Shift+R on a door of an existing property
+	(with nothing selected) opens that property to rename it, change its owner, add or drop
+	doors (R), or delete it. /DoorSetFaction <faction> on a door still works as a shortcut.
 
-	Setup: look at a door and /DoorSetFaction <faction>, or /DoorSetFaction with no name to clear it.
-	This replaces Helix's own command of that name, because Helix tells every player every faction
-	door. Doors set with Helix's version before this plugin are taken over on the next start.
-	Members of the owning faction count as having access to the door (Helix's CanPlayerAccessDoor),
-	for whatever lock or key system asks. There are no keys here.
+	Who sees what (decided on the server; a client is only ever sent what it may see):
+	  - members of the owning faction, and of factions it shares the property with
+	  - everyone, for factions with FACTION.publicDoors = true (the police)
+	  - nobody else
+
+	Heads: a faction's top rank, or a character an admin made head with /FactionSetHead (families
+	have no ranks, so they need this). In the C menu a head can let another faction use a
+	property, stop that, or sell the property to another faction for a price: an online head of
+	that faction gets an accept / decline card, and the money moves from their cash to the
+	seller's. A new owner starts with nothing shared.
+
+	Members of the owning faction and of shared factions count as having access to the doors
+	(Helix's CanPlayerAccessDoor), for whatever lock or key system asks. There are no keys here.
 ]]
 
-PLUGIN.name = "MafiaRP Faction Doors"
+PLUGIN.name = "MafiaRP Properties"
 PLUGIN.author = "atreides42"
-PLUGIN.description = "Shows faction door ownership to the people allowed to see it."
+PLUGIN.description = "Faction-owned properties made of map doors: setup, sharing, selling and door labels."
 
 ix.util.Include("sv_doors.lua")
+ix.util.Include("sv_tool.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("cl_doors.lua")

@@ -61,6 +61,8 @@ function table.SortByMember(t, member, asc)
 end
 function table.HasValue(t, v) for _, x in pairs(t) do if x == v then return true end end end
 function table.GetKeys(t) local k = {} for key in pairs(t) do k[#k+1] = key end return k end
+function table.IsEmpty(t) return next(t) == nil end
+function table.RemoveByValue(t, v) for i, x in ipairs(t) do if x == v then table.remove(t, i) return i end end return false end
 function SortedPairs(t, desc)
 	local keys = table.GetKeys(t)
 	table.sort(keys, function(a, b) a, b = tostring(a), tostring(b) if desc then return a > b end return a < b end)

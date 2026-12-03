@@ -1,17 +1,16 @@
 # MafiaRP Food
 
-Properties people own, suppliers who sell them ingredients, stoves to cook on, and a cooking skill
-that grows with practice. Courts, shop prices, menus and who sells to whom are roleplay; none of
-that is scripted. Admin setup and every tunable number are in the main README. There are no keys
-or door locks in this plugin; a separate lock system can check `ix.food.IsOwner`.
+Suppliers who sell ingredients, stoves to cook on, and a cooking skill that grows with practice.
+Courts, shop prices, menus and who sells to whom are roleplay; none of that is scripted. Admin
+setup and every tunable number are in the main README.
 
-- **Properties.** Admins set up properties (see Admin setup). Anyone buys one at its deed sign (E)
-  with cash on hand, up to `mafiaPropertyLimit` per character, and sells it back for
-  `mafiaPropertySellPercent`%. Only the owner cooks at its stoves. An owner who doesn't play that
-  character for `mafiaPropertyInactiveDays` loses it back to the city. "Your properties" in the C menu lists yours.
+- **Kitchens.** Properties are the mafiadoors plugin's: groups of doors a faction owns. A stove
+  belongs to the property with the nearest door, and members of the faction that owns it cook there.
+  Factions a property is shared with get its doors, not its kitchen. Selling the property hands the
+  kitchen over with it; deleting the property removes its stoves.
 - **Suppliers.** Supplier NPCs sell raw ingredients (flour, canned tomatoes, cheese, pasta, ground
   beef, cold cuts, pork roll, rolls, eggs, potatoes, coffee) at each item's `ITEM.price` times
-  `mafiaSupplierPricePercent`%, only to property owners while `mafiaSupplierOwnersOnly` is on.
+  `mafiaSupplierPricePercent`%, only to members of a faction that owns a property while `mafiaSupplierOwnersOnly` is on.
 - **Cooking.** At a stove (E), pick a recipe whose ingredients you carry and stay at the stove for its
   time. Ingredients are used up even if you burn it. Meals carry a quality (Poor, Plain, Good,
   Excellent) and the cook's name; better meals heal more, and any meal keeps you **well fed** for
@@ -24,6 +23,6 @@ or door locks in this plugin; a separate lock system can check `ix.food.IsOwner`
 
 ## Files
 - `sh_recipes.lua`: ingredient order, recipes, skill levels, quality grades (data only).
-- `sv_properties.lua`, `sv_supply.lua`, `sv_cooking.lua`: all the rules, server side.
-- `cl_food.lua`: the deed, supplier and stove windows; it only draws what the server sends.
+- `sv_stoves.lua`, `sv_supply.lua`, `sv_cooking.lua`: all the rules, server side.
+- `cl_food.lua`: the supplier and stove windows; it only draws what the server sends.
 - `items/ingredients`, `items/meals`: one file per item; `ITEM.price` on ingredients is the supplier price.
