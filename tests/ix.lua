@@ -146,6 +146,19 @@ function ix.inventory.New(owner, kind, cb)
 end
 function ix.inventory.Restore(id, w, h, cb) if ix.item.inventories[id] and cb then cb(ix.item.inventories[id]) end end
 ix.characters = {}
+-- Records queries instead of running them: QUERIES[n] = {kind, table, sets, wheres}.
+QUERIES = {}
+local QUERY = {}
+QUERY.__index = QUERY
+function QUERY:Update(k, v) self.sets[k] = v end
+function QUERY:Where(k, v) self.wheres[k] = v end
+function QUERY:Select() end
+function QUERY:Limit() end
+function QUERY:Callback(fn) self.cb = fn end
+function QUERY:Execute() QUERIES[#QUERIES + 1] = self if self.cb then self.cb({}) end end
+mysql = {}
+function mysql:Update(t) return setmetatable({kind = "update", table = t, sets = {}, wheres = {}}, QUERY) end
+function mysql:Select(t) return setmetatable({kind = "select", table = t, sets = {}, wheres = {}}, QUERY) end
 
 -- factions
 ix.faction = {indices = {}, teams = {}}
@@ -273,7 +286,8 @@ end
 function CHARMETA:GetID() return self.id end
 function CHARMETA:GetName() return self.vars.name end
 function CHARMETA:GetPlayer() return self.player end
-function CHARMETA:GetFaction() return self.vars.faction end
+-- Tests store the index; Helix stores the unique ID (code that writes vars directly does).
+function CHARMETA:GetFaction() local v = self.vars.faction if type(v) == "string" then local f = ix.faction.teams[v] return f and f.index or 0 end return v end
 function CHARMETA:SetFaction(v) local old = self.vars.faction self.vars.faction = v if self.player then self.player.__team = v end hook.Run("CharacterVarChanged", self, "faction", old, v) end
 function CHARMETA:GetMoney() return self.vars.money or 0 end
 function CHARMETA:SetMoney(v) self.vars.money = v end
