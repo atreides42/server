@@ -15,6 +15,11 @@ setup and every tunable number are in the main README.
   time. Ingredients are used up even if you burn it. Meals carry a quality (Poor, Plain, Good,
   Excellent) and the cook's name; better meals heal more, and any meal keeps you **well fed** for
   `mafiaFedMinutes` (`mafiaFedRegen` health every 10 seconds).
+- **Hunger.** Everyone's stomach empties over `mafiaHungerMinutes` of play (not while downed or
+  jailed). Each portion of a meal fills `ITEM.hunger` (25 by default) times its quality; store food
+  has its own (`ITEM.hunger` on the deli sandwich and coffee). The HUD says "Hungry" at a quarter and
+  "Starving" when empty; starving costs `mafiaStarveDamage` health a minute down to `mafiaStarveFloor`,
+  never further, so it can't kill. Set `mafiaHungerMinutes` to 0 to turn it off.
 - **Cooking skill.** Every dish gives experience (a quarter for dishes two levels below you, half if
   burnt). Levels: Novice 0, Line Cook 40, Cook 120, Chef 300, Head Chef 700. Recipes need a level, and
   each level burns less (`mafiaCookBurnChance` minus `mafiaCookBurnPerLevel` a level), cooks better
@@ -23,6 +28,6 @@ setup and every tunable number are in the main README.
 
 ## Files
 - `sh_recipes.lua`: ingredient order, recipes, skill levels, quality grades (data only).
-- `sv_stoves.lua`, `sv_supply.lua`, `sv_cooking.lua`: all the rules, server side.
+- `sv_stoves.lua`, `sv_supply.lua`, `sv_cooking.lua`, `sv_hunger.lua`: all the rules, server side.
 - `cl_food.lua`: the supplier and stove windows; it only draws what the server sends.
 - `items/ingredients`, `items/meals`: one file per item; `ITEM.price` on ingredients is the supplier price.

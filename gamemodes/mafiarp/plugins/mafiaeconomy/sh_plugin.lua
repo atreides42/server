@@ -2,6 +2,7 @@
 	MafiaRP Economy: bank accounts and cash at risk.
 
 	  sv_bank.lua    SERVER  accounts, deposits and withdrawals, the item bank, death drops
+	  sv_actions.lua SERVER  handing cash to someone (C menu)
 	  cl_bank.lua    CLIENT  the banker and ATM windows
 	  entities/      ix_mafia_banker (NPC who opens accounts) and ix_mafia_atm
 
@@ -99,4 +100,5 @@ if (SERVER) then
 end
 
 ix.util.Include("sv_bank.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("cl_bank.lua")

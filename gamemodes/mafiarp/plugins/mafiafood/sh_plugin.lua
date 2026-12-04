@@ -10,8 +10,9 @@
 	  sv_stoves.lua      SERVER  stove placement (linked to a property), who may cook, saving
 	  sv_supply.lua      SERVER  supplier NPCs selling ingredients
 	  sv_cooking.lua     SERVER  stoves, cooking, quality, the cooking skill, being well fed
+	  sv_hunger.lua      SERVER  hunger: empties over time, meals fill it, starving wears you down
 	  sv_actions.lua     SERVER  the C menu line: your cooking
-	  cl_food.lua        CLIENT  the supplier and stove windows; "well fed" HUD line
+	  cl_food.lua        CLIENT  the supplier and stove windows; "well fed" and hunger HUD lines
 	  entities/          ix_mafia_supplier (NPC), ix_mafia_stove
 	  items/             ingredients (base_ingredients) and meals (base_meals)
 
@@ -25,6 +26,7 @@ PLUGIN.author = "atreides42"
 PLUGIN.description = "Ingredient suppliers, stoves, cooking and a cooking skill."
 
 ix.food = ix.food or {}
+ix.food.hungry = 25 -- hunger (sv_hunger.lua) at or below this shows "Hungry" on the HUD
 
 local category = "MafiaRP Food"
 
@@ -50,6 +52,11 @@ Config("mafiaCookXPPercent", 100, "Percent of each recipe's listed experience th
 Config("mafiaFedMinutes", 10, "Minutes a meal keeps you well fed.", 0, 120)
 Config("mafiaFedRegen", 1, "Health a well fed character gets back every 10 seconds.", 0, 20)
 
+-- Hunger (sv_hunger.lua).
+Config("mafiaHungerMinutes", 120, "Minutes of play for a full stomach to empty. 0 turns hunger off.", 0, 1440)
+Config("mafiaStarveDamage", 2, "Health a starving character loses every minute.", 0, 20)
+Config("mafiaStarveFloor", 30, "Starving never takes health below this.", 1, 100)
+
 ix.util.Include("sh_recipes.lua")
 
 if (SERVER) then
@@ -66,6 +73,7 @@ end
 ix.util.Include("sv_stoves.lua")
 ix.util.Include("sv_supply.lua")
 ix.util.Include("sv_cooking.lua")
+ix.util.Include("sv_hunger.lua")
 ix.util.Include("sv_actions.lua")
 ix.util.Include("cl_food.lua")
 

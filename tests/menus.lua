@@ -27,8 +27,12 @@ T("menus: what C lists depends on who and what you look at", function()
 	set = ids(goon)
 	ok(not set.lawFrisk and not set.lawCuff, "no police lines for a gangster")
 	ok(not set.streetRob, "can't rob someone standing up")
-	-- Nothing to do with this person: you get your own lines instead.
+	ok(set.cashHand, "anyone with cash can hand some over")
+	-- Nothing to do with this person (no cash to hand over): you get your own lines instead.
+	local cash = goonC:GetMoney()
+	goonC.vars.money = 0
 	set, menu = ids(goon)
+	goonC.vars.money = cash
 	eq(menu.kicker, "YOU") ok(set.guide and set.newsRead, "own lines")
 	ok(not set.familyDeposit and not set.familyWithdraw, "no family fund lines")
 	-- Too far for a person's lines.

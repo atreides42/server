@@ -330,6 +330,7 @@ dofile("outfit.lua")
 dofile("doors.lua")
 dofile("scoreboard.lua")
 dofile("bank.lua")
+dofile("extras.lua")
 dofile("whitelist.lua")
 print(("%d passed, %d failed"):format(pass, fail))
 for _, l in ipairs(LOG) do print("LOG", l) end
