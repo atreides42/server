@@ -20,7 +20,7 @@ function ix.wounds.Down(client, attacker)
 	UpdateRestriction(client)
 
 	client:EmitSound("vo/npc/" .. (client:IsFemale() and "female01" or "male01") .. "/pain0" .. math.random(1, 9) .. ".wav", 70)
-	client:Notify("You're down and bleeding. Someone can patch you up, or press C to give up.")
+	client:Notify("You're down and bleeding. Someone with a bandage can patch you up, or press C to give up.")
 end
 
 function ix.wounds.Clear(client)
@@ -110,8 +110,11 @@ function PLUGIN:CanPlayerUseCharacter(client)
 	end
 end
 
+-- Reviving takes a bandage, used up only when the patching finishes.
 function ix.wounds.TryRevive(client)
-	if (client:IsRestricted()) then
+	local character = client:GetCharacter()
+
+	if (!character or client:IsRestricted()) then
 		return "Not right now."
 	end
 
@@ -121,11 +124,24 @@ function ix.wounds.TryRevive(client)
 		return "Look at someone who's down, up close."
 	end
 
+	if (!character:GetInventory():HasItem("bandage")) then
+		return "You need a bandage to patch them up."
+	end
+
 	ix.law.TimedAction(client, target, ix.config.Get("mafiaReviveTime", 6), "Patching them up...", "Someone's helping you...", function()
-		if (!ix.wounds.IsDowned(target)) then
+		if (!ix.wounds.IsDowned(target) or client:GetCharacter() != character) then
 			return
 		end
 
+		-- Dropped or handed over meanwhile: nothing to patch them with.
+		local bandage = character:GetInventory():HasItem("bandage")
+
+		if (!bandage) then
+			client:Notify("You've got nothing left to patch them with.")
+			return
+		end
+
+		bandage:Remove()
 		ix.wounds.Clear(target)
 		target:SetHealth(math.min(ix.config.Get("mafiaReviveHealth", 25), target:GetMaxHealth()))
 		target:Notify("You're back on your feet. Barely.")

@@ -5,7 +5,8 @@
 local BRIBE_RANGE = 200 * 200
 
 local function IsHelpless(target)
-	return ix.law.GetRestraint(target) != nil or (ix.wounds != nil and ix.wounds.IsDowned(target))
+	-- Only someone tied up or cuffed. Downed isn't enough: tie them up first.
+	return ix.law.GetRestraint(target) != nil
 end
 
 --[[ Robbery ]]
@@ -47,7 +48,7 @@ function ix.street.Rob(client)
 	end
 
 	if (!IsHelpless(target) or ix.law.IsJailed(target)) then
-		return "They'd fight you off. Tie them up or knock them down first."
+		return "They'd fight you off. Tie them up first."
 	end
 
 	if ((target.ixMafiaRobbedUntil or 0) > CurTime()) then

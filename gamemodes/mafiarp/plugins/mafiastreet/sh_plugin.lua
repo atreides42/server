@@ -1,7 +1,8 @@
 --[[
 	MafiaRP Street: robbing people and bribing police.
 
-	Rob:   rob someone tied up, cuffed or downed (C menu on them). After a few seconds you take part of the cash
+	Rob:   rob someone tied up or cuffed (C menu on them). Downed isn't
+	       enough: tie them up first. After a few seconds you take part of the cash
 	       they carry and any loot (marked bills, drugs). Nobody can be robbed
 	       twice in a row inside mafiaRobCooldown.
 	Bribe: offer an officer an envelope (C menu on them). They get a card to take it or wave it off.

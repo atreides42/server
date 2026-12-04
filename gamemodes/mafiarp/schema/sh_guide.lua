@@ -4,9 +4,10 @@
 ]]
 
 local COMMON = {
-	"Off the books (C menu): rob someone tied up or downed, hold out an envelope to a cop, roll at a",
+	"Off the books (C menu): rob someone tied up, hold out an envelope to a cop, roll at a",
 	"  dice table, play the numbers at a shopkeeper, put out a contract, place an ad in the paper,",
-	"  payphones (E) for tips to the police or calls to your family. Rope ties people up; lockpicks open",
+	"  payphones (E) for tips to the police or calls to your family. Zip ties tie people up; a bandage gets",
+	"  someone who's down back on their feet; lockpicks open",
 	"  doors, cuffs, cells and other families' stashes. Carry gloves on a job; pick up your casings.",
 }
 

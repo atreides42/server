@@ -26,7 +26,7 @@ gamemodes/mafiarp/
   plugins/mafiaphones/        payphones: anonymous tips to police, calls to your family
   plugins/mafiaracket/        protection money from shopkeepers, the numbers game
   plugins/mafianews/          the City Herald: automatic headlines and classified ads
-  plugins/mafialaw/           frisking, cuffs and rope, escorting, jail and bail, wanted list
+  plugins/mafialaw/           frisking, cuffs and zip ties, escorting, jail and bail, wanted list
   plugins/mafiawounds/        downed state: bleed out, revive, finish off
   plugins/mafiaui/            shared minimal theme, base panels, HUD, drunk effect, the C menu and accept cards
   plugins/mafiascoreboard/    Tab scoreboard: names and faces only of people you know, police always shown
@@ -49,7 +49,7 @@ gamemodes/mafiarp/
    Stoves link to the property with the nearest door within `mafiaPropertyLinkRange`.
    `/SupplierCreate <name>` places an ingredient supplier. `/FoodRemove` removes the stove or supplier you look at.
    Name an area (`/AreaEdit`) around each so alarms say where they are.
-5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, rope, lockpicks, gloves, safecracking tools and liquor.
+5. **Shops and fences:** use Helix's vendor entity to sell weapons, ammo, zip ties (`rope`), bandages, lockpicks, gloves, safecracking tools and liquor.
 6. **Properties:** with the physgun out, press R on each door of a building to select it (selected doors glow),
    then Shift+R to name the property and pick the faction that owns it. Shift+R on a door of an existing property
    (nothing selected) opens it to rename, change owner, add or drop doors, or delete. `/DoorSetFaction <faction>`
@@ -74,7 +74,7 @@ With the physgun or toolgun out, C is sandbox's context menu as usual.
 
 | Look at | Lines (only the ones you're allowed show up) |
 |---|---|
-| a person | police: frisk, seize contraband, cuff / uncuff, book into jail, release, offer a deal, wanted list, record. Department ranks: invite, promote, demote, remove. Anyone: untie, lead / let go, patch up someone downed, rob someone helpless, hold out an envelope to a cop |
+| a person | police: frisk, seize contraband, cuff / uncuff, book into jail, release, offer a deal, wanted list, record. Department ranks: invite, promote, demote, remove. Anyone: untie, lead / let go, patch up someone downed (uses a bandage), rob someone tied up, hold out an envelope to a cop |
 | a payphone | police: tap the line. Family: check it for a tap |
 | a dice table | roll against the house |
 | a shopkeeper | play the numbers |

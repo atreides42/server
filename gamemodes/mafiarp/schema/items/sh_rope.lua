@@ -1,6 +1,6 @@
--- Rope. Ties up the person you're looking at (plugins/mafialaw). Used up when it works.
-ITEM.name = "Length of Rope"
-ITEM.description = "Coarse hemp rope. Good for crates, and for people who won't sit still."
+-- Zip ties (uniqueID "rope", kept so inventories carry over). Ties up the person you're looking at (plugins/mafialaw). Used up when it works.
+ITEM.name = "Zip Ties"
+ITEM.description = "A fistful of heavy nylon ties from the hardware store. Good for cables, and for people who won't sit still."
 ITEM.model = "models/props_junk/garbage_bag001a.mdl" -- placeholder model
 ITEM.category = "Tools"
 ITEM.width = 1
@@ -21,7 +21,7 @@ ITEM.functions.TieUp = {
 			return false
 		end
 
-		-- Look at someone first. The rope is only used up if the tying finishes.
+		-- Look at someone first. The ties are only used up if the tying finishes.
 		local bStarted, err = ix.law.TryTie(client, function()
 			local rope = ix.item.instances[id]
 

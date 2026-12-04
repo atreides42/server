@@ -4,7 +4,8 @@
 ]]
 
 local function Helpless(target)
-	return ix.law.GetRestraint(target) != nil or (ix.wounds != nil and ix.wounds.IsDowned(target))
+	-- Only someone tied up or cuffed. Downed isn't enough: tie them up first.
+	return ix.law.GetRestraint(target) != nil
 end
 
 ix.interact.Add("streetRob", {
