@@ -19,7 +19,7 @@ gamemodes/mafiarp/
   plugins/mafiastash/         family stashes, break-ins, police raids with a warrant
   plugins/mafiastreet/        robbing the helpless, bribing police, Internal Affairs
   plugins/mafiaturf/          turf capture and income (uses Helix's area plugin)
-  plugins/mafiadoors/         properties: door groups a faction owns, shares or sells; door labels
+  plugins/mafiadoors/         properties: door groups a faction owns, shares or sells; door labels; door codes
   plugins/mafiacontracts/     contracts on people's heads, with escrow and refunds
   plugins/mafiadrugs/         drug dealers, delayed crate drops, street buyers per drug
   plugins/mafiacrime/         marked bills, safe and vault heists, business fronts and laundering, lockpicks
@@ -57,6 +57,9 @@ gamemodes/mafiarp/
    head with `/FactionSetHead <character>`: heads can share a property with another faction or sell it to one
    from the C menu (the police's top rank already can). Members see their faction's doors when they look at
    them, guests see the ones shared with them, police doors show to everyone.
+   **Door codes:** stand outside a property door with it shut and `/DoorKeypad` to let it take a code (again to stop).
+   The owning faction's head then sets the code from the C menu on the door. A coded door locks itself: members of the
+   owning and sharing factions walk in, others punch in the code (C on the door), and from inside it always opens.
 7. **Members:** `/PlyWhitelist <player> <family>` lets someone make a family character; `/PlyTransfer` moves one in or out.
 8. All numbers are in the Helix config menu under the *MafiaRP* categories.
 
@@ -75,6 +78,7 @@ With the physgun or toolgun out, C is sandbox's context menu as usual.
 | Look at | Lines (only the ones you're allowed show up) |
 |---|---|
 | a person | police: frisk, seize contraband, cuff / uncuff, book into jail, release, offer a deal, wanted list, record. Department ranks: invite, promote, demote, remove. Anyone: untie, lead / let go, patch up someone downed, rob someone helpless, hold out an envelope to a cop |
+| a door with a keypad | punch in the code. Owning faction's head: put a code on, change it, take it off |
 | a payphone | police: tap the line. Family: check it for a tap |
 | a dice table | roll against the house |
 | a shopkeeper | play the numbers |
@@ -93,7 +97,7 @@ Plugins add lines with `ix.interact.Add` (see `schema/sh_interact.lua`).
 | `/SafeCreate <safe\|vault> [name]`, `/FrontCreate <price> <name>`, `/FrontSetOwner <family\|none>`, `/CrimeRemove` | admins |
 | `/DealerCreate`, `/DrugBuyerCreate <drug>`, `/DrugNPCRemove`, `/DrugDropAdd <name>`, `/DrugDropClear` | admins |
 | `/SetRank`, `/TurfSetOwner` | admins |
-| `/DoorSetFaction [faction]`, `/PropertyList`, `/FactionSetHead <character>` (plus the physgun tool: R / Shift+R on doors) | admins |
+| `/DoorSetFaction [faction]`, `/DoorKeypad`, `/PropertyList`, `/FactionSetHead <character>` (plus the physgun tool: R / Shift+R on doors) | admins |
 | `/StoveCreate`, `/SupplierCreate <name>`, `/FoodRemove`, `/CookSetXP <character> <xp>` | admins |
 | `/r` | police (radio chat) |
 

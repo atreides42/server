@@ -103,8 +103,22 @@ ix.interact.Add("propertyList", {
 				end
 
 				table.sort(shared)
+
+				-- Door codes (sv_keypad.lua), for the owning faction's eyes only.
+				local codes, seen = {}, {}
+
+				for _, door in ipairs(ix.mafiaDoors.Entities(property)) do
+					local code = ix.mafiaDoors.KeypadCode(door)
+
+					if (code and !seen[code]) then
+						seen[code] = true
+						codes[#codes + 1] = code
+					end
+				end
+
 				lines[#lines + 1] = property.name .. ", " .. Schema.Count(table.Count(property.doors), "door") ..
-					(#shared > 0 and (". Shared with " .. table.concat(shared, ", ")) or "") .. "."
+					(#shared > 0 and (". Shared with " .. table.concat(shared, ", ")) or "") ..
+					(#codes > 0 and (". Door code " .. table.concat(codes, ", ")) or "") .. "."
 			elseif (ix.mafiaDoors.IsGuest(character, property)) then
 				lines[#lines + 1] = property.name .. ", lent to you by " .. ix.mafiaDoors.OwnerFaction(property).name .. "."
 			end
