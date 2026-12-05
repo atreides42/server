@@ -4,6 +4,7 @@
 	The server decides who each player may see and sends only that: an unknown person arrives as
 	"Unknown" with no name, face or organisation, so there is nothing to read out of the client.
 	  sv_plugin.lua      who is known, and the per-viewer list it sends
+	  sv_actions.lua     introducing yourself (C menu)
 	  cl_scoreboard.lua  the panel (draws what the server sent, decides nothing)
 
 	Always known: police, and any faction with FACTION.isGovernment or FACTION.isGloballyRecognized.
@@ -27,4 +28,5 @@ function ix.mafiaScoreboard.IsPublicFaction(index)
 end
 
 ix.util.Include("sv_plugin.lua")
+ix.util.Include("sv_actions.lua")
 ix.util.Include("cl_scoreboard.lua")

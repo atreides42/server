@@ -109,6 +109,8 @@ end
 
 function PLUGIN:PlayerLoadedCharacter(client)
 	client:SetLocalVar("mafiaFed", nil)
+	client.ixMafiaStarveNoted = nil
+	ix.food.SyncHunger(client)
 end
 
 --[[ Saving ]]

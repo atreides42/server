@@ -4,6 +4,7 @@
 	  ITEM.stamina  stamina restored (needs Helix's stamina plugin)
 	  ITEM.drunk    seconds of the "drunk" screen effect (client only draws it)
 	  ITEM.uses     how many times it can be used before it's gone
+	  ITEM.hunger   how much of an empty stomach (0-100) each use fills (needs the food plugin)
 ]]
 
 ITEM.name = "Consumable"
@@ -16,6 +17,7 @@ ITEM.health = 0
 ITEM.stamina = 0
 ITEM.drunk = 0
 ITEM.uses = 1
+ITEM.hunger = 0
 ITEM.verb = "Consume"
 ITEM.useSound = "npc/barnacle/barnacle_gulp1.wav"
 
@@ -41,6 +43,10 @@ ITEM.functions.Consume = {
 
 		if (item.stamina > 0 and client.RestoreStamina) then
 			client:RestoreStamina(item.stamina)
+		end
+
+		if (item.hunger > 0 and ix.food and ix.food.Eat) then
+			ix.food.Eat(client, item.hunger)
 		end
 
 		if (item.drunk > 0) then
