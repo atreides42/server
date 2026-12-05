@@ -13,6 +13,7 @@
 	  ix.mafiaDoors.FactionOwnsAny(factionIndex)
 	  ix.mafiaDoors.Nearest(position, range)                 property with a door closest to a spot
 	  hook "MafiaPropertyRemoved" (id)                        a property was deleted
+	  hook "MafiaPropertyChanged" ()                          doors, owners or properties changed
 ]]
 
 local PLUGIN = PLUGIN
@@ -23,6 +24,7 @@ ix.mafiaDoors = ix.mafiaDoors or {}
 PLUGIN.properties = PLUGIN.properties or {} -- [id] = property
 PLUGIN.byDoor = PLUGIN.byDoor or {} -- [map creation ID] = property id
 PLUGIN.nextID = PLUGIN.nextID or 1
+PLUGIN.keypads = PLUGIN.keypads or {} -- [map creation ID] = {side, code, faction}, see sv_keypad.lua
 
 local function Root(door)
 	return IsValid(door.ixParent) and door.ixParent or door
@@ -54,7 +56,14 @@ function ix.mafiaDoors.Save()
 		}
 	end
 
-	PLUGIN:SetData({version = 2, nextID = PLUGIN.nextID, properties = list})
+	-- Doors an admin lets take a code, and their codes (sv_keypad.lua).
+	local keypads = {}
+
+	for mapID, entry in SortedPairs(PLUGIN.keypads) do
+		keypads[#keypads + 1] = {door = mapID, side = entry.side, code = entry.code, faction = entry.faction}
+	end
+
+	PLUGIN:SetData({version = 2, nextID = PLUGIN.nextID, properties = list, keypads = keypads})
 end
 
 local Save = ix.mafiaDoors.Save
@@ -270,6 +279,7 @@ local function RemoveRaw(property)
 
 	PLUGIN.properties[property.id] = nil
 	hook.Run("MafiaPropertyRemoved", property.id)
+	hook.Run("MafiaPropertyChanged")
 end
 
 -- Creates a property (or rewrites an existing one) from a set of door map IDs.
@@ -314,6 +324,7 @@ function ix.mafiaDoors.Set(id, name, factionID, mapIDs)
 		RemoveRaw(other)
 	end
 
+	hook.Run("MafiaPropertyChanged")
 	Save()
 	ix.mafiaDoors.SendAll()
 
@@ -335,6 +346,7 @@ function ix.mafiaDoors.SetFaction(property, faction)
 	end
 
 	property.faction = uniqueID
+	hook.Run("MafiaPropertyChanged")
 	Save()
 	ix.mafiaDoors.SendAll()
 end
@@ -417,6 +429,20 @@ local function Load(data)
 	end
 
 	PLUGIN.nextID = math.max(PLUGIN.nextID, tonumber(data.nextID) or 1)
+
+	PLUGIN.keypads = {}
+
+	for _, info in ipairs(data.keypads or {}) do
+		local mapID = tonumber(info.door)
+
+		if (mapID) then
+			PLUGIN.keypads[mapID] = {
+				side = info.side == -1 and -1 or 1,
+				code = isstring(info.code) and info.code or nil,
+				faction = isstring(info.faction) and info.faction or nil
+			}
+		end
+	end
 end
 
 -- Helix keeps faction doors in a networked variable every player receives. Move any such door
@@ -462,6 +488,7 @@ function PLUGIN:LoadData()
 
 		TakeOverHelixDoors()
 		ix.mafiaDoors.SendAll()
+		hook.Run("MafiaPropertyChanged") -- drops codes left by an owner that's gone, locks coded doors
 	end)
 end
 

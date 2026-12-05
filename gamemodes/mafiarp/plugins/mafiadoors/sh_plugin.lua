@@ -5,6 +5,7 @@
 	  sv_doors.lua    SERVER  properties, who owns and shares them, saving, access, what each player is told
 	  sv_tool.lua     SERVER  the admin physgun tool and admin commands
 	  sv_actions.lua  SERVER  the C menu lines for faction heads: share, stop sharing, sell
+	  sv_keypad.lua   SERVER  door codes: admins allow a door one, heads set it, everyone else types it
 	  cl_doors.lua    CLIENT  the door label, the tool's glow and hint, the property window
 
 	Setting up (admins, physgun out): R on each door to select it, Shift+R to open the property
@@ -25,6 +26,9 @@
 
 	Members of the owning faction and of shared factions count as having access to the doors
 	(Helix's CanPlayerAccessDoor), for whatever lock or key system asks. There are no keys here.
+
+	Door codes: /DoorKeypad (admins) lets a door take one; the owning faction's head sets it from
+	the C menu on the door. It locks itself; members walk in, others type the code, inside opens.
 ]]
 
 PLUGIN.name = "MafiaRP Properties"
@@ -34,4 +38,5 @@ PLUGIN.description = "Faction-owned properties made of map doors: setup, sharing
 ix.util.Include("sv_doors.lua")
 ix.util.Include("sv_tool.lua")
 ix.util.Include("sv_actions.lua")
+ix.util.Include("sv_keypad.lua")
 ix.util.Include("cl_doors.lua")
