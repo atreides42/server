@@ -1,8 +1,9 @@
 --[[
 	MafiaRP Wounds: a lethal hit puts you down instead of killing you outright.
 	While downed you're on the ground bleeding out for mafiaBleedTime seconds: you can't use
-	weapons or items and can only crawl. Anyone can revive you (C menu), police can cuff you, and any
-	more damage finishes you. If you bleed out, the death counts for whoever put you down (so
+	weapons or items and can only crawl. Anyone with a bandage can revive you (C menu; the
+	bandage is used up), police can cuff you, and any more damage finishes you. Nobody can go through
+	a downed player's pockets unless they tie them up first (see mafiastreet). If you bleed out, the death counts for whoever put you down (so
 	contracts still pay). Giving up (C menu) ends it early.
 
 	  sv_wounds.lua  SERVER  damage, bleeding out, reviving

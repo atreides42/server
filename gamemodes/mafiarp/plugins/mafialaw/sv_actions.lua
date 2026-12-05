@@ -47,7 +47,7 @@ ix.interact.Add("lawUncuff", {
 	target = "player",
 	section = "Police",
 	order = 21,
-	label = function(_, target) return Restraint(target) == "rope" and "Cut the rope" or "Take the cuffs off" end,
+	label = function(_, target) return Restraint(target) == "rope" and "Cut the zip ties" or "Take the cuffs off" end,
 	Show = function(client, target) return Officer(client) and Restraint(target) != nil end,
 	Run = function(client) return ix.law.TryUncuff(client) end
 })
