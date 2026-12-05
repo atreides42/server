@@ -224,4 +224,12 @@ function PLUGIN:GetMafiaHUDLines(lines, character)
 	if (fedUntil and fedUntil > CurTime()) then
 		lines[#lines + 1] = {"Well fed", ix.mafiaUI.colors.good}
 	end
+
+	local hunger = LocalPlayer():GetLocalVar("mafiaHunger")
+
+	if (hunger and hunger <= 0) then
+		lines[#lines + 1] = {"Starving", ix.mafiaUI.colors.danger}
+	elseif (hunger and hunger <= ix.food.hungry) then
+		lines[#lines + 1] = {"Hungry", ix.mafiaUI.colors.muted}
+	end
 end

@@ -11,7 +11,7 @@ flows", not "works in game". Test it in game too.
 
 - `mock.lua`: GMod globals, vectors, timers (`RunTimer`, `Advance`), net messages (`SimNet`), entities, players.
 - `ix.lua`: Helix config, admin commands (`Cmd`), the C menu (`Menu`, `Act`, `Answer`), factions, items, inventories, characters, plugin loading.
-- `scenarios.lua`, `edge.lua`, `food.lua`, `menus.lua`, `doors.lua`, `whitelist.lua`, `keypad.lua`: the flows. Player actions go through the C menu
+- `scenarios.lua`, `edge.lua`, `food.lua`, `menus.lua`, `doors.lua`, `whitelist.lua`, `keypad.lua`, `extras.lua`: the flows. Player actions go through the C menu
   with `Act(player, "lineId", field values...)` (it returns "NOTLISTED" when the line wasn't offered) and
   cards are answered with `Answer(player, true|false)`. Add a `T("name", function() ... end)` block for new systems.
 VERBOSE=1 tests/run.sh also prints every notification and log line the flows produced.

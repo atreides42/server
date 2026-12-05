@@ -77,13 +77,13 @@ With the physgun or toolgun out, C is sandbox's context menu as usual.
 
 | Look at | Lines (only the ones you're allowed show up) |
 |---|---|
-| a person | police: frisk, seize contraband, cuff / uncuff, book into jail, release, offer a deal, wanted list, record. Department ranks: invite, promote, demote, remove. Anyone: untie, lead / let go, patch up someone downed (uses a bandage), rob someone tied up, hold out an envelope to a cop |
+| a person | police: frisk, seize contraband, cuff / uncuff, book into jail, release, offer a deal, wanted list, record. Department ranks: invite, promote, demote, remove. Anyone: introduce yourself, hand over cash, untie, lead / let go, patch up someone downed (uses a bandage), rob someone tied up, hold out an envelope to a cop |
 | a door with a keypad | punch in the code. Owning faction's head: put a code on, change it, take it off |
 | a payphone | police: tap the line. Family: check it for a tap |
 | a dice table | roll against the house |
 | a shopkeeper | play the numbers |
 | anything else (police) | dust for prints |
-| nothing | your own: give up (while downed), let go, jail time, post bail (at the front desk), leaving the department, the contract board and putting out a contract, the paper and classified ads, police lookups by name (record, wanted list, release, case files), your cooking, your faction's properties (heads: share, stop sharing, sell to another faction), turf, "What can I do here?" |
+| nothing | your own: introduce yourself to everyone nearby, give up (while downed), let go, jail time, post bail (at the front desk), leaving the department, the contract board and putting out a contract, the paper and classified ads, police lookups by name (record, wanted list, release, case files), your cooking, your faction's properties (heads: share, stop sharing, sell to another faction), turf, "What can I do here?" |
 
 E still opens suppliers, stoves, shopkeepers' windows, stashes, safes and phones.
 Plugins add lines with `ix.interact.Add` (see `schema/sh_interact.lua`).
@@ -116,7 +116,7 @@ Nothing here has been run on a live server yet. These were picked without play-t
   bills, safecracking tools and the cigar. Swap them for proper props when you have a content pack.
 - **Food:** the 1990s Jersey menu, ingredient prices (`ITEM.price` in `plugins/mafiafood/items/ingredients`),
   recipe yields, times and experience, skill thresholds and quality grades (`sh_recipes.lua`), and how
-  much each meal heals (`items/meals`). Models for the stove, supplier and food are HL2 stand-ins.
+  much each meal heals and fills (`items/meals`). Hunger: a full stomach lasts two hours of play and a plain portion fills a quarter. Models for the stove, supplier and food are HL2 stand-ins.
 - **Weapons:** HL2 weapons stand in for the real guns (the MAC-10 is the HL2 SMG) (see `schema/items/weapons`).
 - **Economy flow:** heists pay marked bills that must be washed at a front, so heists feed fronts.
   Payouts that print money (pay, turf, fronts, rackets, drug sales, bounties) versus sinks (bail, ads,
@@ -234,6 +234,9 @@ Drug prices live on each item in `plugins/mafiadrugs/items/drugs/` (add a drug b
 | `mafiaCookXPPercent` | 100 | Percent of each recipe's listed experience that cooking it gives. |
 | `mafiaFedMinutes` | 10 | Minutes a meal keeps you well fed. |
 | `mafiaFedRegen` | 1 | Health a well fed character gets back every 10 seconds. |
+| `mafiaHungerMinutes` | 120 | Minutes of play for a full stomach to empty. 0 turns hunger off. |
+| `mafiaStarveDamage` | 2 | Health a starving character loses every minute. |
+| `mafiaStarveFloor` | 30 | Starving never takes health below this. |
 
 **MafiaRP Gambling**
 

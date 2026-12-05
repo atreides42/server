@@ -3,6 +3,7 @@
 	  ITEM.health   health restored, times the meal's quality
 	  ITEM.stamina  stamina restored, times the meal's quality (needs Helix's stamina plugin)
 	  ITEM.uses     bites or portions before it's gone
+	  ITEM.hunger   how much of an empty stomach (0-100) each portion fills, times the meal's quality
 	Item data set by the stove: quality (index into ix.food.grades), cook (the cook's name).
 	Eating anything keeps you "well fed" for mafiaFedMinutes: slow health regeneration.
 ]]
@@ -16,6 +17,7 @@ ITEM.height = 1
 ITEM.health = 10
 ITEM.stamina = 0
 ITEM.uses = 1
+ITEM.hunger = 25
 ITEM.useSound = "npc/barnacle/barnacle_crunch2.wav"
 
 local function Grade(item)
@@ -68,6 +70,7 @@ ITEM.functions.Eat = {
 
 		if (ix.food and ix.food.Feed) then
 			ix.food.Feed(client)
+			ix.food.Eat(client, math.Round(item.hunger * multiplier))
 		end
 
 		client:EmitSound(item.useSound, 60)
