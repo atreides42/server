@@ -1,8 +1,0 @@
-"mafiarp"
-{
-	"base"		"helix"
-	"title"		"MafiaRP"
-	"author"	"atreides42"
-	"category"	"rp"
-	"menusystem"	"1"
-}
